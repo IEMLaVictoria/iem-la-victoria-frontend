@@ -40,7 +40,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   private readonly CACHE_CARRUSEL_KEY = 'iem_carrusel_cache_v1';
   private readonly CACHE_PUBS_KEY = 'iem_publicaciones_cache_v1';
   private readonly CACHE_DOCUMENTOS_ENLACES_KEY = 'iem_documentos_enlaces_v1';
-  private readonly REQUEST_TIMEOUT_MS = 4500;
+  private readonly REQUEST_TIMEOUT_MS = 15000;
   private readonly TICK_MS = 100;
   private readonly PASO_PROGRESO = 2; // 100 / 2 * 100ms = 5s por slide
 
