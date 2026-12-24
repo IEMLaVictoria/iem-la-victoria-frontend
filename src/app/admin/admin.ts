@@ -265,7 +265,7 @@ export class Admin implements OnInit, OnDestroy {
     const encontrado = this.slidesCarrusel.find(
       (s: any) => (s?.titulo ?? '').toString().trim().length > 0
     );
-    return encontrado ? encontrado.titulo.toString().trim() : '';
+    return encontrado ? encontrado.titulo.toString().trim() : 'https://colegiolavictoria.pythonanywhere.com';
   }
 
   cargarTituloActualEnInput() {
@@ -305,14 +305,14 @@ export class Admin implements OnInit, OnDestroy {
     }
     const baseUrl = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
       ? 'http://127.0.0.1:8000'
-      : '';
+      : 'https://colegiolavictoria.pythonanywhere.com';
     return `${baseUrl}${url.startsWith('/') ? '' : '/'}${url}`;
   }
 
   private getApiTalentoUrl(): string {
     const baseUrl = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
       ? 'http://127.0.0.1:8000'
-      : '';
+      : 'https://colegiolavictoria.pythonanywhere.com';
     return `${baseUrl}/api/talento-humano/`;
   }
 
@@ -364,7 +364,7 @@ export class Admin implements OnInit, OnDestroy {
 
     const ids: DocumentoInstitucionalId[] = ['manual', 'pei', 'siee', 'pmi'];
     for (const id of ids) {
-      this.enlacesDocumentos[id] = typeof mapa[id] === 'string' ? mapa[id].trim() : '';
+      this.enlacesDocumentos[id] = typeof mapa[id] === 'string' ? mapa[id].trim() : 'https://colegiolavictoria.pythonanywhere.com';
     }
     this.sincronizarListaDocsEnlaces();
     this.snapshotEnlacesDocumentos = this.serializarEnlacesDocumentos();
