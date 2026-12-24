@@ -1,0 +1,183 @@
+<section class="seccion-tramites">
+  <!-- BANNER SUPERIOR DINÁMICO (MISMO DISEÑO QUE NUESTRA INSTITUCIÓN) -->
+  <header class="banner-institucional">
+    <div class="banner-texto">
+      <span class="banner-badge">{{ bannerActual.badge }}</span>
+      <h2>{{ bannerActual.titulo }}</h2>
+      <p class="banner-subtitulo">{{ bannerActual.subtitulo }}</p>
+      <div class="banner-meta">🏫 Institución Educativa Municipal La Victoria · Catambuco, Pasto</div>
+    </div>
+
+    <div class="banner-visual" aria-hidden="true">
+      <div class="banner-emblema-circulo">
+        <img
+          [src]="bannerActual.imagen || 'assets/Personajes/Banner/Documentos.png'"
+          [alt]="bannerActual.altImagen || bannerActual.titulo"
+          class="banner-personaje-img"
+          (error)="onErrorImagen($event)"
+        />
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO DE LA SECCIÓN ACTIVA -->
+  <div class="panel-tramites">
+
+    <!-- 1. INSCRIPCIONES Y MATRÍCULAS -->
+    <article class="card-tramites" id="sec-matriculas" *ngIf="seccionActiva === 'matriculas'">
+      <div class="card-header-top">
+        <div class="card-icon">📝</div>
+        <h3>Inscripciones y Matrículas</h3>
+      </div>
+      <div class="card-content">
+        <p class="card-intro">{{ bannerActual.introduccion }}</p>
+
+        <div class="grid-aspectos">
+          <div class="aspecto-item" *ngFor="let item of bannerActual.puntosClave">
+            <h4>{{ item.titulo }}</h4>
+            <p>{{ item.detalle }}</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 2. CERTIFICADOS Y CONSTANCIAS -->
+    <article class="card-tramites" id="sec-certificados" *ngIf="seccionActiva === 'certificados'">
+      <div class="card-header-top">
+        <div class="card-icon">📄</div>
+        <h3>Certificados y Constancias</h3>
+      </div>
+      <div class="card-content">
+        <p class="card-intro">{{ bannerActual.introduccion }}</p>
+
+        <div class="grid-aspectos">
+          <div class="aspecto-item" *ngFor="let item of bannerActual.puntosClave">
+            <h4>{{ item.titulo }}</h4>
+            <p>{{ item.detalle }}</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 3. ATENCIÓN AL CIUDADANO (PQRSDF) -->
+    <article class="card-tramites" id="sec-pqrs" *ngIf="seccionActiva === 'pqrs'">
+      <div class="card-header-top">
+        <div class="card-icon">📬</div>
+        <h3>Atención al Ciudadano (PQRSDF)</h3>
+      </div>
+      <div class="card-content">
+        <p class="card-intro">
+          Formatos de solicitud, peticiones, quejas, reclamos y sugerencias (PQRS) para toda la comunidad educativa.
+        </p>
+
+        <div class="tramites-grid">
+          <a href="#link-pqrs" class="tramite-card">
+            <div class="tramite-icon">📬</div>
+            <div class="tramite-content">
+              <h4>Atención al Ciudadano</h4>
+              <p>Formatos de solicitud, peticiones, quejas, reclamos y sugerencias (PQRS).</p>
+              <span class="tramite-action">Acceder al servicio ❯</span>
+            </div>
+          </a>
+
+          <a href="#link-convocatorias" class="tramite-card">
+            <div class="tramite-icon">📢</div>
+            <div class="tramite-content">
+              <h4>Convocatorias y Comunicados</h4>
+              <p>Resoluciones, circulares informativas y avisos de interés general.</p>
+              <span class="tramite-action">Acceder al servicio ❯</span>
+            </div>
+          </a>
+        </div>
+
+        <div class="bloque-destacado">
+          <h4>Datos de Contacto Institucional</h4>
+          <div class="grid-areas">
+            <div class="area-pill">📍 Vereda La Victoria, Catambuco, Pasto</div>
+            <div class="area-pill">📞 3007737222</div>
+            <div class="area-pill">📧 contacto&#64;iemlavictoria.edu.co</div>
+            <div class="area-pill">🕒 Lunes a Viernes: 7:00 AM – 1:00 PM</div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 4. SISTEMA DE NOTAS Y PLATAFORMAS EDUCATIVAS -->
+    <article class="card-tramites" id="sec-notas" *ngIf="seccionActiva === 'notas'">
+      <div class="card-header-top">
+        <div class="card-icon">💻</div>
+        <h3>Sistema de Notas y Plataformas Educativas</h3>
+      </div>
+      <div class="card-content">
+        <p class="card-intro">
+          Acceso directo a portales académicos como Sapred, O2red y Classroom para el seguimiento de calificaciones y actividades escolares.
+        </p>
+
+        <div class="tramites-grid">
+          <a href="#link-plataformas" class="tramite-card">
+            <div class="tramite-icon">💻</div>
+            <div class="tramite-content">
+              <h4>Plataformas Educativas</h4>
+              <p>Acceso directo a portales académicos como Sapred, O2red y Classroom.</p>
+              <span class="tramite-action">Acceder al servicio ❯</span>
+            </div>
+          </a>
+        </div>
+
+        <div class="grid-aspectos">
+          <div class="aspecto-item" *ngFor="let item of bannerActual.puntosClave">
+            <h4>{{ item.titulo }}</h4>
+            <p>{{ item.detalle }}</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 5. BIBLIOTECA Y SERVICIOS -->
+    <article class="card-tramites" id="sec-biblioteca" *ngIf="seccionActiva === 'biblioteca'">
+      <div class="card-header-top">
+        <div class="card-icon">📚</div>
+        <h3>Biblioteca y Servicios Escolares</h3>
+      </div>
+      <div class="card-content">
+        <p class="card-intro">{{ bannerActual.introduccion }}</p>
+
+        <div class="grid-aspectos">
+          <div class="aspecto-item" *ngFor="let item of bannerActual.puntosClave">
+            <h4>{{ item.titulo }}</h4>
+            <p>{{ item.detalle }}</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 6. CANALES Y HORARIOS DE ATENCIÓN -->
+    <article class="card-tramites" id="sec-horarios" *ngIf="seccionActiva === 'horarios'">
+      <div class="card-header-top">
+        <div class="card-icon">🕒</div>
+        <h3>Canales y Horarios de Atención</h3>
+      </div>
+      <div class="card-content">
+        <p class="card-intro">{{ bannerActual.introduccion }}</p>
+
+        <div class="bloque-destacado">
+          <h4>Datos de Contacto Institucional</h4>
+          <div class="grid-areas">
+            <div class="area-pill">📍 Vereda La Victoria, Catambuco, Pasto</div>
+            <div class="area-pill">📞 3007737222</div>
+            <div class="area-pill">📧 contacto&#64;iemlavictoria.edu.co</div>
+            <div class="area-pill">🕒 Lunes a Viernes: 7:00 AM – 1:00 PM</div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Nota institucional general -->
+    <div class="nota-institucional nota-general">
+      <p>
+        <strong>Atención institucional:</strong> Todos los trámites académicos y administrativos son gratuitos y se atienden directamente en la secretaría de la IEM La Victoria o a través de sus canales oficiales.
+      </p>
+    </div>
+
+  </div>
+</section>

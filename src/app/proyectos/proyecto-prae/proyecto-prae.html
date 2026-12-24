@@ -1,0 +1,99 @@
+<section class="proyecto-pescc-container prae-section" aria-labelledby="titulo-prae">
+  <header class="proyecto-header">
+    <div class="proyecto-header-texto">
+      <span class="proyecto-badge">Proyecto Pedagógico Transversal</span>
+      <h1 id="titulo-prae">Proyecto Ambiental Escolar (PRAE)</h1>
+      <p class="proyecto-subtitulo">
+        Institución Educativa Municipal La Victoria &mdash; Corregimiento de Catambuco, Pasto
+      </p>
+    </div>
+
+    <div class="proyecto-visual" aria-hidden="true">
+      <div class="proyecto-emblema-circulo">
+        <img
+          src="assets/Personajes/Banner/Documentos.png"
+          alt=""
+          class="proyecto-personaje-img"
+          loading="eager"
+          decoding="async"
+          (error)="onErrorImagen($event)"
+        />
+      </div>
+    </div>
+  </header>
+
+  <article class="proyecto-card proyecto-intro" (mousemove)="onCardMouseMove($event)">
+    <h2>Presentación y Propósito</h2>
+    <p>
+      El Proyecto Ambiental Escolar (PRAE) &mdash;articulado al compromiso social y ambiental de la
+      institución&mdash; busca fortalecer en los estudiantes de las cuatro sedes (La Victoria, Santa
+      María, Cruz de Amarillo y San Antonio de Acuyuyo) una conciencia ecológica crítica, el sentido
+      de pertenencia territorial y prácticas sostenibles acordes con su contexto rural en el Nudo de
+      los Pastos, la cuenca del Río Bobo y la zona de páramo.
+    </p>
+  </article>
+
+  <div class="proyecto-grid-2">
+    <article class="proyecto-card eje-card eje-fisico" (mousemove)="onCardMouseMove($event)">
+      <h2>Objetivo General</h2>
+      <p>
+        Promover la educación ambiental, la protección de los recursos naturales y la gestión
+        responsable del entorno en la I.E.M. La Victoria mediante estrategias pedagógicas
+        transversales e interdisciplinarias que vinculen a estudiantes, docentes, familias y aliados
+        comunitarios en la transformación de su territorio.
+      </p>
+    </article>
+
+    <article class="proyecto-card eje-card eje-psicosocial" (mousemove)="onCardMouseMove($event)">
+      <h2>Ejes de Acción</h2>
+      <ul class="proyecto-lista">
+        <li>Conservación de fuentes hídricas, suelos de páramo y biodiversidad local en el entorno del Río Bobo.</li>
+        <li>Cultura del reciclaje, manejo adecuado de residuos sólidos y aseo en aulas, patios y sedes.</li>
+        <li>Articulación ambiental con el Proyecto Pedagógico Productivo (PPP) de producción orgánica de fresas y buenas prácticas agrícolas.</li>
+        <li>Participación escolar en campañas ecológicas, jornadas de reforestación y prevención de riesgos físicos.</li>
+      </ul>
+    </article>
+  </div>
+
+  <article class="proyecto-card" (mousemove)="onCardMouseMove($event)">
+    <h2>Articulación Institucional y Marco Normativo</h2>
+    <p>
+      Este proyecto se articula con el <strong>Proyecto Educativo Institucional</strong> &mdash;en el
+      Componente Pedagógico, el Servicio de Bienestar y la Proyección Comunitaria&mdash;, el
+      <strong>Manual de Convivencia</strong> y el plan de estudios (especialmente Ciencias Naturales y
+      Educación Ambiental), en diálogo con la Secretaría de Agricultura y Medio Ambiente, la
+      Secretaría de Educación Municipal de Pasto, la Universidad de Nariño (Ingeniería Agroforestal)
+      y la Universidad CESMAG.
+    </p>
+    <div class="proyecto-tags">
+      <span class="tag">Ley 115 de 1994</span>
+      <span class="tag">Decreto 1860 de 1994</span>
+      <span class="tag">Enfoque Crítico Social</span>
+      <span class="tag">Escuela Activa</span>
+    </div>
+  </article>
+
+  <section class="proyecto-seccion" aria-labelledby="titulo-estrategias-prae">
+    <h2 id="titulo-estrategias-prae">Estrategias y Actividades</h2>
+    <div class="proyecto-grid-3">
+      <article class="proyecto-mini-card" (mousemove)="onCardMouseMove($event)">
+        <h3>Jornadas y Campañas Ecológicas</h3>
+        <p>Campañas de conservación ambiental, cuidado del agua y separación de residuos en las cuatro sedes educativas.</p>
+      </article>
+      <article class="proyecto-mini-card" (mousemove)="onCardMouseMove($event)">
+        <h3>Huerta y Prácticas Sostenibles</h3>
+        <p>Experiencias de aprendizaje contextualizadas en el entorno rural, articuladas con el PPP y el uso responsable de recursos.</p>
+      </article>
+      <article class="proyecto-mini-card" (mousemove)="onCardMouseMove($event)">
+        <h3>Alianzas Territoriales</h3>
+        <p>Trabajo conjunto con familias, juntas de acción y entidades ambientales de Pasto para la protección del territorio.</p>
+      </article>
+    </div>
+  </section>
+
+  <footer class="proyecto-footer">
+    <a routerLink="/academica/proyectos" class="btn-volver">
+      &larr; Volver a Proyectos Transversales
+    </a>
+  </footer>
+</section>

@@ -1,0 +1,102 @@
+<section class="proyecto-pescc-container" aria-labelledby="titulo-pescc">
+  <!-- Encabezado principal del proyecto con la imagen institucional -->
+  <header class="proyecto-header">
+    <div class="proyecto-header-texto">
+      <span class="proyecto-badge">Proyecto Pedagógico Transversal</span>
+      <h1 id="titulo-pescc">
+        Proyecto de Educación para la Sexualidad y Construcción de Ciudadanía (PESCC)
+      </h1>
+      <p class="proyecto-subtitulo">
+        Institución Educativa Municipal La Victoria &mdash; Corregimiento de Catambuco, Pasto
+      </p>
+    </div>
+
+    <div class="proyecto-visual" aria-hidden="true">
+      <div class="proyecto-emblema-circulo">
+        <img
+          src="assets/Personajes/Banner/Documentos.png"
+          alt="Personaje institucional de la I.E.M. La Victoria"
+          class="proyecto-personaje-img"
+          loading="eager"
+          decoding="async"
+          (error)="onErrorImagen($event)"
+        />
+      </div>
+    </div>
+  </header>
+
+  <!-- Introducción / Presentación -->
+  <article class="proyecto-card proyecto-intro" (mousemove)="onCardMouseMove($event)">
+    <h2>Presentación y Propósito</h2>
+    <p>
+      El Proyecto de Educación para la Sexualidad y Construcción de Ciudadanía (PESCC) busca fortalecer en los
+      estudiantes competencias ciudadanas y socioemocionales para vivir su sexualidad de manera responsable, autónoma,
+      respetuosa e informada, promoviendo la igualdad de género, el autocuidado, el respeto por la diversidad y la
+      sana convivencia escolar.
+    </p>
+  </article>
+
+  <!-- Objetivos y Enfoque -->
+  <div class="proyecto-grid-2">
+    <article class="proyecto-card" (mousemove)="onCardMouseMove($event)">
+      <h2>Objetivo General</h2>
+      <p>
+        Promover la formación integral de los estudiantes de la I.E.M. La Victoria mediante estrategias pedagógicas
+        transversales que orienten la toma de decisiones responsables, la prevención de violencias y el ejercicio de
+        los derechos humanos sexuales y reproductivos en el entorno escolar, familiar y comunitario.
+      </p>
+    </article>
+
+    <article class="proyecto-card" (mousemove)="onCardMouseMove($event)">
+      <h2>Ejes de Acción</h2>
+      <ul class="proyecto-lista">
+        <li>Autocuidado, proyecto de vida y toma de decisiones responsables.</li>
+        <li>Respeto por la dignidad humana, la equidad de género y la no discriminación.</li>
+        <li>Prevención del embarazo adolescente, infecciones de transmisión sexual (ITS) y violencias basadas en género.</li>
+        <li>Participación activa de estudiantes, docentes y familias en la construcción de ciudadanía.</li>
+      </ul>
+    </article>
+  </div>
+
+  <!-- Marco Legal y Articulación -->
+  <article class="proyecto-card" (mousemove)="onCardMouseMove($event)">
+    <h2>Articulación Institucional y Marco Normativo</h2>
+    <p>
+      Este proyecto se articula con el <strong>Proyecto Educativo Institucional (PEI)</strong> y el
+      <strong>Manual de Convivencia</strong> de la institución, en concordancia con los lineamientos del Ministerio de
+      Educación Nacional (MEN) y la normativa vigente sobre derechos sexuales, reproductivos y convivencia escolar.
+    </p>
+    <div class="proyecto-tags">
+      <span class="tag">Ley 115 de 1994</span>
+      <span class="tag">Ley 1620 de 2013</span>
+      <span class="tag">Enfoque de Derechos</span>
+      <span class="tag">Enfoque de Género</span>
+    </div>
+  </article>
+
+  <!-- Estrategias y Actividades -->
+  <section class="proyecto-seccion" aria-labelledby="titulo-estrategias-pescc">
+    <h2 id="titulo-estrategias-pescc">Estrategias y Actividades</h2>
+    <div class="proyecto-grid-3">
+      <div class="proyecto-mini-card" (mousemove)="onCardMouseMove($event)">
+        <h3>Talleres Pedagógicos</h3>
+        <p>Espacios de diálogo y reflexión por grados sobre autoestima, afectividad, límites y relaciones saludables.</p>
+      </div>
+      <div class="proyecto-mini-card" (mousemove)="onCardMouseMove($event)">
+        <h3>Escuela de Familias</h3>
+        <p>Encuentros de orientación con padres y cuidadores para acompañar el desarrollo integral de niños y jóvenes.</p>
+      </div>
+      <div class="proyecto-mini-card" (mousemove)="onCardMouseMove($event)">
+        <h3>Articulación Interinstitucional</h3>
+        <p>Apoyo con orientación escolar y entidades de salud del municipio de Pasto para jornadas de prevención y bienestar.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Botón de regreso / Navegación -->
+  <footer class="proyecto-footer">
+    <a routerLink="/academica/proyectos" class="btn-volver">
+      &larr; Volver a Proyectos Transversales
+    </a>
+  </footer>
+</section>

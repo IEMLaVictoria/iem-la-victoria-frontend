@@ -1,0 +1,171 @@
+<section class="proyecto-pescc-container tic-section" aria-labelledby="titulo-tic">
+  <header class="proyecto-header">
+    <div class="proyecto-header-texto">
+      <span class="proyecto-badge">Proyecto Pedagógico Transversal</span>
+      <h1 id="titulo-tic">Proyecto de Tecnologías de la Información y la Comunicación (TIC)</h1>
+      <p class="proyecto-subtitulo">
+        {{ institucion }} &mdash; {{ ubicacion }}
+      </p>
+    </div>
+
+    <div class="proyecto-visual" aria-hidden="true">
+      <div class="proyecto-emblema-circulo">
+        <img
+          src="assets/Personajes/Banner/Documentos.png"
+          alt=""
+          class="proyecto-personaje-img"
+          loading="eager"
+          decoding="async"
+          (error)="onErrorImagen($event)"
+        />
+      </div>
+    </div>
+  </header>
+
+  <div class="proyecto-grid-2">
+    <article class="proyecto-card" (mousemove)="onCardMouseMove($event)">
+      <h2>Presentación y Fundamento</h2>
+      <p>
+        En el marco del Decreto 1860 de 1994 (Art. 36) y el PEI 2025, la Institución Educativa
+        Municipal La Victoria desarrolla el <strong>Proyecto TIC</strong> como eje transversal
+        vinculado al área de Tecnología e Informática y a la formación en escuela activa.
+      </p>
+      <p>
+        Su propósito es fortalecer el pensamiento crítico, la alfabetización digital, la
+        flexibilización curricular y la articulación con el <strong>SENA</strong> (Técnico en
+        Sistemas Teleinformáticos para grado 11°) en las cuatro sedes institucionales.
+      </p>
+    </article>
+
+    <article class="proyecto-card" (mousemove)="onCardMouseMove($event)">
+      <h2>Cobertura y Recursos del Entorno</h2>
+      <p>
+        Las cuatro sedes operan en el sector rural de Catambuco (Nudo de los Pastos), combinando
+        equipos de cómputo, medios audiovisuales, guías didácticas y canales institucionales
+        adaptados a las condiciones de cada vereda.
+      </p>
+      <ul class="proyecto-lista">
+        @for (sede of sedes; track sede.dane) {
+          <li>
+            <strong>{{ sede.nombre }}:</strong> {{ sede.vereda }} &mdash; DANE {{ sede.dane }}
+          </li>
+        }
+      </ul>
+    </article>
+  </div>
+
+  <section class="proyecto-seccion" aria-labelledby="titulo-ejes-tic">
+    <h2 id="titulo-ejes-tic">Ejes de Trabajo del Proyecto TIC</h2>
+
+    <div class="proyecto-tabs" role="tablist" aria-label="Ejes del Proyecto TIC">
+      @for (eje of ejes; track eje.id) {
+        <button
+          type="button"
+          role="tab"
+          class="proyecto-tab"
+          [class.is-active]="eje.id === ejeActivoId()"
+          [attr.aria-selected]="eje.id === ejeActivoId()"
+          (click)="seleccionarEje(eje.id)"
+        >
+          {{ eje.titulo }}
+        </button>
+      }
+    </div>
+
+    <div class="proyecto-grid-2">
+      <article
+        class="proyecto-card eje-card eje-fisico"
+        (mousemove)="onCardMouseMove($event)"
+      >
+        <h3>{{ ejeSeleccionado().titulo }}</h3>
+        <p>{{ ejeSeleccionado().resumen }}</p>
+        <ul class="proyecto-lista">
+          @for (accion of ejeSeleccionado().acciones; track accion) {
+            <li>{{ accion }}</li>
+          }
+        </ul>
+      </article>
+
+      <article
+        class="proyecto-card eje-card eje-psicosocial"
+        (mousemove)="onCardMouseMove($event)"
+      >
+        <h3>Articulación Transversal en el PEI</h3>
+        <p>
+          El uso de tecnologías dialoga con los demás proyectos institucionales para dar sentido
+          práctico a los aprendizajes del aula:
+        </p>
+        <ul class="proyecto-lista">
+          <li><strong>PILEO:</strong> lectura crítica, producción textual y recursos interactivos.</li>
+          <li><strong>PRAE y PPP:</strong> registro, difusión y apoyo a iniciativas ambientales y de fresas.</li>
+          <li><strong>PESCC y Derechos Humanos:</strong> prevención de ciberacoso y ciudadanía digital.</li>
+          <li><strong>PEGR y PESV:</strong> divulgación preventiva y cultura de autocuidado.</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="proyecto-seccion" aria-labelledby="titulo-ciclos-tic">
+    <h2 id="titulo-ciclos-tic">Progresión por Ciclos Educativos</h2>
+    <div class="proyecto-grid-3">
+      @for (ciclo of ciclos; track ciclo.id) {
+        <article class="proyecto-mini-card" (mousemove)="onCardMouseMove($event)">
+          <h3>{{ ciclo.ciclo }} ({{ ciclo.grados }})</h3>
+          <p>{{ ciclo.enfoque }}</p>
+          <ul class="proyecto-lista">
+            @for (accion of ciclo.acciones; track accion) {
+              <li>{{ accion }}</li>
+            }
+          </ul>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="proyecto-seccion" aria-labelledby="titulo-sedes-tic">
+    <h2 id="titulo-sedes-tic">Sedes Vinculadas</h2>
+    <div class="proyecto-grid-3">
+      @for (sede of sedes; track sede.dane) {
+        <article class="proyecto-mini-card" (mousemove)="onCardMouseMove($event)">
+          <h3>{{ sede.nombre }}</h3>
+          <p>{{ sede.vereda }} &bull; DANE {{ sede.dane }}</p>
+          <p>{{ sede.cobertura }}</p>
+        </article>
+      }
+    </div>
+  </section>
+
+  <div class="proyecto-grid-2">
+    <article class="proyecto-card" (mousemove)="onCardMouseMove($event)">
+      <h2>Convivencia y Uso Responsable</h2>
+      <p>
+        Las situaciones de uso inadecuado de dispositivos, ciberacoso o vulneración de datos en
+        entornos digitales se atienden según el Manual de Convivencia y las Rutas de Atención
+        Integral (RAI), articulando orientación escolar, Comité de Convivencia y entidades
+        competentes.
+      </p>
+    </article>
+
+    <article class="proyecto-card" (mousemove)="onCardMouseMove($event)">
+      <h2>Coordinación y Contacto Institucional</h2>
+      <ul class="proyecto-lista">
+        <li><strong>Dependencia:</strong> {{ contacto.dependencia }}</li>
+        <li><strong>Rectoría:</strong> {{ contacto.rectora }}</li>
+        <li>
+          <strong>Teléfono:</strong>
+          <a [href]="'tel:' + contacto.telefono">300 773 7222</a>
+        </li>
+        <li>
+          <strong>Correo:</strong>
+          <a [href]="'mailto:' + contacto.correo">{{ contacto.correo }}</a>
+        </li>
+      </ul>
+    </article>
+  </div>
+
+  <footer class="proyecto-footer">
+    <a routerLink="/academica/proyectos" class="btn-volver">
+      &larr; Volver a Proyectos Transversales
+    </a>
+  </footer>
+</section>

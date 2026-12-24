@@ -1,0 +1,1032 @@
+/* ==========================================================
+   DISEÑO INSTITUCIONAL PROFESIONAL - OFERTA ACADÉMICA
+   ========================================================== */
+
+.seccion-academica {
+  position: relative;
+  z-index: 1;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 36px 20px 80px;
+  font-family: var(--font-sans, 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  color: var(--texto-principal, #1e293b);
+  background-color: transparent;
+  box-sizing: border-box;
+}
+
+.seccion-academica *,
+.seccion-academica *::before,
+.seccion-academica *::after {
+  box-sizing: border-box;
+}
+
+/* Banner Superior tipo Hero (coherente con Comunidad, Gestión e Inicio) */
+.banner-institucional {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 36px 40px;
+  border-radius: 20px;
+  background: linear-gradient(
+    135deg,
+    var(--verde-principal, #1b6b38) 0%,
+    var(--verde-claro, #2a8a4b) 55%,
+    var(--azul-oscuro, #0b2a59) 100%
+  );
+  color: #ffffff;
+  box-shadow: 0 14px 32px rgba(11, 42, 89, 0.2);
+  margin-bottom: 32px;
+}
+
+.banner-texto {
+  max-width: 740px;
+  min-width: 0;
+}
+
+.banner-badge {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+.banner-institucional h2 {
+  font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  font-size: clamp(1.75rem, 2.8vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  margin: 0 0 10px 0;
+  line-height: 1.18;
+}
+
+.banner-subtitulo {
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.92);
+  margin: 0 0 14px 0;
+  line-height: 1.55;
+}
+
+.banner-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: #dcedc8;
+  font-weight: 500;
+}
+
+.banner-visual {
+  flex-shrink: 0;
+}
+
+.banner-emblema-circulo {
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  border: 3px solid rgba(255, 255, 255, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+}
+
+.banner-personaje-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+/* Panel Principal */
+.panel-academica {
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* Tarjeta Estilizada */
+.card-academica {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid var(--borde-suave, rgba(11, 42, 89, 0.11));
+  box-shadow: var(--sombra-card, 0 6px 24px rgba(15, 23, 42, 0.05));
+  padding: 32px;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-academica:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--sombra-hover, 0 12px 30px rgba(11, 42, 89, 0.09));
+  border-color: var(--borde-fuerte, rgba(18, 68, 140, 0.24));
+}
+
+/* Encabezado interno de tarjeta */
+.card-header-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #f1f5f9;
+  padding-bottom: 15px;
+}
+
+.card-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+  background: var(--azul-suave, #eef4fb);
+  color: var(--azul-institucional, #12448c);
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.card-academica h3 {
+  font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--azul-oscuro, #0b2a59);
+  margin: 0;
+}
+
+.card-sub-header {
+  margin: 3px 0 0 0;
+  font-size: 0.84rem;
+  color: var(--texto-secundario, #64748b);
+  font-weight: 500;
+}
+
+.card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.card-intro {
+  font-size: 0.96rem;
+  color: var(--texto-secundario, #334155);
+  line-height: 1.65;
+  margin: 0;
+  text-align: justify;
+  overflow-wrap: anywhere;
+}
+
+.meta-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 6px 0;
+}
+
+/* Cuadrícula de Aspectos Clave */
+.grid-aspectos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.aspecto-item {
+  background: #f8fafc;
+  border: 1px solid var(--borde-suave, rgba(11, 42, 89, 0.11));
+  border-top: 4px solid var(--verde-principal, #1b6b38);
+  border-radius: 12px;
+  padding: 18px;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.aspecto-item:hover {
+  transform: translateY(-3px);
+  border-color: var(--borde-fuerte, rgba(18, 68, 140, 0.24));
+  box-shadow: 0 8px 20px rgba(11, 42, 89, 0.08);
+}
+
+.aspecto-item h4 {
+  margin: 0 0 8px 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--azul-oscuro, #0b2a59);
+}
+
+.aspecto-item p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--texto-secundario, #475569);
+  line-height: 1.55;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* Bloque destacado y áreas */
+.bloque-destacado {
+  background: #f8fafc;
+  border: 1px solid rgba(18, 68, 140, 0.16);
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.bloque-destacado h4 {
+  margin: 0 0 12px 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--azul-oscuro, #0b2a59);
+}
+
+.grid-areas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.area-pill {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #1e293b;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.area-pill-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.area-pill-texto {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.area-pill-flecha {
+  flex-shrink: 0;
+  color: var(--verde-principal, #1b6b38);
+  font-weight: 700;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.area-pill:hover,
+.area-pill:focus-visible {
+  background: var(--azul-suave, #eef4fb);
+  border-color: var(--azul-institucional, #12448c);
+  color: var(--azul-oscuro, #0b2a59);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(11, 42, 89, 0.08);
+}
+
+.area-pill-link:hover .area-pill-flecha,
+.area-pill-link:focus-visible .area-pill-flecha {
+  transform: translateX(3px);
+  color: var(--azul-oscuro, #0b2a59);
+}
+
+.area-pill-link:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+/* ==========================================================
+   PLAN DE ESTUDIOS Y CURRÍCULO (DISEÑO MEJORADO)
+   ========================================================== */
+.card-academica--curriculo {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfdfb 100%);
+}
+
+.card-academica--curriculo::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    var(--verde-principal, #1b6b38) 0%,
+    var(--verde-claro, #2a8a4b) 55%,
+    var(--azul-institucional, #12448c) 100%
+  );
+}
+
+.curriculo-header {
+  align-items: flex-start;
+}
+
+.card-icon--curriculo {
+  background: linear-gradient(135deg, #e8f5ec 0%, #eef4fb 100%);
+  color: var(--verde-principal, #1b6b38);
+  border: 1px solid rgba(27, 107, 56, 0.18);
+  box-shadow: 0 4px 12px rgba(27, 107, 56, 0.08);
+}
+
+.curriculo-header-texto {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.curriculo-eyebrow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.curriculo-sello {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--verde-principal, #1b6b38);
+  background: #eaf6ee;
+  border: 1px solid rgba(27, 107, 56, 0.24);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.curriculo-hero-resumen {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f3f9f5 0%, #f4f8fc 100%);
+  border: 1px solid rgba(11, 42, 89, 0.1);
+}
+
+.curriculo-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.kpi-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(27, 107, 56, 0.18);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.kpi-num {
+  font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--verde-principal, #1b6b38);
+  background: #eef7f1;
+  padding: 8px 10px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+.kpi-txt {
+  font-size: 0.84rem;
+  line-height: 1.3;
+  font-weight: 500;
+  color: var(--texto-principal, #1e293b);
+}
+
+.curriculo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.curriculo-col-secundaria {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.curriculo-panel {
+  background: #ffffff;
+  border: 1px solid var(--borde-suave, rgba(11, 42, 89, 0.12));
+  border-top: 4px solid var(--verde-principal, #1b6b38);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.03);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.curriculo-panel:hover {
+  border-color: rgba(27, 107, 56, 0.36);
+  box-shadow: 0 8px 20px rgba(11, 42, 89, 0.06);
+}
+
+.curriculo-panel--destacado {
+  background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+  border-top-color: var(--azul-institucional, #12448c);
+}
+
+.curriculo-panel--articulacion {
+  background: #fcfdfb;
+  border-top-color: var(--verde-claro, #2a8a4b);
+}
+
+.panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.panel-head h4 {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--azul-oscuro, #0b2a59);
+}
+
+.panel-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.78rem;
+  color: var(--texto-secundario, #64748b);
+  font-weight: 500;
+}
+
+.panel-tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--verde-principal, #1b6b38);
+  background: #e8f5ec;
+  border: 1px solid rgba(27, 107, 56, 0.2);
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.panel-tag--acento {
+  color: var(--azul-institucional, #12448c);
+  background: var(--azul-suave, #eef4fb);
+  border-color: rgba(18, 68, 140, 0.2);
+}
+
+.panel-desc {
+  margin: 0 0 14px;
+  font-size: 0.89rem;
+  line-height: 1.55;
+  color: var(--texto-secundario, #475569);
+}
+
+.lista-areas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.lista-areas li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f8faf9;
+  border: 1px solid #e6eee9;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: #1e293b;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+.lista-areas li:hover {
+  background: #edf7f0;
+  border-color: rgba(27, 107, 56, 0.32);
+  transform: translateX(2px);
+}
+
+.area-num {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--verde-principal, #1b6b38);
+  background: #ffffff;
+  border: 1px solid rgba(27, 107, 56, 0.28);
+  border-radius: 8px;
+  text-align: center;
+  padding: 4px 0;
+}
+
+.lista-media {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.lista-media li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(18, 68, 140, 0.14);
+  border-left: 4px solid var(--azul-institucional, #12448c);
+  font-size: 0.9rem;
+  color: #0f172a;
+}
+
+.media-codigo {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--azul-institucional, #12448c);
+  background: var(--azul-suave, #eef4fb);
+  border-radius: 7px;
+  padding: 4px 8px;
+  flex-shrink: 0;
+}
+
+.media-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.area-nota {
+  font-size: 0.78rem;
+  color: #64748b;
+}
+
+.transversales-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.chip-proyecto {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #1e293b;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+.chip-proyecto--sena {
+  color: #92400e;
+  background: #fef3c7;
+  border-color: rgba(146, 64, 14, 0.25);
+}
+
+.pilares-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 2px;
+}
+
+.pilar-card {
+  padding: 16px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--borde-suave, rgba(11, 42, 89, 0.11));
+  background: #ffffff;
+  border-bottom: 3px solid var(--verde-principal, #1b6b38);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pilar-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(11, 42, 89, 0.07);
+}
+
+.pilar-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--azul-institucional, #12448c);
+  background: var(--azul-suave, #eef4fb);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+}
+
+.pilar-card h5 {
+  margin: 0 0 6px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--azul-oscuro, #0b2a59);
+}
+
+.pilar-card p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--texto-secundario, #475569);
+}
+
+/* Histórico SABER 11 */
+.grid-saber {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.saber-item {
+  background: #ffffff;
+  border: 1px solid var(--borde-suave, rgba(11, 42, 89, 0.12));
+  padding: 14px;
+  border-radius: 10px;
+  text-align: center;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.saber-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--borde-fuerte, rgba(18, 68, 140, 0.24));
+  box-shadow: 0 6px 16px rgba(11, 42, 89, 0.06);
+}
+
+.saber-item .anio {
+  display: block;
+  font-weight: 700;
+  color: var(--azul-oscuro, #0b2a59);
+}
+
+.saber-item .promedio {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--texto-secundario, #64748b);
+  margin: 4px 0;
+}
+
+.badge-nivel-b {
+  background: #e0f2fe;
+  color: var(--azul-institucional, #12448c);
+  padding: 2px 10px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-block;
+}
+
+.badge-nivel-c {
+  background: #fef3c7;
+  color: #92400e;
+  padding: 2px 10px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-block;
+}
+
+/* Listas */
+.lista-proyectos {
+  padding-left: 20px;
+  margin: 10px 0 0 0;
+}
+
+.lista-proyectos li {
+  margin-bottom: 10px;
+  font-size: 0.92rem;
+  color: var(--texto-secundario, #334155);
+  line-height: 1.55;
+}
+
+/* Insignias y Badges Institucionales */
+.badge-institucional {
+  background-color: var(--azul-suave, #eef4fb);
+  color: var(--azul-oscuro, #0b2a59);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  border: 1px solid rgba(18, 68, 140, 0.22);
+  display: inline-block;
+}
+
+/* Nota institucional */
+.nota-institucional {
+  background: #f1f8f1;
+  border-left: 4px solid var(--verde-principal, #1b6b38);
+  padding: 14px 18px;
+  border-radius: 0 10px 10px 0;
+  font-size: 0.9rem;
+  color: var(--verde-principal, #1b6b38);
+}
+
+.nota-institucional p {
+  margin: 0 0 6px 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.nota-institucional p:last-child {
+  margin-bottom: 0;
+}
+
+/* ==========================================================
+   ALIANZAS Y CONVENIOS ESTRATÉGICOS
+   ========================================================== */
+.alianzas-metricas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.metrica-box {
+  background: #f8fafc;
+  border: 1px solid var(--borde-suave, rgba(11, 42, 89, 0.12));
+  border-left: 4px solid var(--verde-principal, #1b6b38);
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.metrica-valor {
+  font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--azul-oscuro, #0b2a59);
+  line-height: 1.1;
+}
+
+.metrica-valor-texto {
+  font-family: var(--font-sans, 'Poppins', sans-serif);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.metrica-label {
+  font-size: 0.82rem;
+  color: var(--texto-secundario, #475569);
+  font-weight: 500;
+}
+
+.grid-alianzas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+}
+
+.alianza-card {
+  background: #ffffff;
+  border: 1px solid var(--borde-suave, rgba(11, 42, 89, 0.14));
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.alianza-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--verde-principal, #1b6b38);
+  box-shadow: 0 12px 24px rgba(11, 42, 89, 0.1);
+}
+
+.alianza-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.alianza-logo-box {
+  width: 148px;
+  height: 76px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 4px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 1 148px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.alianza-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.alianza-logo-fallback {
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--azul-oscuro, #0b2a59);
+  background: var(--azul-suave, #eef4fb);
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+.alianza-categoria {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cat-universidad {
+  background: #eef4fb;
+  color: var(--azul-institucional, #12448c);
+  border: 1px solid rgba(18, 68, 140, 0.22);
+}
+
+.cat-territorial {
+  background: #ecfdf3;
+  color: var(--verde-principal, #1b6b38);
+  border: 1px solid rgba(27, 107, 56, 0.25);
+}
+
+.cat-tecnica {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid rgba(146, 64, 14, 0.22);
+}
+
+.alianza-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.alianza-body h4 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--azul-oscuro, #0b2a59);
+  overflow-wrap: anywhere;
+}
+
+.alianza-descripcion {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--texto-secundario, #334155);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.alianza-ejes {
+  margin: 4px 0 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.86rem;
+  color: #475569;
+  overflow-wrap: anywhere;
+}
+
+.alianza-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #f1f5f9;
+  font-size: 0.8rem;
+}
+
+.alianza-alcance {
+  color: #64748b;
+  font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.alianza-enlace {
+  color: var(--azul-institucional, #12448c);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.alianza-enlace:hover,
+.alianza-enlace:focus-visible {
+  text-decoration: underline;
+  color: var(--verde-principal, #1b6b38);
+}
+
+.alianza-enlace:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (max-width: 900px) {
+  .curriculo-grid,
+  .curriculo-kpis,
+  .pilares-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .banner-institucional {
+    flex-direction: column;
+    text-align: center;
+    padding: 26px 20px;
+  }
+
+  .banner-meta {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .banner-institucional h2 {
+    font-size: 1.75rem;
+  }
+
+  .card-academica {
+    padding: 22px 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  .curriculo-hero-resumen,
+  .curriculo-panel {
+    padding: 15px;
+  }
+
+  .grid-saber,
+  .alianzas-metricas {
+    grid-template-columns: 1fr;
+  }
+
+  .alianza-top {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-academica,
+  .aspecto-item,
+  .area-pill,
+  .area-pill-flecha,
+  .saber-item,
+  .alianza-card,
+  .curriculo-panel,
+  .lista-areas li,
+  .pilar-card {
+    transition: none;
+  }
+}

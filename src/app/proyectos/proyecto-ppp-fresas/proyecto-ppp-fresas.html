@@ -1,0 +1,96 @@
+<section class="proyecto-pescc-container ppp-section" aria-labelledby="titulo-ppp-fresas">
+  <header class="proyecto-header">
+    <div class="proyecto-header-texto">
+      <span class="proyecto-badge">Proyecto Pedagógico Productivo</span>
+      <h1 id="titulo-ppp-fresas">
+        Proyecto Pedagógico Productivo (PPP) &mdash; Fresas
+      </h1>
+      <p class="proyecto-subtitulo">
+        Institución Educativa Municipal La Victoria &mdash; Corregimiento de Catambuco, Pasto
+      </p>
+    </div>
+
+    <div class="proyecto-visual" aria-hidden="true">
+      <div class="proyecto-emblema-circulo">
+        <img
+          src="assets/Personajes/Banner/Documentos.png"
+          alt=""
+          class="proyecto-personaje-img"
+          loading="eager"
+          decoding="async"
+          (error)="onErrorImagen($event)"
+        />
+      </div>
+    </div>
+  </header>
+
+  <article class="proyecto-card proyecto-intro" (mousemove)="onCardMouseMove($event)">
+    <h2>Presentación y Propósito</h2>
+    <p>
+      El Proyecto Pedagógico Productivo (PPP) de producción de fresas integra la formación académica con el
+      desarrollo rural de la I.E.M. La Victoria (sedes La Victoria, Santa María, Cruz de Amarillo y San Antonio de
+      Acuyuyo), fomentando competencias técnicas, emprendimiento escolar, trabajo cooperativo y sostenibilidad en el
+      entorno de Catambuco.
+    </p>
+  </article>
+
+  <div class="proyecto-grid-2">
+    <article class="proyecto-card eje-card eje-fisico" (mousemove)="onCardMouseMove($event)">
+      <h2>Objetivo General</h2>
+      <p>
+        Fortalecer en los estudiantes habilidades agropecuarias, de gestión y de innovación productiva mediante el
+        cultivo y aprovechamiento responsable de la fresa, articulando el aprendizaje práctico con el cuidado del
+        territorio y la economía familiar.
+      </p>
+    </article>
+
+    <article class="proyecto-card eje-card eje-psicosocial" (mousemove)="onCardMouseMove($event)">
+      <h2>Ejes de Acción</h2>
+      <ul class="proyecto-lista">
+        <li>Preparación de suelos, manejo agronómico y buenas prácticas agrícolas adaptadas al clima de altura.</li>
+        <li>Articulación directa con el PRAE para el uso eficiente del agua, manejo de residuos orgánicos y protección de suelos.</li>
+        <li>Educación financiera básica, costos de producción, registro de cosechas y comercialización responsable.</li>
+        <li>Vinculación de áreas transversales (matemáticas, ciencias, tecnología e informática) en proyectos de aula.</li>
+      </ul>
+    </article>
+  </div>
+
+  <article class="proyecto-card" (mousemove)="onCardMouseMove($event)">
+    <h2>Articulación Institucional y Marco Normativo</h2>
+    <p>
+      Este PPP se articula con el <strong>Proyecto Educativo Institucional</strong>, el plan de estudios y las
+      iniciativas ambientales de la institución, promoviendo alianzas con familias productoras, entidades locales de
+      Pasto y actores académicos orientados a la innovación rural.
+    </p>
+    <div class="proyecto-tags">
+      <span class="tag">Ley 115 de 1994</span>
+      <span class="tag">Decreto 1860 de 1994</span>
+      <span class="tag">Emprendimiento Rural</span>
+      <span class="tag">Aprendizaje Basado en Proyectos</span>
+    </div>
+  </article>
+
+  <section class="proyecto-seccion" aria-labelledby="titulo-estrategias-ppp">
+    <h2 id="titulo-estrategias-ppp">Estrategias y Actividades</h2>
+    <div class="proyecto-grid-3">
+      <article class="proyecto-mini-card" (mousemove)="onCardMouseMove($event)">
+        <h3>Parcelas y Prácticas de Campo</h3>
+        <p>Seguimiento fenológico, nutrición vegetal, control integrado de plagas y cosecha guiada por docentes y aliados.</p>
+      </article>
+      <article class="proyecto-mini-card" (mousemove)="onCardMouseMove($event)">
+        <h3>Transformación y Valor Agregado</h3>
+        <p>Exploración de postcosecha, selección de calidad y propuestas de valor con enfoque de inocuidad alimentaria.</p>
+      </article>
+      <article class="proyecto-mini-card" (mousemove)="onCardMouseMove($event)">
+        <h3>Registro Digital y Comercialización</h3>
+        <p>Uso de hojas de cálculo y herramientas digitales para bitácoras de producción, presupuestos y ferias escolares.</p>
+      </article>
+    </div>
+  </section>
+
+  <footer class="proyecto-footer">
+    <a routerLink="/academica/proyectos" class="btn-volver">
+      &larr; Volver a Proyectos Transversales
+    </a>
+  </footer>
+</section>

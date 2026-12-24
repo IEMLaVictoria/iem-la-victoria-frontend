@@ -1,0 +1,147 @@
+<section class="proyecto-pescc-container pileo-section" aria-labelledby="titulo-pileo">
+  <header class="proyecto-header">
+    <div class="proyecto-header-texto">
+      <span class="proyecto-badge">Proyecto Pedagógico Transversal</span>
+      <h1 id="titulo-pileo">Proyecto de Lectura, Escritura, Oralidad y Bilingüismo (PILEO)</h1>
+      <p class="proyecto-subtitulo">
+        {{ institucion }} &mdash; {{ ubicacion }}
+      </p>
+    </div>
+
+    <div class="proyecto-visual" aria-hidden="true">
+      <div class="proyecto-emblema-circulo">
+        <img
+          src="assets/Personajes/Banner/Documentos.png"
+          alt=""
+          class="proyecto-personaje-img"
+          loading="eager"
+          decoding="async"
+          (error)="onErrorImagen($event)"
+        />
+      </div>
+    </div>
+  </header>
+
+  <div class="proyecto-grid-2">
+    <article class="proyecto-card" (mousemove)="onCardMouseMove($event)">
+      <h2>Presentación y Fundamento Institucional</h2>
+      <p>
+        En articulación con el <strong>PEI 2025</strong> y los lineamientos de formación integral
+        de la Secretaría de Educación Municipal de Pasto, el <strong>PILEO</strong> fortalece las
+        competencias comunicativas en lengua materna y lenguas extranjeras como base del
+        pensamiento crítico y la ciudadanía.
+      </p>
+      <p>
+        Su enfoque integra el modelo de Escuela Activa y la flexibilización curricular para que
+        estudiantes y familias participen de experiencias significativas de lectura, escritura y
+        expresión oral.
+      </p>
+    </article>
+
+    <article class="proyecto-card" (mousemove)="onCardMouseMove($event)">
+      <h2>Cobertura y Articulación por Sedes</h2>
+      <p>
+        Las acciones del proyecto se desarrollan de manera coordinada en las sedes rurales de la
+        institución, adaptando recursos didácticos y ritmos de aprendizaje a cada contexto.
+      </p>
+      <ul class="proyecto-lista">
+        @for (sede of sedes; track sede.dane) {
+          <li>
+            <strong>{{ sede.nombre }}:</strong> {{ sede.vereda }} &mdash; DANE: {{ sede.dane }}
+          </li>
+        }
+      </ul>
+    </article>
+  </div>
+
+  <section class="proyecto-seccion" aria-labelledby="titulo-ejes-pileo">
+    <h2 id="titulo-ejes-pileo">Ejes del Proyecto PILEO</h2>
+
+    <div class="pileo-tabs" role="tablist" aria-label="Ejes de PILEO">
+      @for (eje of ejes; track eje.id) {
+        <button
+          type="button"
+          role="tab"
+          class="pileo-tab"
+          [class.is-active]="ejeActivoId() === eje.id"
+          [attr.aria-selected]="ejeActivoId() === eje.id"
+          (click)="seleccionarEje(eje.id)"
+        >
+          {{ eje.titulo }}
+        </button>
+      }
+    </div>
+
+    <div class="proyecto-grid-2">
+      <article
+        class="proyecto-card eje-card"
+        [class.eje-fisico]="ejeSeleccionado().id === 'lectura' || ejeSeleccionado().id === 'bilinguismo'"
+        [class.eje-psicosocial]="ejeSeleccionado().id === 'escritura' || ejeSeleccionado().id === 'oralidad'"
+        (mousemove)="onCardMouseMove($event)"
+      >
+        <h3>{{ ejeSeleccionado().titulo }}</h3>
+        <p>{{ ejeSeleccionado().resumen }}</p>
+        <ul class="proyecto-lista">
+          @for (accion of ejeSeleccionado().acciones; track accion) {
+            <li>{{ accion }}</li>
+          }
+        </ul>
+      </article>
+
+      <article class="proyecto-card" (mousemove)="onCardMouseMove($event)">
+        <h3>Progresión por Niveles Escolares</h3>
+        <ul class="proyecto-lista">
+          @for (ciclo of ciclos; track ciclo.id) {
+            <li>
+              <strong>{{ ciclo.ciclo }} ({{ ciclo.grados }}):</strong> {{ ciclo.enfoque }}
+            </li>
+          }
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section class="proyecto-seccion" aria-labelledby="titulo-sedes-pileo">
+    <h2 id="titulo-sedes-pileo">Sedes Vinculadas al PILEO</h2>
+    <div class="proyecto-grid-3">
+      @for (sede of sedes; track sede.dane) {
+        <article class="proyecto-mini-card" (mousemove)="onCardMouseMove($event)">
+          <h3>{{ sede.nombre }}</h3>
+          <p>{{ sede.vereda }} &bull; DANE {{ sede.dane }}</p>
+        </article>
+      }
+    </div>
+  </section>
+
+  <div class="proyecto-grid-2">
+    <article class="proyecto-card" (mousemove)="onCardMouseMove($event)">
+      <h2>Evaluación Formativa e Inclusión</h2>
+      <p>
+        El seguimiento del PILEO prioriza rúbricas, portafolios, autoevaluación y ajustes
+        razonables (PIAR), reconociendo la diversidad de procesos lectores y escriturales sin
+        reducir el aprendizaje a una prueba aislada.
+      </p>
+    </article>
+
+    <article class="proyecto-card" (mousemove)="onCardMouseMove($event)">
+      <h2>Coordinación y Contacto Institucional</h2>
+      <ul class="proyecto-lista">
+        <li><strong>Dependencia:</strong> {{ contacto.dependencia }}</li>
+        <li>
+          <strong>Teléfono:</strong>
+          <a [href]="'tel:' + contacto.telefono">300 773 7222</a>
+        </li>
+        <li>
+          <strong>Correo:</strong>
+          <a [href]="'mailto:' + contacto.correo">{{ contacto.correo }}</a>
+        </li>
+      </ul>
+    </article>
+  </div>
+
+  <footer class="proyecto-footer">
+    <a routerLink="/academica/proyectos" class="btn-volver">
+      &larr; Volver a Proyectos Transversales
+    </a>
+  </footer>
+</section>

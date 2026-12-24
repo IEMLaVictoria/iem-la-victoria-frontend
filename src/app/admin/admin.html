@@ -1,0 +1,1000 @@
+<!-- Barra de Navegación Superior del Panel (Limpia y Funcional) -->
+<div class="admin-top-nav-bar">
+  <div class="admin-nav-container">
+    <div class="admin-nav-brand">
+      <img src="assets/Escudo y Simbolos/Escudovictoria.png" alt="Escudo" class="admin-nav-logo">
+      <span class="admin-nav-title">Panel de Administración — I.E.M. La Victoria</span>
+    </div>
+    <div class="admin-nav-actions">
+      <!-- Botón para ir a la página de inicio -->
+      <button type="button" class="btn-admin-nav btn-home-nav" (click)="volverAlInicio()">
+        🏠 Ir a la Página de Inicio
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="admin-dashboard-container">
+
+  <!-- ========================================================= -->
+  <!-- PESTAÑAS DE NAVEGACIÓN ENTRE GESTORES (ESTILIZADAS) -->
+  <!-- ========================================================= -->
+  <div class="admin-tabs-wrapper">
+    <button type="button" class="admin-tab-btn"
+            [class.active]="modoGestion === 'publicacion'"
+            (click)="cambiarModo('publicacion')">
+      📝 Gestionar Publicaciones (Noticias, Comunicados, etc.)
+    </button>
+    <button type="button" class="admin-tab-btn"
+            [class.active]="modoGestion === 'carrusel'"
+            (click)="cambiarModo('carrusel')">
+      🖼️ Gestionar Carrusel Principal (Pantalla de Inicio)
+    </button>
+    <button type="button" class="admin-tab-btn"
+            [class.active]="modoGestion === 'instalaciones'"
+            (click)="cambiarModo('instalaciones')">
+      🏫 Conoce Nuestras Instalaciones
+    </button>
+    <button type="button" class="admin-tab-btn"
+            [class.active]="modoGestion === 'talento'"
+            (click)="cambiarModo('talento')">
+      👥 Talento Humano (Docentes y Equipo)
+    </button>
+    <button type="button" class="admin-tab-btn"
+            [class.active]="modoGestion === 'documentos'"
+            (click)="cambiarModo('documentos')">
+      📄 Documentos Institucionales
+    </button>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODO 1: GESTIÓN DE PUBLICACIONES (CREAR / EDITAR / LISTAR) -->
+  <!-- ========================================================= -->
+  <div *ngIf="modoGestion === 'publicacion'">
+
+    <!-- Tarjeta del Formulario de Creación / Edición -->
+    <div class="admin-card mb-5">
+      <div class="admin-card-header">
+        <div class="header-icon-box" [ngStyle]="{'background-color': editandoId !== null ? 'rgba(2, 119, 189, 0.1)' : 'rgba(183, 28, 28, 0.1)', 'color': editandoId !== null ? '#0277bd' : '#b71c1c'}">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+            <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5v11z"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="form-main-title">{{ editandoId !== null ? '✏️ Editando Publicación' : 'Nueva Publicación' }}</h2>
+          <p class="form-main-subtitle">{{ editandoId !== null ? 'Modifica los campos necesarios y guarda los cambios' : 'Publica noticias, comunicados o convocatorias en la plataforma institucional' }}</p>
+        </div>
+      </div>
+
+      <form (submit)="guardarPublicacion($event)">
+
+        <div class="row">
+          <!-- Tipo de Publicación -->
+          <div class="col-md-6 mb-4">
+            <label for="tipoPub" class="admin-label">Seleccione la Sección:</label>
+            <div class="input-with-icon">
+              <select id="tipoPub" class="form-select" [(ngModel)]="publicacion.tipo" name="tipo" required>
+                <option value="1">📰 Últimas Noticias</option>
+                <option value="2">📜 Comunicados Oficiales</option>
+                <option value="3">📣 Convocatorias e Invitaciones</option>
+                <option value="4">🎉 Celebraciones y Conmemoraciones</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Título -->
+          <div class="col-md-6 mb-4">
+            <label for="tituloPub" class="admin-label">Título de la Publicación:</label>
+            <div class="input-with-icon">
+              <input type="text" id="tituloPub" class="form-control" [(ngModel)]="publicacion.titulo" name="titulo" placeholder="Ej. Gran inauguración de los juegos..." required>
+            </div>
+          </div>
+        </div>
+
+        <!-- Descripción Corta -->
+        <div class="mb-4">
+          <label for="descPub" class="admin-label">Descripción Corta (Vista previa en tarjeta):</label>
+          <textarea id="descPub" class="form-control" rows="2" [(ngModel)]="publicacion.descripcion" name="descripcion" placeholder="Resumen breve y llamativo que aparecerá en la página principal..." required></textarea>
+        </div>
+
+        <!-- Adjuntar Múltiples Imágenes y Contenedor Profesional con Drag & Drop -->
+        <div class="mb-4">
+          <label for="imgFilePub" class="admin-label">Adjuntar Imágenes (Carrusel):</label>
+          <div class="file-upload-wrapper">
+            <input type="file" id="imgFilePub" class="admin-file-input" (change)="onFileSelected($event)" accept="image/*" multiple>
+            <label for="imgFilePub" class="file-upload-label">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" class="me-2">
+                <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>
+                <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z"/>
+              </svg>
+              Seleccionar una o varias imágenes desde tu computador
+            </label>
+          </div>
+          <div class="form-text mt-1 text-muted small">💡 Puedes seleccionar varias fotos a la vez. Arrastra las tarjetas o usa los botones para ordenar el carrusel. (La primera foto será la <span class="text-danger fw-bold">PORTADA</span>).</div>
+
+          <!-- CONTENEDOR PROFESIONAL DE PREVISUALIZACIÓN CON SOPORTE DRAG & DROP -->
+          <div *ngIf="galeriaItems.length > 0" class="admin-preview-container mt-3">
+            <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+              <span class="fw-bold text-success small text-uppercase">🖼️ Galería del Carrusel ({{ galeriaItems.length }} imágenes)</span>
+              <span class="text-muted small">🖱️ Arrastra o usa ← Izq / Der →</span>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-xxl-3 col-lg-4 col-sm-6 col-12" *ngFor="let item of galeriaItems; let i = index">
+
+                <!-- Tarjeta con eventos nativos de arrastrar y soltar -->
+                <div class="admin-img-card shadow-sm"
+                     draggable="true"
+                     (dragstart)="onDragStart(i)"
+                     (dragover)="onDragOver($event)"
+                     (drop)="onDrop(i)">
+
+                  <!-- Insignia de Posición / Portada -->
+                  <span class="admin-badge-index" [ngClass]="{'badge-portada': i === 0}">
+                    {{ i === 0 ? '⭐ #1 Portada' : '#' + (i + 1) }}
+                  </span>
+
+                  <!-- Indicador visual de arrastre -->
+                  <div class="drag-handle" title="Mantén presionado para arrastrar">
+                    ⠿⠿
+                  </div>
+
+                  <!-- Contenedor Miniatura Proporcional -->
+                  <div class="admin-thumb-wrapper">
+                    <img [src]="item.url" alt="Vista previa" class="admin-thumb-img" draggable="false">
+                  </div>
+
+                  <!-- Botones de Acción Estilizados -->
+                  <div class="admin-card-actions">
+                    <button type="button" class="btn-action-move" (click)="moverImagen(i, -1)" [disabled]="i === 0" title="Mover a la izquierda">
+                      ← Izq
+                    </button>
+                    <button type="button" class="btn-action-delete" (click)="eliminarImagen(i)" title="Eliminar imagen">
+                      🗑️ Quitar
+                    </button>
+                    <button type="button" class="btn-action-move" (click)="moverImagen(i, 1)" [disabled]="i === galeriaItems.length - 1" title="Mover a la derecha">
+                      Der →
+                    </button>
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contenido Completo -->
+        <div class="mb-4">
+          <label for="contenidoPub" class="admin-label">Contenido Completo (Detalle extendido):</label>
+          <textarea id="contenidoPub" class="form-control" rows="5" [(ngModel)]="publicacion.contenido" name="contenido" placeholder="Escribe aquí toda la información detallada, fechas, directrices o comunicados extensos..."></textarea>
+        </div>
+
+        <!-- Opción: Mostrar esta publicación como anuncio emergente al abrir Inicio -->
+        <div class="mb-4 p-3 rounded border bg-light">
+          <div class="form-check form-switch mb-0">
+            <input
+              type="checkbox"
+              class="form-check-input"
+              id="anuncioInicioPub"
+              [(ngModel)]="publicacion.mostrarEnInicioAnuncio"
+              name="mostrarEnInicioAnuncio"
+            >
+            <label class="form-check-label fw-semibold" for="anuncioInicioPub">
+              📢 Mostrar en la página de inicio como anuncio
+            </label>
+          </div>
+          <small class="text-muted d-block mt-1">
+            Si está marcado, al abrir Inicio se mostrará el modal con las imágenes de esta publicación (sin importar si es noticia, comunicado, convocatoria o celebración). Si está desmarcado, no aparecerá nada.
+          </small>
+
+          <div class="mt-3" *ngIf="publicacion.mostrarEnInicioAnuncio" style="max-width: 240px;">
+            <label for="ordenAnuncioPub" class="admin-label small mb-1">Orden en el carrusel de anuncios:</label>
+            <input
+              type="number"
+              id="ordenAnuncioPub"
+              class="form-control form-control-sm"
+              min="0"
+              [(ngModel)]="publicacion.ordenAnuncio"
+              name="ordenAnuncio"
+            >
+          </div>
+        </div>
+
+        <!-- Botones de Envío / Actualización y Cancelar -->
+        <div class="d-flex gap-3 mt-4">
+          <button type="submit" class="btn-publicar flex-grow-1" [ngStyle]="{'background': editandoId !== null ? 'linear-gradient(135deg, #0277bd, #039be5)' : 'linear-gradient(135deg, #b71c1c, #d32f2f)'}">
+            {{ editandoId !== null ? '💾 Guardar Cambios' : '🚀 Publicar Contenido Oficial' }}
+          </button>
+          <button type="button" class="btn-cancelar" *ngIf="editandoId !== null" (click)="cancelarEdicion()">
+            ❌ Cancelar
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Sección de Control: Listado, Edición y Borrado de Publicaciones -->
+    <div class="admin-card">
+      <div class="admin-card-header mb-4">
+        <div class="header-icon-box bg-secondary-soft">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M5 10.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5zm0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5z"/>
+            <path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2zm12 2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2z"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="form-main-title">Publicaciones Existentes</h3>
+          <p class="form-main-subtitle">Control y administración de registros activos en el portal</p>
+        </div>
+      </div>
+
+      <div *ngIf="listaPublicaciones.length === 0" class="empty-state">
+        <div class="empty-icon">📭</div>
+        <p class="text-muted fw-semibold">No hay publicaciones creadas todavía.</p>
+        <small class="text-muted">Rellena el formulario superior para crear la primera publicación.</small>
+      </div>
+
+      <div class="table-responsive" *ngIf="listaPublicaciones.length > 0">
+        <table class="table admin-table align-middle">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 80px;">Imagen</th>
+              <th scope="col">Información de la Publicación</th>
+              <th scope="col" style="width: 170px;">Sección</th>
+              <th scope="col" style="width: 190px; text-align: center;">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let pub of listaPublicaciones" [ngStyle]="{'background-color': editandoId === pub.id ? '#f0f9ff' : 'transparent'}">
+              <td>
+                <img [src]="obtenerUrlAbsoluta((pub.imagenes && pub.imagenes.length > 0) ? pub.imagenes[0].imagen : pub.imagen)" alt="Miniatura" class="table-thumbnail shadow-sm" draggable="false">
+              </td>
+              <td>
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                  <strong class="table-title">{{ pub.titulo }}</strong>
+                  <span *ngIf="pub.mostrarEnInicioAnuncio || pub.mostrar_en_inicio_anuncio" class="badge bg-success">
+                    📢 Anuncio Inicio
+                  </span>
+                </div>
+                <p class="table-desc text-muted mb-0">{{ pub.descripcion }}</p>
+              </td>
+              <td>
+                <span class="badge-seccion">{{ obtenerNombreTipo(pub.tipo) }}</span>
+              </td>
+              <td class="text-center">
+                <div class="d-flex justify-content-center gap-2">
+                  <button type="button" class="btn-editar" (click)="cargarParaEditar(pub)" title="Editar publicación">
+                    ✏️ Editar
+                  </button>
+                  <button type="button" class="btn-eliminar" (click)="eliminarPublicacion(pub.id)" title="Eliminar publicación">
+                    🗑️ Eliminar
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODO 2: GESTIÓN DEL CARRUSEL PRINCIPAL (PANORÁMICO) -->
+  <!-- ========================================================= -->
+  <div class="admin-card" *ngIf="modoGestion === 'carrusel'">
+    <div class="admin-card-header mb-4">
+      <div class="header-icon-box" style="background-color: rgba(27, 94, 32, 0.1); color: #1b5e20;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>
+          <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z"/>
+        </svg>
+      </div>
+      <div>
+        <h2 class="form-main-title">🖼️ Carrusel Principal de la Página de Inicio</h2>
+        <p class="form-main-subtitle">Sube y organiza las imágenes panorámicas y textos flotantes del encabezado principal</p>
+      </div>
+    </div>
+
+    <!-- Formulario para agregar nuevo slide con previsualización y ordenamiento -->
+    <form (submit)="guardarSlideCarrusel($event)" class="mb-5 pb-4 border-bottom">
+      <div class="mb-3">
+        <div class="carrusel-titulo-header">
+          <label class="admin-label mb-0">Texto Flotante / Frase del Slide (Opcional — aplica a las imágenes):</label>
+          <div class="carrusel-titulo-acciones" *ngIf="slidesCarrusel.length > 0">
+            <button type="button"
+                    class="btn-carrusel-titulo-tool btn-editar-titulo"
+                    *ngIf="tituloActivoCarrusel"
+                    (click)="cargarTituloActualEnInput()">
+              <span>✏️</span>
+              <span>Editar título actual</span>
+            </button>
+            <button type="button"
+                    class="btn-carrusel-titulo-tool btn-borrar-titulo"
+                    *ngIf="tituloCarrusel || tituloActivoCarrusel"
+                    (click)="limpiarTituloCarrusel()">
+              <span>🧹</span>
+              <span>Borrar título</span>
+            </button>
+          </div>
+        </div>
+
+        <input type="text"
+               class="form-control"
+               [(ngModel)]="tituloCarrusel"
+               (ngModelChange)="marcarCambios()"
+               name="tituloCarrusel"
+               placeholder="Escribe un título o déjalo vacío para mostrar solo las imágenes...">
+
+        <div class="carrusel-titulo-actual" *ngIf="slidesCarrusel.length > 0">
+          <span class="text-muted">Título mostrado actualmente en Inicio:</span>
+          <strong class="text-success" *ngIf="tituloActivoCarrusel">"{{ tituloActivoCarrusel }}"</strong>
+          <span class="text-muted fst-italic" *ngIf="!tituloActivoCarrusel">Ninguno (solo imágenes sin recuadro)</span>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="admin-label">Imágenes Panorámicas (Puedes seleccionar varias a la vez):</label>
+        <div class="file-upload-wrapper">
+          <input type="file" id="imgCarruselFile" class="admin-file-input" (change)="onImagenCarruselSeleccionada($event)" accept="image/*" multiple>
+          <label for="imgCarruselFile" class="file-upload-label">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16" class="me-2">
+              <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>
+              <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z"/>
+            </svg>
+            Seleccionar una o varias imágenes panorámicas
+          </label>
+        </div>
+        <div class="form-text mt-1 text-muted small">💡 Puedes seleccionar varias fotos. Arrastra las tarjetas o usa los botones para ordenarlas antes de guardar.</div>
+
+        <!-- CONTENEDOR DE PREVISUALIZACIÓN Y ORDENAMIENTO DEL CARRUSEL -->
+        <div *ngIf="galeriaCarruselItems.length > 0" class="admin-preview-container mt-3">
+          <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom flex-wrap gap-2">
+            <span class="fw-bold text-success small text-uppercase">🖼️ Imágenes Seleccionadas ({{ galeriaCarruselItems.length }})</span>
+            <span class="text-muted small">🖱️ Arrastra o usa ← Izq / Der →</span>
+          </div>
+
+          <div class="instalaciones-grid">
+            <div class="admin-img-card shadow-sm d-flex flex-column"
+                 *ngFor="let item of galeriaCarruselItems; let i = index"
+                 draggable="true"
+                 [class.arrastrando]="indiceArrastradoCarrusel === i"
+                 [class.sobre-destino]="indiceSobreCarrusel === i && indiceArrastradoCarrusel !== i"
+                 (dragstart)="onDragStartCarrusel(i)"
+                 (dragover)="onDragOverCarrusel($event, i)"
+                 (dragleave)="onDragLeaveCarrusel(i)"
+                 (drop)="onDropCarrusel(i)"
+                 (dragend)="onDragEndCarrusel()">
+
+              <span class="admin-badge-index badge-portada">
+                #{{ i + 1 }}
+              </span>
+
+              <div class="drag-handle" title="Mantén presionado para arrastrar">
+                ⠿⠿
+              </div>
+
+              <div class="admin-thumb-wrapper instalacion-thumb-compacta">
+                <img [src]="item.url" alt="Vista previa" class="admin-thumb-img" draggable="false">
+              </div>
+
+              <div class="admin-card-actions mt-auto">
+                <button type="button" class="btn-action-move" (click)="moverImagenCarrusel(i, -1)" [disabled]="i === 0" title="Mover a la izquierda">
+                  ← Izq
+                </button>
+                <button type="button" class="btn-action-delete" (click)="eliminarImagenCarrusel(i)" title="Eliminar imagen">
+                  🗑️ Quitar
+                </button>
+                <button type="button" class="btn-action-move" (click)="moverImagenCarrusel(i, 1)" [disabled]="i === galeriaCarruselItems.length - 1" title="Mover a la derecha">
+                  Der →
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-carrusel-action">💾 Agregar Imágenes al Carrusel Principal</button>
+    </form>
+
+    <!-- Listado de imágenes actuales en el carrusel con Drag & Drop y Botones -->
+    <div class="carrusel-activas-header">
+      <div class="carrusel-activas-info">
+        <h4 class="fw-bold mb-1 text-success">🖼️ Diapositivas Activas ({{ slidesCarrusel.length }})</h4>
+        <span class="text-muted small">🖱️ Arrastra con el mouse o usa ← Izq / Der →</span>
+      </div>
+
+      <button type="button"
+              class="btn-guardar-carrusel-orden tiene-cambios"
+              *ngIf="(cambiosSinGuardar || galeriaCarruselItems.length > 0) && !guardandoOrden"
+              (click)="guardarCambiosOrden()">
+        <span class="btn-icono">💾</span>
+        <span>Guardar Cambios del Carrusel</span>
+      </button>
+    </div>
+
+    <div *ngIf="slidesCarrusel.length === 0" class="empty-state">
+      <div class="empty-icon">🖼️</div>
+      <p class="text-muted fw-semibold">No hay imágenes en el carrusel principal.</p>
+      <small class="text-muted">Usa el formulario superior para agregar la primera diapositiva.</small>
+    </div>
+
+    <!-- Cuadrícula compacta con soporte para Arrastrar y Soltar + Botones -->
+    <div class="instalaciones-grid" *ngIf="slidesCarrusel.length > 0">
+      <div class="admin-img-card shadow-sm d-flex flex-column"
+           *ngFor="let slide of slidesCarrusel; let i = index"
+           draggable="true"
+           [class.arrastrando]="indiceArrastradoSlide === i"
+           [class.sobre-destino]="indiceSobreSlide === i && indiceArrastradoSlide !== i"
+           (dragstart)="onDragStartSlide(i)"
+           (dragover)="onDragOverSlide($event, i)"
+           (dragleave)="onDragLeaveSlide(i)"
+           (drop)="onDropSlide(i)"
+           (dragend)="onDragEndSlide()">
+
+        <!-- Insignia de Orden -->
+        <span class="admin-badge-index" [ngClass]="{'badge-portada': i === 0}">
+          {{ i === 0 ? '⭐ #1 Portada' : '#' + (i + 1) }}
+        </span>
+
+        <!-- Indicador visual de arrastre -->
+        <div class="drag-handle" title="Mantén presionado para arrastrar">
+          ⠿⠿
+        </div>
+
+        <!-- Contenedor Miniatura Compacto -->
+        <div class="admin-thumb-wrapper instalacion-thumb-compacta">
+          <img [src]="obtenerUrlAbsoluta(slide.imagen)" alt="Slide Carrusel" class="admin-thumb-img" draggable="false">
+        </div>
+
+        <!-- Botones de Acción: Mover (Izq / Der) y Eliminar Estilizado -->
+        <div class="p-2 pt-2 mt-auto bg-white d-flex flex-column gap-2">
+
+          <!-- Botones para desplazar de lugar -->
+          <div class="admin-card-actions">
+            <button type="button" class="btn-action-move" (click)="moverSlide(i, -1)" [disabled]="i === 0" title="Mover a la izquierda">
+              ← Izq
+            </button>
+            <button type="button" class="btn-action-move" (click)="moverSlide(i, 1)" [disabled]="i === slidesCarrusel.length - 1" title="Mover a la derecha">
+              Der →
+            </button>
+          </div>
+
+          <!-- Botón para eliminar estilizado -->
+          <div>
+            <button type="button" class="btn-eliminar-slide" (click)="eliminarSlide(slide.id)">
+              🗑️ Eliminar Diapositiva
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODO 3: CONOCE NUESTRAS INSTALACIONES (TÍTULO POR FOTO) -->
+  <!-- ========================================================= -->
+  <div class="admin-card" *ngIf="modoGestion === 'instalaciones'">
+    <div class="admin-card-header mb-4">
+      <div class="header-icon-box" style="background-color: rgba(27, 94, 32, 0.12); color: #1b5e20;">
+        🏫
+      </div>
+      <div>
+        <h2 class="form-main-title">Conoce Nuestras Instalaciones</h2>
+        <p class="form-main-subtitle">Sube y ordena las fotografías de la Sede Principal y Sedes Rurales con su título sobre la imagen</p>
+      </div>
+    </div>
+
+    <form (submit)="guardarInstalaciones($event)" class="mb-5 pb-4 border-bottom">
+      <div class="mb-4">
+        <label for="tituloInst" class="admin-label">Título por defecto para nuevas fotos (Opcional):</label>
+        <input type="text" id="tituloInst" class="form-control" [(ngModel)]="tituloInstalacion" name="tituloInstalacion" placeholder="Ej. ZONA DEPORTIVA SEDE PRIMARIA...">
+      </div>
+
+      <div class="mb-4">
+        <label for="imgInstFile" class="admin-label">Fotografías de Instalaciones:</label>
+        <div class="file-upload-wrapper">
+          <input type="file" id="imgInstFile" class="admin-file-input" (change)="onImagenInstalacionSeleccionada($event)" accept="image/*" multiple>
+          <label for="imgInstFile" class="file-upload-label">
+            📷 Seleccionar una o varias fotos de las instalaciones
+          </label>
+        </div>
+        <div class="form-text mt-1 text-muted small">💡 Escribe o ajusta el título de cada imagen en su respectiva tarjeta y luego presiona <strong>Guardar Fotos de Instalaciones</strong>.</div>
+
+        <div *ngIf="galeriaInstalacionesItems.length > 0" class="admin-preview-container mt-3">
+          <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom flex-wrap gap-2">
+            <span class="fw-bold text-success small text-uppercase">🏫 Fotos Seleccionadas ({{ galeriaInstalacionesItems.length }})</span>
+            <span class="text-muted small">🖱️ Arrastra o usa ← Izq / Der →</span>
+          </div>
+
+          <div class="instalaciones-grid">
+            <div class="preview-instalacion-card shadow-sm d-flex flex-column"
+                 *ngFor="let item of galeriaInstalacionesItems; let i = index"
+                 draggable="true"
+                 [class.arrastrando]="indiceArrastradoInstalacion === i"
+                 [class.sobre-destino]="indiceSobreInstalacion === i && indiceArrastradoInstalacion !== i"
+                 (dragstart)="onDragStartInstalacion(i)"
+                 (dragover)="onDragOverInstalacion($event, i)"
+                 (dragleave)="onDragLeaveInstalacion(i)"
+                 (drop)="onDropInstalacion(i)"
+                 (dragend)="onDragEndInstalacion()">
+
+              <span class="admin-badge-index" [ngClass]="{'badge-portada': i === 0}">
+                {{ i === 0 ? '⭐ #1 Inicial' : '#' + (i + 1) }}
+              </span>
+
+              <div class="drag-handle" title="Mantén presionado para arrastrar">
+                ⠿⠿
+              </div>
+
+              <div class="admin-thumb-wrapper instalacion-thumb-compacta">
+                <img [src]="item.url" alt="Vista previa instalación" class="admin-thumb-img" draggable="false">
+              </div>
+
+              <!-- Título individual para esta imagen -->
+              <div class="p-2 bg-white">
+                <label class="form-label small text-muted fw-bold mb-1">Título sobre imagen #{{ i + 1 }}:</label>
+                <input type="text"
+                       class="form-control form-control-sm"
+                       [(ngModel)]="item.titulo"
+                       [ngModelOptions]="{standalone: true}"
+                       placeholder="Ej. ZONA DEPORTIVA SEDE PRIMARIA">
+              </div>
+
+              <div class="admin-card-actions mt-auto">
+                <button type="button" class="btn-action-move" (click)="moverImagenInstalacion(i, -1)" [disabled]="i === 0" title="Mover a la izquierda">
+                  ← Izq
+                </button>
+                <button type="button" class="btn-action-delete" (click)="eliminarImagenInstalacion(i)" title="Eliminar imagen">
+                  🗑️ Quitar
+                </button>
+                <button type="button" class="btn-action-move" (click)="moverImagenInstalacion(i, 1)" [disabled]="i === galeriaInstalacionesItems.length - 1" title="Mover a la derecha">
+                  Der →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-carrusel-action">💾 Guardar Fotos de Instalaciones</button>
+    </form>
+
+    <!-- Banner y botón mejorado de cambios en títulos u orden de instalaciones activas -->
+    <div *ngIf="cambiosInstalacionesSinGuardar" class="instalaciones-aviso-cambios" role="alert">
+      <div class="instalaciones-aviso-contenido">
+        <span class="instalaciones-aviso-icono">⚠️</span>
+        <div class="instalaciones-aviso-textos">
+          <strong class="instalaciones-aviso-titulo">Modificaste los títulos o el orden de las instalaciones</strong>
+          <span class="instalaciones-aviso-subtitulo">Guarda los cambios para que se actualicen en la página de inicio.</span>
+        </div>
+      </div>
+
+      <button type="button"
+              class="btn-guardar-instalaciones-orden"
+              (click)="guardarCambiosInstalacionesActivas()">
+        <span>💾</span>
+        <span>Guardar Títulos y Orden</span>
+      </button>
+    </div>
+
+    <div *ngIf="listaInstalaciones.length > 0">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h4 class="fw-bold mb-0 text-success">🏫 Fotos Activas ({{ listaInstalaciones.length }})</h4>
+        <span class="text-muted small">🖱️ Arrastra la tarjeta, usa ↑ / ↓ o elige la posición (#1, #2...)</span>
+      </div>
+
+      <div class="instalaciones-grid">
+        <div class="instalacion-card shadow-sm d-flex flex-column"
+             *ngFor="let inst of listaInstalaciones; let i = index"
+             draggable="true"
+             [class.arrastrando]="indiceArrastradoInstalacionActiva === i"
+             [class.sobre-destino]="indiceSobreInstalacionActiva === i && indiceArrastradoInstalacionActiva !== i"
+             (dragstart)="onDragStartInstalacionActiva(i)"
+             (dragover)="onDragOverInstalacionActiva($event, i)"
+             (dragleave)="onDragLeaveInstalacionActiva(i)"
+             (drop)="onDropInstalacionActiva(i)"
+             (dragend)="onDragEndInstalacionActiva()">
+
+          <span class="admin-badge-index" [ngClass]="{'badge-portada': i === 0}">
+            {{ i === 0 ? '⭐ #1 Inicial' : '#' + (i + 1) }}
+          </span>
+
+          <div class="drag-handle" title="Mantén presionado para arrastrar">
+            ⠿⠿
+          </div>
+
+          <div class="admin-thumb-wrapper instalacion-thumb-compacta">
+            <img [src]="obtenerUrlAbsoluta(inst.imagen || inst.url)" [alt]="inst.titulo || 'Instalación'" class="admin-thumb-img" draggable="false">
+          </div>
+
+          <div class="p-2 bg-white">
+            <label class="form-label small text-muted fw-bold mb-1">Título en la imagen:</label>
+            <input type="text"
+                   class="form-control form-control-sm mb-2"
+                   [(ngModel)]="inst.titulo"
+                   [ngModelOptions]="{standalone: true}"
+                   (ngModelChange)="marcarCambiosInstalaciones()"
+                   placeholder="Ej. ZONA DEPORTIVA SEDE PRIMARIA">
+
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <label class="form-label small text-muted fw-bold mb-0">Posición:</label>
+              <select class="form-select form-select-sm instalacion-pos-select"
+                      [ngModel]="i + 1"
+                      [ngModelOptions]="{standalone: true}"
+                      (ngModelChange)="cambiarPosicionInstalacionActiva(i, $event)">
+                <option *ngFor="let _ of listaInstalaciones; let pos = index" [ngValue]="pos + 1">
+                  #{{ pos + 1 }}{{ pos === 0 ? ' (Inicial)' : '' }}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="p-2 pt-0 d-flex flex-column gap-2 mt-auto bg-white">
+            <div class="admin-card-actions">
+              <button type="button"
+                      class="btn-action-move"
+                      (click)="moverInstalacionActiva(i, -1)"
+                      [disabled]="i === 0"
+                      title="Subir de posición">
+                ↑ Subir
+              </button>
+              <button type="button"
+                      class="btn-action-move"
+                      (click)="moverInstalacionActiva(i, 1)"
+                      [disabled]="i === listaInstalaciones.length - 1"
+                      title="Bajar de posición">
+                ↓ Bajar
+              </button>
+            </div>
+
+            <button type="button" class="btn-action-delete w-100" (click)="eliminarInstalacion(inst.id)">
+              🗑️ Eliminar Foto
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODO 4: TALENTO HUMANO (DOCENTES, DIRECTIVOS Y EQUIPO) -->
+  <!-- ========================================================= -->
+  <div class="admin-card" *ngIf="modoGestion === 'talento'">
+    <div class="admin-card-header mb-4">
+      <div class="header-icon-box" style="background-color: rgba(27, 94, 32, 0.12); color: #1b5e20;">
+        👥
+      </div>
+      <div>
+        <h2 class="form-main-title">
+          {{ editandoTalentoId !== null ? '✏️ Editar Integrante de Talento Humano' : 'Talento Humano (Docentes y Equipo)' }}
+        </h2>
+        <p class="form-main-subtitle">
+          Administra fotografías, cargos, formación, enlaces y sexo por defecto para la vista pública institucional
+        </p>
+      </div>
+    </div>
+
+    <form (submit)="guardarTalentoConValidacion($event)" novalidate class="th-form-clean">
+      <div class="th-grid-2">
+        <div class="th-field">
+          <label for="admThNombre" class="admin-label">Nombre completo *:</label>
+          <input
+            type="text"
+            id="admThNombre"
+            class="form-control"
+            [(ngModel)]="formTalento.nombre"
+            (ngModelChange)="marcarCambiosTalento()"
+            name="thNombre"
+            placeholder="Ej. Dayra Natalia Josa López"
+            required
+          >
+        </div>
+
+        <div class="th-field">
+          <label for="admThCargo" class="admin-label">Cargo / Área *:</label>
+          <input
+            type="text"
+            id="admThCargo"
+            class="form-control"
+            [(ngModel)]="formTalento.cargo"
+            (ngModelChange)="marcarCambiosTalento()"
+            name="thCargo"
+            placeholder="Ej. Docente de Lenguaje bachillerato"
+            required
+          >
+        </div>
+
+        <div class="th-field">
+          <label for="admThGenero" class="admin-label">Sexo (si no hay foto) *:</label>
+          <select
+            id="admThGenero"
+            class="form-select"
+            [(ngModel)]="formTalento.genero_avatar"
+            (ngModelChange)="marcarCambiosTalento()"
+            name="thGeneroAvatar"
+            required
+          >
+            <option value="" disabled>Seleccione sexo...</option>
+            <option value="hombre">Hombre</option>
+            <option value="mujer">Mujer</option>
+          </select>
+        </div>
+
+        <div class="th-field">
+          <label for="admThEnlace" class="admin-label">Enlace o perfil (opcional):</label>
+          <input
+            type="url"
+            id="admThEnlace"
+            class="form-control"
+            [(ngModel)]="formTalento.enlace"
+            (ngModelChange)="marcarCambiosTalento()"
+            name="thEnlace"
+            placeholder="https://..."
+          >
+        </div>
+      </div>
+
+      <div class="th-field">
+        <label for="admThFoto" class="admin-label">Fotografía (JPG, PNG o WebP — se ajusta a 263×220):</label>
+        <div class="file-upload-wrapper">
+          <input
+            type="file"
+            id="admThFoto"
+            class="admin-file-input"
+            accept="image/*"
+            (change)="onArchivoTalentoSeleccionado($event)"
+          >
+          <label for="admThFoto" class="file-upload-label">
+            📷 Seleccionar fotografía del integrante
+          </label>
+        </div>
+        <div class="th-hint" *ngIf="archivoFotoTalento">
+          Archivo seleccionado: <strong>{{ archivoFotoTalento.name }}</strong>
+        </div>
+        <div class="th-hint" *ngIf="formTalento.fotoActual && !archivoFotoTalento">
+          Foto actual guardada; sube otra solo si deseas reemplazarla.
+        </div>
+      </div>
+
+      <div class="th-field">
+        <label for="admThDesc" class="admin-label">Descripción / Formación:</label>
+        <p class="th-hint th-hint-top">
+          Separa cada título, estudio o rol por <strong>comas (,)</strong>; en la página pública se mostrarán automáticamente uno debajo del otro.
+        </p>
+        <textarea
+          id="admThDesc"
+          class="form-control"
+          rows="3"
+          [(ngModel)]="formTalento.descripcion"
+          (ngModelChange)="marcarCambiosTalento()"
+          name="thDescripcion"
+          placeholder="Ej. Licenciatura en Lengua Castellana y Literatura, Maestrante en educación universitaria, Docente de Lenguaje bachillerato"
+        ></textarea>
+
+        <div class="th-preview-stack" *ngIf="lineasDescripcionTalento.length > 0">
+          <span class="th-preview-label">Vista previa en la página:</span>
+          <div class="th-stack-lines">
+            <div class="th-stack-line" *ngFor="let linea of lineasDescripcionTalento">
+              {{ linea }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="th-switch-box">
+        <label class="th-switch-label" for="admThActivo">
+          <input
+            type="checkbox"
+            class="form-check-input"
+            id="admThActivo"
+            [(ngModel)]="formTalento.activo"
+            (ngModelChange)="marcarCambiosTalento()"
+            name="thActivo"
+          >
+          <span>Mostrar en la página pública de Talento Humano</span>
+        </label>
+      </div>
+
+      <div class="th-actions-row">
+        <button type="submit" class="btn-carrusel-action" [disabled]="guardandoTalento">
+          {{ guardandoTalento ? '⏳ Guardando...' : (editandoTalentoId !== null ? '💾 Actualizar Integrante' : '💾 Guardar Integrante') }}
+        </button>
+        <button type="button" class="btn-cancelar" (click)="limpiarFormTalento()">
+          {{ editandoTalentoId !== null ? '❌ Cancelar Edición' : '🧹 Limpiar' }}
+        </button>
+      </div>
+
+      <div class="alert alert-success mt-3 mb-0" *ngIf="mensajeTalento">{{ mensajeTalento }}</div>
+      <div class="alert alert-danger mt-3 mb-0" *ngIf="errorTalento">{{ errorTalento }}</div>
+    </form>
+
+    <div class="th-list-header">
+      <h4 class="fw-bold mb-0 text-success">👥 Integrantes Registrados ({{ talentoLista.length }})</h4>
+      <span class="text-muted small">🖱️ Mantén clic sostenido en ⠿ para mover de 1.º, 2.º, etc. Los nuevos se agregan al final.</span>
+    </div>
+
+    <div *ngIf="cargandoTalento" class="empty-state">
+      <p class="text-muted fw-semibold mb-0">Cargando directorio de talento humano...</p>
+    </div>
+
+    <div *ngIf="!cargandoTalento && talentoLista.length === 0" class="empty-state">
+      <div class="empty-icon">👥</div>
+      <p class="text-muted fw-semibold">No hay integrantes registrados todavía.</p>
+      <small class="text-muted">Usa el formulario superior para agregar docentes, directivos o personal de apoyo.</small>
+    </div>
+
+    <div class="table-responsive" *ngIf="!cargandoTalento && talentoLista.length > 0">
+      <table class="table admin-table align-middle">
+        <thead>
+          <tr>
+            <th scope="col" style="width: 64px; text-align: center;">Mover</th>
+            <th scope="col" style="width: 78px;">Foto</th>
+            <th scope="col">Nombre y Formación</th>
+            <th scope="col" style="width: 190px;">Cargo / Área</th>
+            <th scope="col" style="width: 96px;">Sexo</th>
+            <th scope="col" style="width: 78px; text-align: center;">Orden</th>
+            <th scope="col" style="width: 98px;">Estado</th>
+            <th scope="col" style="width: 185px; text-align: center;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of talentoLista; let i = index"
+              [attr.draggable]="indiceMangoTalento === i ? 'true' : 'false'"
+              [class.arrastrando]="indiceArrastradoTalento === i"
+              [class.sobre-destino]="indiceSobreTalento === i && indiceArrastradoTalento !== i"
+              (dragstart)="onDragStartTalento(i)"
+              (dragover)="onDragOverTalento($event, i)"
+              (dragleave)="onDragLeaveTalento(i)"
+              (drop)="onDropTalento(i)"
+              (dragend)="onDragEndTalento()"
+              [ngStyle]="{'background-color': editandoTalentoId === item.id ? '#f0f9ff' : 'transparent'}">
+            <td class="text-center">
+              <button
+                type="button"
+                class="drag-handle"
+                title="Mantén clic sostenido para arrastrar"
+                (mousedown)="activarMangoTalento(i)"
+                (mouseup)="desactivarMangoTalento()"
+              >
+                ⠿
+              </button>
+            </td>
+            <td>
+              <img
+                *ngIf="item.foto; else sinFotoTh"
+                [src]="obtenerUrlAbsoluta(item.foto)"
+                [alt]="item.nombre"
+                class="table-thumbnail shadow-sm"
+                draggable="false"
+              >
+              <ng-template #sinFotoTh>
+                <span class="badge bg-secondary">
+                  {{ item.genero_avatar === 'mujer' ? 'Mujer' : (item.genero_avatar === 'hombre' ? 'Hombre' : 'Sin sexo') }}
+                </span>
+              </ng-template>
+            </td>
+            <td>
+              <strong class="table-title">{{ item.nombre }}</strong>
+              <div class="th-stack-lines th-stack-table" *ngIf="item.descripcion">
+                <div class="th-stack-line" *ngFor="let linea of separarDescripcionPorComas(item.descripcion)">
+                  {{ linea }}
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="badge-seccion">{{ item.cargo }}</span>
+            </td>
+            <td>{{ item.genero_avatar === 'mujer' ? 'Mujer' : (item.genero_avatar === 'hombre' ? 'Hombre' : '—') }}</td>
+            <td class="text-center fw-bold">{{ i + 1 }}</td>
+            <td>
+              <span class="badge" [ngClass]="item.activo ? 'bg-success' : 'bg-secondary'">
+                {{ item.activo ? 'Activo' : 'Oculto' }}
+              </span>
+            </td>
+            <td class="text-center">
+              <div class="d-flex justify-content-center gap-2">
+                <button type="button" class="btn-editar" (click)="editarTalento(item)" title="Editar integrante">
+                  ✏️ Editar
+                </button>
+                <button type="button" class="btn-eliminar" (click)="eliminarTalento(item)" title="Eliminar integrante">
+                  🗑️ Eliminar
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODO 5: ENLACES DE DOCUMENTOS INSTITUCIONALES -->
+  <!-- ========================================================= -->
+  <div class="admin-card" *ngIf="modoGestion === 'documentos'">
+    <div class="admin-card-header mb-4">
+      <div class="header-icon-box" style="background-color: rgba(27, 94, 32, 0.12); color: #1b5e20;">
+        📄
+      </div>
+      <div>
+        <h2 class="form-main-title">Enlaces de Documentos Institucionales</h2>
+        <p class="form-main-subtitle">
+          Pega aquí el enlace de cada documento. Si queda vacío, la tarjeta seguirá mostrando «Próximamente».
+        </p>
+      </div>
+    </div>
+
+    <div class="admin-docs-lista">
+      <div class="admin-doc-fila" *ngFor="let doc of docsEnlacesAdmin">
+        <label class="admin-doc-label" [for]="'adm-doc-' + doc.id">
+          <span class="admin-doc-emoji">{{ doc.emoji }}</span>
+          <span>{{ doc.titulo }}</span>
+        </label>
+
+        <div class="admin-doc-controles">
+          <input
+            [id]="'adm-doc-' + doc.id"
+            type="url"
+            class="form-control admin-doc-input"
+            placeholder="https://drive.google.com/..."
+            [(ngModel)]="enlacesDocumentos[doc.id]"
+            [name]="'doc_' + doc.id"
+          >
+          <a
+            *ngIf="esEnlaceSeguro(enlacesDocumentos[doc.id])"
+            [href]="enlacesDocumentos[doc.id]"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="admin-doc-btn probar"
+            title="Abrir enlace en una pestaña nueva"
+          >
+            🔗 Probar
+          </a>
+          <button
+            type="button"
+            class="admin-doc-btn limpiar"
+            [disabled]="!enlacesDocumentos[doc.id]"
+            (click)="limpiarEnlaceDocumento(doc.id)"
+            title="Quitar enlace"
+          >
+            🧹 Limpiar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-docs-footer">
+      <button type="button" class="btn-carrusel-action" (click)="guardarEnlacesDocumentos()">
+        💾 Guardar Enlaces
+      </button>
+    </div>
+
+    <div class="alert alert-success mt-3 mb-0" *ngIf="mensajeDocumentos">{{ mensajeDocumentos }}</div>
+    <div class="alert alert-danger mt-3 mb-0" *ngIf="errorDocumentos">{{ errorDocumentos }}</div>
+  </div>
+
+</div>
+
+<!-- Modal de Confirmación: ¿Deseas guardar los cambios? -->
+<div class="admin-modal-backdrop" *ngIf="mostrarModalCambiosPendientes">
+  <div class="admin-modal-card" role="dialog" aria-modal="true">
+    <div class="admin-modal-icon">💾</div>
+    <h4 class="admin-modal-title">¿Deseas guardar los cambios?</h4>
+    <p class="admin-modal-text">
+      Realizaste modificaciones en esta sección. ¿Quieres guardarlas antes de continuar?
+    </p>
+    <div class="admin-modal-actions">
+      <button type="button" class="btn-modal-si" (click)="confirmarGuardarYContinuar()">
+        Sí, guardar
+      </button>
+      <button type="button" class="btn-modal-no" (click)="descartarCambiosYContinuar()">
+        No, descartar
+      </button>
+    </div>
+  </div>
+</div>

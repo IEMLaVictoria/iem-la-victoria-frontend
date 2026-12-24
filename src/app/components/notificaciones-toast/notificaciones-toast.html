@@ -1,0 +1,26 @@
+<div class="toast-stack" aria-live="polite" aria-atomic="false">
+  <div
+    *ngFor="let item of notificaciones$ | async"
+    class="toast-card"
+    [ngClass]="'toast-' + item.tipo"
+    role="status"
+  >
+    <div class="toast-badge" aria-hidden="true">
+      {{ iconoPorTipo(item.tipo) }}
+    </div>
+
+    <div class="toast-body">
+      <div class="toast-title">{{ item.titulo }}</div>
+      <p class="toast-message">{{ item.mensaje }}</p>
+    </div>
+
+    <button
+      type="button"
+      class="toast-close"
+      (click)="notificacionService.cerrar(item.id)"
+      aria-label="Cerrar notificación"
+    >
+      ×
+    </button>
+  </div>
+</div>

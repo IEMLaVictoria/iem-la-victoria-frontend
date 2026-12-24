@@ -1,0 +1,317 @@
+<section class="seccion-comunidad">
+  <!-- BANNER SUPERIOR DINÁMICO -->
+  <header class="banner-institucional">
+    <div class="banner-texto">
+      <span class="banner-badge">{{ bannerActual.badge }}</span>
+      <h2>{{ bannerActual.titulo }}</h2>
+      <p class="banner-subtitulo">{{ bannerActual.subtitulo }}</p>
+      <div class="banner-meta">🏫 Institución Educativa Municipal La Victoria · Catambuco, Pasto</div>
+    </div>
+
+    <div class="banner-visual" aria-hidden="true">
+      <div class="banner-emblema-circulo">
+        <img
+          [src]="bannerActual.imagen || 'assets/Personajes/Banner/Documentos.png'"
+          [alt]="bannerActual.altImagen || bannerActual.titulo"
+          class="banner-personaje-img"
+          [style.display]="imagenBannerError ? 'none' : ''"
+          (error)="onErrorImagen($event)"
+        />
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO DE LA SECCIÓN ACTIVA -->
+  <div class="panel-comunidad">
+
+    <!-- 1. BIENESTAR ESTUDIANTIL E INSTITUCIONAL -->
+    <article class="card-comunidad card-comunidad--acento" id="sec-bienestar" *ngIf="seccionActiva === 'bienestar'">
+      <header class="card-header-top comunidad-header">
+        <div class="card-icon" aria-hidden="true">🌟</div>
+        <div class="comunidad-header-texto">
+          <div class="comunidad-eyebrow-row">
+            <h3>Bienestar Institucional</h3>
+            <span class="comunidad-sello">Cobertura 4 Sedes</span>
+          </div>
+          <p class="card-sub-header">Acompañamiento psicosocial, salud ocupacional y desarrollo integral</p>
+        </div>
+      </header>
+
+      <div class="card-content">
+        <div class="comunidad-resumen">
+          <p class="card-intro">
+            La institución ofrece una diversidad de servicios y actividades encaminadas a promover el bienestar y el desarrollo integral de toda nuestra comunidad educativa.
+          </p>
+          <div class="comunidad-kpis" aria-label="Indicadores de bienestar">
+            <div class="kpi-chip">
+              <span class="kpi-num">4</span>
+              <span class="kpi-txt">Sedes con acompañamiento</span>
+            </div>
+            <div class="kpi-chip">
+              <span class="kpi-num">5</span>
+              <span class="kpi-txt">Ejes de bienestar activos</span>
+            </div>
+            <div class="kpi-chip">
+              <span class="kpi-num">PEI</span>
+              <span class="kpi-txt">Enfoque preventivo y humano</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="bloque-destacado">
+          <h4>Iniciativas Destacadas de Bienestar</h4>
+          <div class="grid-areas">
+            <div class="area-pill">🩺 Bienestar docente y salud</div>
+            <div class="area-pill">🛡️ Comité paritario COPASST</div>
+            <div class="area-pill">🌱 Compromiso Social y Ambiental</div>
+            <div class="area-pill">💼 Promoción Socioeconómica</div>
+            <div class="area-pill">⚽ Deportes y Tiempo Libre</div>
+          </div>
+        </div>
+
+        <div class="grid-aspectos">
+          <div class="aspecto-item" *ngFor="let item of bannerActual.puntosClave; trackBy: trackByTitulo">
+            <h4>{{ item.titulo }}</h4>
+            <p>{{ item.detalle }}</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 2. INCLUSIÓN Y DIVERSIDAD -->
+    <article class="card-comunidad card-comunidad--acento" id="sec-inclusion" *ngIf="seccionActiva === 'inclusion'">
+      <header class="card-header-top comunidad-header">
+        <div class="card-icon" aria-hidden="true">🤝</div>
+        <div class="comunidad-header-texto">
+          <div class="comunidad-eyebrow-row">
+            <h3>Inclusión y Diversidad</h3>
+            <span class="comunidad-sello">PIAR · Enfoque Diferencial</span>
+          </div>
+          <p class="card-sub-header">Garantía de permanencia, accesibilidad y equidad educativa</p>
+        </div>
+      </header>
+
+      <div class="card-content">
+        <p class="card-intro">{{ bannerActual.introduccion }}</p>
+
+        <div class="grid-aspectos">
+          <div class="aspecto-item" *ngFor="let item of bannerActual.puntosClave; trackBy: trackByTitulo">
+            <h4>{{ item.titulo }}</h4>
+            <p>{{ item.detalle }}</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 3. PARTICIPACIÓN COMUNITARIA Y MEDIOS ESCOLARES -->
+    <article class="card-comunidad card-comunidad--acento" id="sec-participacion" *ngIf="seccionActiva === 'participacion'">
+      <header class="card-header-top comunidad-header">
+        <div class="card-icon" aria-hidden="true">📢</div>
+        <div class="comunidad-header-texto">
+          <div class="comunidad-eyebrow-row">
+            <h3>Participación y Medios Escolares de Comunicación</h3>
+            <span class="comunidad-sello">Canales Oficiales</span>
+          </div>
+          <p class="card-sub-header">Gobierno escolar, articulación territorial y difusión institucional</p>
+        </div>
+      </header>
+
+      <div class="card-content">
+        <p class="card-intro">
+          Para convocar e informar de manera oportuna a los diferentes actores de la comunidad educativa, se emplean canales oficiales de comunicación:
+        </p>
+
+        <div class="bloque-destacado">
+          <h4>Canales Oficiales de Comunicación</h4>
+          <div class="grid-areas">
+            <div class="area-pill">📓 Agenda victoriana</div>
+            <div class="area-pill">📄 Comunicados y Circulares</div>
+            <div class="area-pill">📌 Carteleras y Plegables</div>
+            <div class="area-pill">📧 Correos institucionales</div>
+            <div class="area-pill">📢 Perifoneo institucional</div>
+            <div class="area-pill">🌐 Facebook y WhatsApp</div>
+          </div>
+        </div>
+
+        <div class="grid-aspectos">
+          <div class="aspecto-item" *ngFor="let item of bannerActual.puntosClave; trackBy: trackByTitulo">
+            <h4>{{ item.titulo }}</h4>
+            <p>{{ item.detalle }}</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 4. CONVIVENCIA ESCOLAR -->
+    <article class="card-comunidad card-comunidad--acento" id="sec-convivencia" *ngIf="seccionActiva === 'convivencia'">
+      <header class="card-header-top comunidad-header">
+        <div class="card-icon" aria-hidden="true">🕊️</div>
+        <div class="comunidad-header-texto">
+          <div class="comunidad-eyebrow-row">
+            <h3>Convivencia Escolar</h3>
+            <span class="comunidad-sello">Ley 1620 · Ruta Integral</span>
+          </div>
+          <p class="card-sub-header">Mediación, derechos humanos y protección escolar</p>
+        </div>
+      </header>
+
+      <div class="card-content">
+        <p class="card-intro">{{ bannerActual.introduccion }}</p>
+
+        <div class="grid-aspectos">
+          <div class="aspecto-item" *ngFor="let item of bannerActual.puntosClave; trackBy: trackByTitulo">
+            <h4>{{ item.titulo }}</h4>
+            <p>{{ item.detalle }}</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 5. SERVICIOS COMPLEMENTARIOS (TRANSPORTE Y PAE) -->
+    <article class="card-comunidad card-comunidad--acento" id="sec-servicios" *ngIf="seccionActiva === 'servicios'">
+      <header class="card-header-top comunidad-header">
+        <div class="card-icon" aria-hidden="true">🚌</div>
+        <div class="comunidad-header-texto">
+          <div class="comunidad-eyebrow-row">
+            <h3>Servicios Complementarios</h3>
+            <span class="comunidad-sello">Permanencia Escolar</span>
+          </div>
+          <p class="card-sub-header">Programas de permanencia escolar como PAE, transporte escolar y apoyo institucional</p>
+        </div>
+      </header>
+
+      <div class="card-content">
+        <div class="comunidad-resumen">
+          <p class="card-intro">
+            Los servicios complementarios respaldan el acceso y la permanencia escolar de los estudiantes en las cuatro sedes de la institución.
+          </p>
+          <div class="comunidad-kpis" aria-label="Indicadores de servicios complementarios">
+            <div class="kpi-chip">
+              <span class="kpi-num">2</span>
+              <span class="kpi-txt">Rutas de transporte rural</span>
+            </div>
+            <div class="kpi-chip">
+              <span class="kpi-num">&gt; 2 km</span>
+              <span class="kpi-txt">Criterio de distancia a sede</span>
+            </div>
+            <div class="kpi-chip">
+              <span class="kpi-num">4 / 4</span>
+              <span class="kpi-txt">Sedes con cobertura PAE</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="fichas-servicios-grid">
+          <!-- Ficha Transporte Escolar -->
+          <section class="ficha-servicio ficha-servicio--transporte" aria-labelledby="tit-transporte">
+            <div class="ficha-servicio-head">
+              <div class="ficha-icono" aria-hidden="true">🚌</div>
+              <div>
+                <h4 id="tit-transporte">Transporte Escolar</h4>
+                <span class="ficha-sub">Movilidad rural garantizada hacia la sede principal</span>
+              </div>
+              <span class="ficha-tag ficha-tag--azul">2 Rutas</span>
+            </div>
+
+            <p class="ficha-desc">
+              Garantizado para estudiantes de veredas aledañas a la sede principal con distancias superiores a dos (2) kilómetros.
+            </p>
+
+            <div class="rutas-lista">
+              <div class="ruta-ficha">
+                <div class="ruta-ficha-top">
+                  <span class="ruta-codigo">Ruta 1</span>
+                  <span class="ruta-alcance">Veredas orientales/aledañas</span>
+                </div>
+                <p>Veredas San Isidro, San Luis, Santa María y Cruz de Amarillo.</p>
+              </div>
+
+              <div class="ruta-ficha">
+                <div class="ruta-ficha-top">
+                  <span class="ruta-codigo">Ruta 2</span>
+                  <span class="ruta-alcance">Hacia la sede principal</span>
+                </div>
+                <p>Cobertura desde San Antonio y La Represa hacia la sede principal.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ficha PAE -->
+          <section class="ficha-servicio ficha-servicio--pae" aria-labelledby="tit-pae">
+            <div class="ficha-servicio-head">
+              <div class="ficha-icono ficha-icono--verde" aria-hidden="true">🍲</div>
+              <div>
+                <h4 id="tit-pae">Programa de Alimentación Escolar (PAE)</h4>
+                <span class="ficha-sub">Cobertura total en las 4 sedes escolares</span>
+              </div>
+              <span class="ficha-tag ficha-tag--verde">Suministro continuo</span>
+            </div>
+
+            <p class="ficha-desc">
+              Cobertura total en las 4 sedes escolares mediante comedores, personal de manipulación, bodegas de almacenamiento y suministro continuo por parte de los operadores.
+            </p>
+
+            <div class="pae-componentes">
+              <div class="pae-item">
+                <strong>Comedores escolares</strong>
+                <span>Espacios dispuestos para el consumo seguro del complemento.</span>
+              </div>
+              <div class="pae-item">
+                <strong>Personal de manipulación</strong>
+                <span>Manipulación bajo protocolos de higiene y buenas prácticas.</span>
+              </div>
+              <div class="pae-item">
+                <strong>Bodegas de almacenamiento</strong>
+                <span>Control de insumos y conservación de alimentos.</span>
+              </div>
+              <div class="pae-item">
+                <strong>Operadores habilitados</strong>
+                <span>Suministro continuo articulado con la entidad territorial.</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="nota-institucional">
+          <p>
+            📌 <strong>Articulación institucional:</strong> El seguimiento de estos apoyos se complementa con el acompañamiento de las sedes y las juntas de padres y de restaurante escolar.
+          </p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 6. ESCUELAS DE FAMILIAS Y EGRESADOS -->
+    <article class="card-comunidad card-comunidad--acento" id="sec-familias" *ngIf="seccionActiva === 'familias'">
+      <header class="card-header-top comunidad-header">
+        <div class="card-icon" aria-hidden="true">👨‍👩‍👧‍👦</div>
+        <div class="comunidad-header-texto">
+          <div class="comunidad-eyebrow-row">
+            <h3>Padres de Familia y Egresados</h3>
+            <span class="comunidad-sello">PESCC · Corresponsabilidad</span>
+          </div>
+          <p class="card-sub-header">Escuelas de familias, juntas de participación y red de egresados</p>
+        </div>
+      </header>
+
+      <div class="card-content">
+        <p class="card-intro">
+          La IEM La Victoria desarrolla actividades orientadas al trabajo con escuela de familia, articuladas con el Proyecto PESCC, considerando ésta como una estrategia importante para vincular a los padres, madres y/o acudientes como partícipes activos de la formación integral.
+        </p>
+
+        <div class="nota-institucional">
+          <p>
+            <strong>Juntas y Participación Comunitaria:</strong> Para promover y facilitar la participación efectiva de estos actores en los procesos de mejoramiento educativo, se eligen en asamblea general de padres al inicio del año escolar las <strong>juntas de padres de familia y de restaurante escolar</strong>.
+          </p>
+        </div>
+
+        <div class="grid-aspectos">
+          <div class="aspecto-item" *ngFor="let item of bannerActual.puntosClave; trackBy: trackByTitulo">
+            <h4>{{ item.titulo }}</h4>
+            <p>{{ item.detalle }}</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>

@@ -1,0 +1,659 @@
+<section class="seccion-comunidad" aria-label="Información institucional y comunidad educativa">
+  <!-- BANNER DINÁMICO (CAMBIA SEGÚN LA SECCIÓN ACTIVA EN LA RUTA) -->
+  <header class="banner-institucional">
+    <div class="banner-texto">
+      <span class="banner-badge">{{ bannerActual.badge }}</span>
+      <h2 class="banner-titulo">{{ bannerActual.titulo }}</h2>
+      <p class="banner-subtitulo">{{ bannerActual.subtitulo }}</p>
+      <div class="banner-meta">
+        <i class="fa-solid fa-school" aria-hidden="true"></i>
+        <span>Institución Educativa Municipal La Victoria · Catambuco, Pasto</span>
+      </div>
+    </div>
+
+    <div class="banner-visual" aria-hidden="true">
+      <div class="banner-emblema-circulo">
+        <img
+          [src]="bannerActual.imagen"
+          [alt]="bannerActual.altImagen"
+          class="banner-personaje-img"
+          decoding="async"
+          (error)="onErrorImagen($event)"
+        />
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO DE LA SECCIÓN ACTIVA -->
+  <div class="pestana-panel">
+
+    <!-- 1. IDENTIDAD: Misión, Visión, Lema, Escudo, Bandera e Himno -->
+    <article class="card-comunidad" id="sec-identidad" *ngIf="seccionActiva === 'identidad'">
+      <header class="card-header-top">
+        <div class="card-icon" aria-hidden="true">🎯</div>
+        <div class="card-header-titulos">
+          <h3>Identidad y Símbolos Institucionales</h3>
+          <span class="card-subtitle">Principios orientadores, horizonte estratégico y patrimonio simbólico</span>
+        </div>
+      </header>
+
+      <div class="card-content">
+        <div class="identidad-pilares">
+          <section class="info-block" id="sec-mision-texto" aria-labelledby="lbl-mision">
+            <h4 id="lbl-mision" class="pilar-titulo">
+              <i class="fa-solid fa-compass" aria-hidden="true"></i>
+              Misión
+            </h4>
+            <p>
+              Establecimiento oficial e incluyente que orienta la formación integral de sus estudiantes mediante pedagogía crítica y escuela activa, aportando al fortalecimiento y transformación sostenible de su entorno.
+            </p>
+          </section>
+
+          <section class="info-block" id="sec-vision" aria-labelledby="lbl-vision">
+            <h4 id="lbl-vision" class="pilar-titulo">
+              <i class="fa-solid fa-binoculars" aria-hidden="true"></i>
+              Visión
+            </h4>
+            <p>
+              A 2030, ser referente regional en formación integral, reflexiva y crítica, promoviendo ciudadanos éticos y comprometidos con el desarrollo de su territorio.
+            </p>
+          </section>
+        </div>
+
+        <aside class="lema-box" id="sec-lema" aria-label="Lema institucional">
+          <span class="lema-etiqueta">Lema Institucional</span>
+          <blockquote class="lema-cita">
+            &ldquo;Forjando líderes críticos, marcando la ruta del progreso&rdquo;
+          </blockquote>
+        </aside>
+
+        <p class="card-intro card-intro--espaciada">
+          Símbolos adoptados mediante convocatoria participativa en 2009, integrando memoria histórica, territorio y valores comunitarios.
+        </p>
+
+        <!-- ESCUDO Y BANDERA EN TARJETAS LADO A LADO -->
+        <div class="simbolos-principales">
+
+          <!-- TARJETA ESCUDO -->
+          <section class="simbolo-card" id="sec-escudo" aria-labelledby="lbl-escudo">
+            <header class="simbolo-card-header">
+              <h4 id="lbl-escudo">Escudo Institucional</h4>
+              <span class="simbolo-tag">Emblema oficial</span>
+            </header>
+
+            <figure class="simbolo-imagen">
+              <img
+                src="assets/Escudo y Simbolos/Escudovictoria.png"
+                alt="Escudo Institucional I.E.M. La Victoria"
+                loading="lazy"
+                decoding="async"
+                (error)="onErrorImagen($event)"
+              />
+            </figure>
+
+            <p class="simbolo-introduccion">
+              Elementos clave de la heráldica institucional:
+            </p>
+
+            <ul class="simbolo-lista">
+              <li>
+                <span class="dot escudo" aria-hidden="true"></span>
+                <div><strong>Denominación:</strong> Identidad oficial del establecimiento.</div>
+              </li>
+              <li>
+                <span class="dot escudo" aria-hidden="true"></span>
+                <div><strong>Formación y Progreso:</strong> Ejes rectores del proyecto educativo.</div>
+              </li>
+              <li>
+                <span class="dot escudo" aria-hidden="true"></span>
+                <div><strong>Paloma central:</strong> Liderazgo y excelencia académica.</div>
+              </li>
+              <li>
+                <span class="dot escudo" aria-hidden="true"></span>
+                <div><strong>Entorno natural:</strong> Sol, montañas, embalse del Río Bobo y cultivo de papa.</div>
+              </li>
+              <li>
+                <span class="dot escudo" aria-hidden="true"></span>
+                <div><strong>Cuaderno y mano:</strong> Conocimiento, investigación y disciplina.</div>
+              </li>
+            </ul>
+          </section>
+
+          <!-- TARJETA BANDERA -->
+          <section class="simbolo-card" id="sec-bandera" aria-labelledby="lbl-bandera">
+            <header class="simbolo-card-header">
+              <h4 id="lbl-bandera">Bandera Institucional</h4>
+              <span class="simbolo-tag">Simbología cromática</span>
+            </header>
+
+            <figure class="simbolo-imagen">
+              <img
+                src="assets/Escudo y Simbolos/Banderavictoria.jpeg"
+                alt="Bandera Institucional I.E.M. La Victoria"
+                loading="lazy"
+                decoding="async"
+                (error)="onErrorImagen($event)"
+              />
+            </figure>
+
+            <p class="simbolo-introduccion">
+              <strong>Significado de sus colores:</strong>
+            </p>
+
+            <ul class="simbolo-lista">
+              <li>
+                <span class="dot azul" aria-hidden="true"></span>
+                <div><strong>Azul:</strong> Serenidad y proyección a largo alcance.</div>
+              </li>
+              <li>
+                <span class="dot blanco" aria-hidden="true"></span>
+                <div><strong>Blanco:</strong> Integridad, transparencia y convivencia pacífica.</div>
+              </li>
+              <li>
+                <span class="dot verde" aria-hidden="true"></span>
+                <div><strong>Verde:</strong> Vínculo ambiental y pertenencia comunitaria.</div>
+              </li>
+              <li>
+                <span class="dot rojo" aria-hidden="true"></span>
+                <div><strong>Corazón carmesí:</strong> Vocación de servicio y bien común.</div>
+              </li>
+            </ul>
+          </section>
+
+        </div>
+
+        <!-- HIMNO INSTITUCIONAL -->
+        <section class="dropdown-body himno-panel" id="sec-himno" aria-labelledby="lbl-himno">
+          <header class="himno-encabezado">
+            <span class="himno-subetiqueta">Patrimonio sonoro e institucional</span>
+            <h4 id="lbl-himno" class="himno-titulo-principal">Himno I.E.M. La Victoria</h4>
+            <div class="himno-linea-decorativa" aria-hidden="true"></div>
+          </header>
+
+          <div class="himno-grid">
+            <article class="himno-estrofa himno-estrofa-coro">
+              <span class="himno-estrofa-titulo">Coro</span>
+              <p>
+                Hacia ti, ¡oh Victoria querida!,<br />
+                estas notas hoy vengo a entonar,<br />
+                con orgullo infinito en mi alma<br />
+                por ser cuna de ciencia y de paz.
+              </p>
+            </article>
+
+            <article class="himno-estrofa">
+              <span class="himno-estrofa-titulo">Estrofa I</span>
+              <p>
+                &ldquo;Formación y progreso&rdquo; es tu lema,<br />
+                impecable y valiosa labor,<br />
+                tu recinto es antorcha que fulge<br />
+                señalando un futuro mejor.
+              </p>
+            </article>
+
+            <article class="himno-estrofa">
+              <span class="himno-estrofa-titulo">Estrofa II</span>
+              <p>
+                Noble estancia que alberga los sueños,<br />
+                la esperanza, la vida y la fe,<br />
+                con tus brazos abiertos acoges<br />
+                al que tiene la sed de aprender.
+              </p>
+            </article>
+
+            <article class="himno-estrofa">
+              <span class="himno-estrofa-titulo">Estrofa III</span>
+              <p>
+                En tus sedes ostentan gloriosas<br />
+                la virtud, el saber y el sentir;<br />
+                y nos une la ondeante bandera<br />
+                de un vital corazón carmesí.
+              </p>
+            </article>
+
+            <article class="himno-estrofa himno-estrofa-completa">
+              <span class="himno-estrofa-titulo">Estrofa IV</span>
+              <p>
+                Quiero en ti construir mi camino,<br />
+                avanzar y ser gente de bien,<br />
+                y en mi mente llevar tu enseñanza<br />
+                como esencia vital de mi ser.
+              </p>
+            </article>
+          </div>
+
+          <p class="himno-creditos">
+            <em>Letra: Magda Estacio Díaz y Favio Portillo · Música: Favio Portillo · Ajustes: noviembre de 2014 y agosto de 2022.</em>
+          </p>
+
+          <!-- REPRODUCTOR DE AUDIO DEL HIMNO -->
+          <div class="himno-audio-box" [class.is-playing]="reproduciendoHimno">
+            <div class="himno-audio-header">
+              <div class="himno-audio-titulo-wrap">
+                <span class="himno-audio-icono" aria-hidden="true">
+                  <img
+                    src="assets/Escudo y Simbolos/Escudovictoria.png"
+                    alt="Escudo I.E.M. La Victoria"
+                    class="himno-audio-escudo"
+                    loading="lazy"
+                    decoding="async"
+                    (error)="onErrorImagen($event)"
+                  />
+                </span>
+                <div class="himno-audio-textos">
+                  <strong class="himno-audio-label">Himno I.E.M. La Victoria</strong>
+                  <span class="himno-audio-sub">Registro institucional · Versión oficial</span>
+                </div>
+              </div>
+
+              <span class="himno-audio-badge" [class.is-active]="reproduciendoHimno">
+                <i class="fa-solid" [ngClass]="reproduciendoHimno ? 'fa-volume-high' : 'fa-file-audio'" aria-hidden="true"></i>
+                {{ reproduciendoHimno ? 'Reproduciendo' : 'Audio · MP3' }}
+              </span>
+            </div>
+
+            <div class="himno-audio-controles">
+              <audio
+                #audioHimno
+                controls
+                preload="metadata"
+                aria-label="Reproductor del Himno I.E.M. La Victoria"
+                class="himno-audio-player"
+                [src]="audioHimnoUrl"
+                (play)="onAudioPlay()"
+                (pause)="onAudioPause()"
+                (ended)="onAudioEnded()"
+                (error)="onErrorAudioHimno()"
+              >
+                Su navegador no admite la reproducción de audio integrada.
+              </audio>
+            </div>
+
+            <p class="himno-audio-estado" role="alert" *ngIf="errorAudioHimno">
+              <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+              No fue posible cargar el archivo de audio. Verifique su disponibilidad en <code>assets/audio/Himno IEM La Victoria.mp3</code>.
+            </p>
+          </div>
+        </section>
+      </div>
+    </article>
+
+    <!-- 2. GOBIERNO ESCOLAR -->
+    <article class="card-comunidad" id="sec-gobierno-info" *ngIf="seccionActiva === 'gobierno-escolar'">
+      <header class="card-header-top">
+        <div class="card-icon" aria-hidden="true">🏛️</div>
+        <div class="card-header-titulos">
+          <h3>Gobierno Escolar</h3>
+          <span class="card-subtitle">Participación democrática y órganos del Gobierno Escolar · Ley 115 de 1994</span>
+        </div>
+      </header>
+
+      <div class="card-content">
+        <div class="info-block gobierno-resumen">
+          <p class="card-intro">
+            Bajo la Ley 115 de 1994, el Decreto 1860 de 1994, el PEI y el Manual de Convivencia, las instancias se eligen en el primer mes de clases: Consejo Directivo, Rectoría, Consejo Académico, Consejo de Estudiantes, Representantes de Grupo, Consejo y Juntas de Padres, Personería, Asamblea de Padres, Comité de Convivencia y Comisión de Evaluación y Promoción, cada una con plan de acción y seguimiento periódico.
+          </p>
+        </div>
+
+        <div class="org-leyenda" aria-label="Convenciones del organigrama">
+          <span class="org-leyenda-item"><i class="swatch swatch-coral" aria-hidden="true"></i> Dirección colegiada</span>
+          <span class="org-leyenda-item"><i class="swatch swatch-verde" aria-hidden="true"></i> Rectoría</span>
+          <span class="org-leyenda-item"><i class="swatch swatch-amarillo" aria-hidden="true"></i> Órganos y áreas</span>
+          <span class="org-leyenda-item"><i class="swatch swatch-azul" aria-hidden="true"></i> Comités y apoyos</span>
+        </div>
+
+        <!-- Organigrama Institucional I.E.M. La Victoria -->
+        <section
+          #organigramaRef
+          class="organigrama-wrapper"
+          [class.is-fullscreen]="estaPantallaCompleta || pantallaCompletaFallback"
+          aria-label="Organigrama Institucional I.E.M. La Victoria"
+        >
+          <div class="organigrama-toolbar">
+            <span class="organigrama-toolbar-info">
+              <i class="fa-solid fa-sitemap" aria-hidden="true"></i>
+              Diagrama ajustado al ancho disponible · Use pantalla completa para ver en detalle
+            </span>
+            <button
+              type="button"
+              class="btn-fullscreen-org"
+              [attr.aria-pressed]="estaPantallaCompleta || pantallaCompletaFallback"
+              (click)="togglePantallaCompleta()"
+            >
+              <i
+                class="fa-solid"
+                [ngClass]="(estaPantallaCompleta || pantallaCompletaFallback) ? 'fa-compress' : 'fa-expand'"
+                aria-hidden="true"
+              ></i>
+              {{ (estaPantallaCompleta || pantallaCompletaFallback) ? 'Salir de pantalla completa' : 'Pantalla completa' }}
+            </button>
+          </div>
+
+          <div class="organigrama-stage" #organigramaStage>
+            <div class="organigrama-sheet">
+              <header class="organigrama-header">
+                <div class="organigrama-escudo-box">
+                  <img
+                    src="assets/Escudo y Simbolos/Escudovictoria.png"
+                    alt="Escudo Institución Educativa Municipal La Victoria - Pasto"
+                    class="organigrama-escudo-img"
+                    loading="lazy"
+                    decoding="async"
+                    (error)="onErrorImagen($event)"
+                  />
+                </div>
+                <div class="organigrama-titulo-banner">
+                  <h4 class="organigrama-titulo">ORGANIGRAMA INSTITUCIONAL</h4>
+                  <p class="organigrama-subtitulo">I.E.M. LA VICTORIA</p>
+                </div>
+              </header>
+
+              <div class="org-canvas">
+                <svg class="org-lines" viewBox="0 0 1220 760" aria-hidden="true">
+                  <line x1="478" y1="94" x2="478" y2="144" />
+                  <line x1="478" y1="218" x2="478" y2="314" />
+                  <line x1="196" y1="314" x2="928" y2="314" />
+                  <line x1="196" y1="314" x2="196" y2="352" />
+                  <line x1="478" y1="314" x2="478" y2="352" />
+                  <line x1="928" y1="314" x2="928" y2="352" />
+                  <line x1="586" y1="181" x2="832" y2="181" />
+                  <line x1="832" y1="59" x2="832" y2="275" />
+                  <line x1="832" y1="59" x2="876" y2="59" />
+                  <line x1="832" y1="167" x2="876" y2="167" />
+                  <line x1="832" y1="275" x2="876" y2="275" />
+                  <line x1="118" y1="426" x2="118" y2="669" />
+                  <line x1="118" y1="487" x2="150" y2="487" />
+                  <line x1="118" y1="578" x2="150" y2="578" />
+                  <line x1="118" y1="669" x2="150" y2="669" />
+                  <line x1="400" y1="426" x2="400" y2="578" />
+                  <line x1="400" y1="487" x2="432" y2="487" />
+                  <line x1="400" y1="578" x2="432" y2="578" />
+                  <line x1="820" y1="426" x2="820" y2="669" />
+                  <line x1="820" y1="487" x2="852" y2="487" />
+                  <line x1="820" y1="578" x2="852" y2="578" />
+                  <line x1="820" y1="669" x2="852" y2="669" />
+                  <line x1="992" y1="669" x2="1014" y2="669" />
+                  <line x1="1014" y1="628" x2="1014" y2="704" />
+                  <line x1="1014" y1="628" x2="1032" y2="628" />
+                  <line x1="1014" y1="704" x2="1032" y2="704" />
+                </svg>
+
+                <div class="org-nodo org-coral" style="left: 370px; top: 20px;">CONSEJO<br />DIRECTIVO</div>
+                <div class="org-nodo org-verde" style="left: 370px; top: 144px;">RECTORÍA</div>
+
+                <div class="org-nodo org-amarillo" style="left: 876px; top: 20px;">CONSEJO DE<br />ESTUDIANTES</div>
+                <div class="org-nodo org-amarillo" style="left: 876px; top: 128px;">CONSEJO DE<br />PADRES</div>
+                <div class="org-nodo org-amarillo" style="left: 876px; top: 236px;">PERSONERO<br />ESTUDIANTIL</div>
+
+                <div class="org-nodo org-amarillo" style="left: 88px; top: 352px;">COMITÉS</div>
+                <div class="org-nodo org-azul" style="left: 150px; top: 448px;">PROMOCIÓN Y<br />EVALUACIÓN</div>
+                <div class="org-nodo org-azul" style="left: 150px; top: 539px;">CONVIVENCIA</div>
+                <div class="org-nodo org-azul" style="left: 150px; top: 630px;">INCLUSIÓN</div>
+
+                <div class="org-nodo org-amarillo" style="left: 370px; top: 352px;">CONSEJO<br />ACADÉMICO</div>
+                <div class="org-nodo org-azul" style="left: 432px; top: 448px;">DOCENTES<br />DE AULA</div>
+                <div class="org-nodo org-azul" style="left: 432px; top: 539px;">DOCENTE<br />ORIENTADOR</div>
+
+                <div class="org-nodo org-amarillo" style="left: 790px; top: 352px;">ÁREA<br />ADMINISTRATIVA</div>
+                <div class="org-nodo org-azul" style="left: 852px; top: 448px;">SECRETARIA</div>
+                <div class="org-nodo org-azul" style="left: 852px; top: 539px;">CONSERJES</div>
+                <div class="org-nodo org-azul" style="left: 852px; top: 630px; width: 140px;">SERVICIOS</div>
+                <div class="org-nodo org-azul org-nodo-sm" style="left: 1032px; top: 601px;">RESTAURANTE<br />ESCOLAR</div>
+                <div class="org-nodo org-azul org-nodo-sm" style="left: 1032px; top: 677px;">TRANSPORTE<br />ESCOLAR</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </article>
+
+    <!-- 3. TALENTO HUMANO (FOTO PERSONALIZADA O IMAGEN POR DEFECTO H/M) -->
+    <article class="card-comunidad" id="sec-talento" *ngIf="seccionActiva === 'talento-humano'">
+      <header class="card-header-top">
+        <div class="card-icon" aria-hidden="true">👥</div>
+        <div class="card-header-titulos">
+          <h3>Equipo de Talento Humano</h3>
+          <span class="card-subtitle">Directivos, docentes, orientación y personal administrativo · I.E.M. La Victoria</span>
+        </div>
+      </header>
+
+      <div class="card-content">
+        <p class="card-intro">
+          Directivos, docentes, orientación escolar y apoyo administrativo al servicio de la calidad e inclusión.
+        </p>
+
+        <!-- SKELETON DE CARGA -->
+        <div
+          class="th-grid-directorio th-skeleton-grid"
+          *ngIf="cargandoTalento"
+          aria-busy="true"
+          aria-label="Cargando directorio de talento humano"
+        >
+          <div class="th-card th-skeleton-card" *ngFor="let item of [1, 2, 3, 4]">
+            <div class="th-thumb th-skeleton-box"></div>
+            <div class="th-details">
+              <div class="th-skeleton-line th-skeleton-pill"></div>
+              <div class="th-skeleton-line th-skeleton-title"></div>
+              <div class="th-skeleton-line"></div>
+              <div class="th-skeleton-line th-skeleton-short"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DIRECTORIO DINÁMICO DE TARJETAS -->
+        <div class="th-grid-directorio" *ngIf="!cargandoTalento && listaTalento.length > 0; else sinTalento">
+          <article class="th-card" *ngFor="let persona of listaTalento; trackBy: trackByPersona">
+            <div class="th-thumb">
+              <img
+                [src]="persona.foto || obtenerFotoPorDefecto(persona.genero_avatar)"
+                [alt]="'Fotografía de ' + persona.nombre"
+                class="th-foto"
+                decoding="async"
+                (error)="onErrorFotoTalento($event, persona)"
+              />
+              <span class="th-foto-badge" *ngIf="persona.cargo">{{ persona.cargo }}</span>
+            </div>
+
+            <div class="th-details">
+              <span class="th-cargo" *ngIf="persona.cargo">
+                <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
+                {{ persona.cargo }}
+              </span>
+
+              <a
+                *ngIf="esEnlaceSeguro(persona.enlace); else soloNombre"
+                [href]="persona.enlace"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="th-enlace-nombre"
+              >
+                <h4 class="th-nombre">{{ persona.nombre }}</h4>
+                <i class="fa-solid fa-arrow-up-right-from-square th-link-icon" aria-hidden="true"></i>
+              </a>
+              <ng-template #soloNombre>
+                <h4 class="th-nombre">{{ persona.nombre }}</h4>
+              </ng-template>
+
+              <ul class="th-desc-lista" *ngIf="formatearDescripcionGuiones(persona.descripcion).length > 0">
+                <li *ngFor="let linea of formatearDescripcionGuiones(persona.descripcion)">
+                  {{ linea }}
+                </li>
+              </ul>
+            </div>
+          </article>
+        </div>
+
+        <ng-template #sinTalento>
+          <div class="th-vacio" *ngIf="!cargandoTalento">
+            <i class="fa-solid fa-user-group" aria-hidden="true"></i>
+            <p>No hay registros vigentes publicados en el directorio institucional.</p>
+          </div>
+        </ng-template>
+      </div>
+    </article>
+
+    <!-- 4. DOCUMENTOS INSTITUCIONALES (TARJETAS CON ENLACE) -->
+    <article class="card-comunidad" id="sec-documentos" *ngIf="seccionActiva === 'documentos'">
+      <header class="card-header-top">
+        <div class="card-icon" aria-hidden="true">📄</div>
+        <div class="card-header-titulos">
+          <h3>Documentos Institucionales</h3>
+          <span class="card-subtitle">Instrumentos normativos, evaluativos y de planeación estratégica</span>
+        </div>
+      </header>
+
+      <div class="card-content">
+        <p class="card-intro">
+          Documentos oficiales de la I.E.M. La Victoria:
+        </p>
+
+        <div class="docs-grid">
+          <article class="doc-card" *ngFor="let doc of documentosInstitucionales">
+            <div class="doc-icon-circulo" aria-hidden="true">
+              {{ doc.emoji }}
+            </div>
+
+            <h4 class="doc-titulo">{{ doc.titulo }}</h4>
+            <p class="doc-descripcion">{{ doc.descripcion }}</p>
+
+            <a
+              *ngIf="doc.url && esEnlaceSeguro(doc.url); else docSinEnlace"
+              [href]="doc.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="doc-btn"
+            >
+              <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+              <span>{{ doc.textoBoton || 'Ver documento' }}</span>
+            </a>
+
+            <ng-template #docSinEnlace>
+              <span class="doc-btn is-disabled" aria-disabled="true">
+                <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                <span>Próximamente</span>
+              </span>
+            </ng-template>
+          </article>
+        </div>
+      </div>
+    </article>
+
+    <!-- 5. SEDES Y HORARIOS -->
+    <article class="card-comunidad" id="sec-sedes-horarios" *ngIf="seccionActiva === 'sedes'">
+      <header class="card-header-top">
+        <div class="card-icon" aria-hidden="true">🏫</div>
+        <div class="card-header-titulos">
+          <h3>Sedes y Horarios</h3>
+          <span class="card-subtitle">Cobertura territorial y jornadas de atención · Corregimiento de Catambuco</span>
+        </div>
+      </header>
+
+      <div class="card-content">
+        <div class="sedes-resumen-barra">
+          <p class="card-intro">
+            Cuatro sedes educativas en el Corregimiento de Catambuco, articuladas para garantizar acceso cercano y continuidad escolar.
+          </p>
+          <span class="sedes-contador">
+            <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+            4 sedes activas
+          </span>
+        </div>
+
+        <div class="grid-sedes-cards">
+          <article class="sede-card is-principal">
+            <div class="sede-card-top">
+              <span class="sede-icono-box" aria-hidden="true">🏫</span>
+              <span class="sede-badge is-principal">Sede Principal</span>
+            </div>
+            <h4 class="sede-titulo">Sede Principal La Victoria</h4>
+            <p class="sede-ubicacion">
+              <i class="fa-solid fa-map-pin" aria-hidden="true"></i>
+              Sector La Victoria · Catambuco
+            </p>
+            <div class="sede-niveles">
+              <span class="sede-nivel-pill">Preescolar</span>
+              <span class="sede-nivel-pill">Básica</span>
+              <span class="sede-nivel-pill">Media</span>
+            </div>
+          </article>
+
+          <article class="sede-card">
+            <div class="sede-card-top">
+              <span class="sede-icono-box" aria-hidden="true">🌿</span>
+              <span class="sede-badge">Sede rural</span>
+            </div>
+            <h4 class="sede-titulo">Sede Santa María</h4>
+            <p class="sede-ubicacion">
+              <i class="fa-solid fa-map-pin" aria-hidden="true"></i>
+              Vereda Santa María · Catambuco
+            </p>
+            <div class="sede-niveles">
+              <span class="sede-nivel-pill">Preescolar</span>
+              <span class="sede-nivel-pill">Básica Primaria</span>
+            </div>
+          </article>
+
+          <article class="sede-card">
+            <div class="sede-card-top">
+              <span class="sede-icono-box" aria-hidden="true">☀️</span>
+              <span class="sede-badge">Sede rural</span>
+            </div>
+            <h4 class="sede-titulo">Sede Cruz de Amarillo</h4>
+            <p class="sede-ubicacion">
+              <i class="fa-solid fa-map-pin" aria-hidden="true"></i>
+              Sector Cruz Amarilla · Catambuco
+            </p>
+            <div class="sede-niveles">
+              <span class="sede-nivel-pill">Preescolar</span>
+              <span class="sede-nivel-pill">Básica Primaria</span>
+            </div>
+          </article>
+
+          <article class="sede-card">
+            <div class="sede-card-top">
+              <span class="sede-icono-box" aria-hidden="true">⛰️</span>
+              <span class="sede-badge">Sede rural</span>
+            </div>
+            <h4 class="sede-titulo">Sede San Antonio de Acuyuyo</h4>
+            <p class="sede-ubicacion">
+              <i class="fa-solid fa-map-pin" aria-hidden="true"></i>
+              Sector Acuyuyo · Catambuco
+            </p>
+            <div class="sede-niveles">
+              <span class="sede-nivel-pill">Preescolar</span>
+              <span class="sede-nivel-pill">Básica Primaria</span>
+            </div>
+          </article>
+        </div>
+
+        <section class="jornadas-panel" aria-label="Jornadas escolares">
+          <header class="jornadas-header">
+            <span class="jornadas-eyebrow">Organización horaria</span>
+            <h4 class="jornadas-titulo">Jornadas Escolares</h4>
+          </header>
+
+          <div class="jornadas-grid">
+            <article class="jornada-card is-unica">
+              <div class="jornada-icono" aria-hidden="true">🕒</div>
+              <div class="jornada-info">
+                <span class="jornada-etiqueta">Jornada Única</span>
+                <strong class="jornada-niveles">Preescolar</strong>
+                <p class="jornada-detalle">Acompañamiento continuo y actividades formativas integradas.</p>
+              </div>
+            </article>
+
+            <article class="jornada-card is-manana">
+              <div class="jornada-icono" aria-hidden="true">🌅</div>
+              <div class="jornada-info">
+                <span class="jornada-etiqueta">Jornada Mañana</span>
+                <strong class="jornada-niveles">Básica Primaria, Secundaria y Media</strong>
+                <p class="jornada-detalle">Desarrollo académico regular en las sedes correspondientes.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+      </div>
+    </article>
+
+  </div>
+</section>

@@ -1,0 +1,478 @@
+<section class="seccion-gestion" aria-label="Gestión y transparencia institucional">
+  <!-- BANNER SUPERIOR DINÁMICO -->
+  <header class="banner-institucional">
+    <div class="banner-texto">
+      <span class="banner-badge">{{ bannerActual.badge }}</span>
+      <h2>{{ bannerActual.titulo }}</h2>
+      <p class="banner-subtitulo">{{ bannerActual.subtitulo }}</p>
+      <div class="banner-meta">
+        <span aria-hidden="true">🏫</span>
+        <span>I.E.M. La Victoria · Catambuco, Pasto</span>
+      </div>
+    </div>
+
+    <div class="banner-visual" aria-hidden="true">
+      <div class="banner-emblema-circulo">
+        <img
+          [src]="bannerActual.imagen || 'assets/Personajes/Banner/Documentos.png'"
+          [alt]="bannerActual.altImagen || bannerActual.titulo"
+          class="banner-personaje-img"
+          loading="eager"
+          decoding="async"
+          (error)="onErrorImagen($event)"
+        />
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO DE LA SECCIÓN ACTIVA -->
+  <div class="panel-gestion" [attr.data-seccion]="seccionActiva">
+    @switch (seccionActiva) {
+
+      <!-- 1. TRANSPARENCIA Y ACCESO -->
+      @case ('transparencia') {
+        <article class="card-gestion card-enter" id="sec-transparencia">
+          <div class="card-header-top">
+            <div class="card-icon" aria-hidden="true">🔍</div>
+            <div>
+              <h3>Transparencia y Acceso a la Información Pública</h3>
+              <span class="card-tag">Ley 1712 de 2014 · Identificación oficial</span>
+            </div>
+          </div>
+
+          <div class="card-content">
+            <p class="card-intro">
+              {{ bannerActual.introduccion || 'Gestión abierta y accesible para estudiantes, familias, docentes y ciudadanía, alineada con el PEI 2025 y el Manual de Convivencia Escolar.' }}
+            </p>
+
+            <div class="identificacion-panel">
+              <div class="identificacion-header">
+                <span class="identificacion-eyebrow">Registro Oficial</span>
+                <h4>Datos de Identificación</h4>
+              </div>
+
+              <div class="identificacion-grid">
+                <div class="id-card" (mousemove)="onCardMouseMove($event)">
+                  <span class="id-etiqueta">NIT</span>
+                  <strong class="id-valor">814006536-6</strong>
+                </div>
+
+                <div class="id-card" (mousemove)="onCardMouseMove($event)">
+                  <span class="id-etiqueta">Código DANE (Sede Principal)</span>
+                  <strong class="id-valor">252001003258</strong>
+                </div>
+
+                <div class="id-card" (mousemove)="onCardMouseMove($event)">
+                  <span class="id-etiqueta">Creación y Aprobación</span>
+                  <strong class="id-valor">Decreto 3993 de 19/12/2019</strong>
+                </div>
+
+                <div class="id-card id-card--wide" (mousemove)="onCardMouseMove($event)">
+                  <span class="id-etiqueta">Rectoría</span>
+                  <strong class="id-valor">Mg. Dora Inés Estrada López</strong>
+                  <span class="id-detalle">Resolución 0675 de 10 de marzo de 2022</span>
+                </div>
+
+                <div class="id-card id-card--wide id-card--contacto" (mousemove)="onCardMouseMove($event)">
+                  <span class="id-etiqueta">Canales Oficiales</span>
+                  <div class="id-canales">
+                    <a href="mailto:cemvictoria@sempasto.gov.co" class="id-link">
+                      <span aria-hidden="true">✉️</span>
+                      <span>cemvictoria&#64;sempasto.gov.co</span>
+                    </a>
+                    <a href="tel:3007737222" class="id-link">
+                      <span aria-hidden="true">📞</span>
+                      <span>300 773 7222</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            @if (bannerActual.puntosClave.length) {
+              <div class="grid-aspectos grid-aspectos--transparencia">
+                @for (item of bannerActual.puntosClave; track item.titulo; let i = $index) {
+                  <div class="aspecto-item aspecto-card-moderna" (mousemove)="onCardMouseMove($event)">
+                    <span class="aspecto-numero">0{{ i + 1 }}</span>
+                    <h4>{{ item.titulo }}</h4>
+                    <p>{{ item.detalle }}</p>
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="transparencia-accesos">
+              <a class="acceso-chip" [routerLink]="['/gestion', 'planeacion']">
+                <span aria-hidden="true">📈</span>
+                <span>PMI, POA y Estadísticas</span>
+              </a>
+              <a class="acceso-chip" [routerLink]="['/gestion', 'politicas']">
+                <span aria-hidden="true">🛡️</span>
+                <span>Políticas y PQR</span>
+              </a>
+              <a class="acceso-chip" [routerLink]="['/institucion', 'documentos']">
+                <span aria-hidden="true">📄</span>
+                <span>PEI y Manual de Convivencia</span>
+              </a>
+            </div>
+
+            <div class="nota-institucional nota-privacidad">
+              <p>
+                <strong>Privacidad (Ley 1581 de 2012):</strong> Los formatos de reporte convivencial (Anexos 3–9) se consultan como referencia sin datos sensibles; los indicadores SIMAT y SABER 11 están en <strong>Planeación y Seguimiento</strong>.
+              </p>
+            </div>
+          </div>
+        </article>
+      }
+
+      <!-- 2. GESTIONES -->
+      @case ('gestiones') {
+        <article class="card-gestion card-enter" id="sec-gestiones">
+          <div class="card-header-top">
+            <div class="card-icon" aria-hidden="true">🗂️</div>
+            <div>
+              <h3>Áreas de Gestión Institucional</h3>
+              <span class="card-tag">Guía 34 · 4 sedes</span>
+            </div>
+          </div>
+
+          <div class="card-content">
+            <p class="card-intro">
+              {{ bannerActual.introduccion || 'Organización en las sedes La Victoria, Santa María, Cruz de Amarillo y San Antonio de Acuyuyo (calendario A, jornada única en preescolar y mañana en demás niveles).' }}
+            </p>
+
+            @if (bannerActual.puntosClave.length) {
+              <div class="grid-aspectos grid-aspectos--2x2">
+                @for (item of bannerActual.puntosClave; track item.titulo; let i = $index) {
+                  <div class="aspecto-item aspecto-card-moderna" (mousemove)="onCardMouseMove($event)">
+                    <span class="aspecto-numero">0{{ i + 1 }}</span>
+                    <h4>{{ item.titulo }}</h4>
+                    <p>{{ item.detalle }}</p>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="grid-aspectos grid-aspectos--2x2">
+                <div class="aspecto-item aspecto-card-moderna" (mousemove)="onCardMouseMove($event)">
+                  <span class="aspecto-numero">01</span>
+                  <h4>Directiva</h4>
+                  <p>Direccionamiento del PEI, gobierno escolar, convivencia y bienestar.</p>
+                </div>
+                <div class="aspecto-item aspecto-card-moderna" (mousemove)="onCardMouseMove($event)">
+                  <span class="aspecto-numero">02</span>
+                  <h4>Académica</h4>
+                  <p>Currículo, SIEE, flexibilización (PIAR), evaluación y articulación SENA grado 11.</p>
+                </div>
+                <div class="aspecto-item aspecto-card-moderna" (mousemove)="onCardMouseMove($event)">
+                  <span class="aspecto-numero">03</span>
+                  <h4>Administrativa y Financiera</h4>
+                  <p>FOSE, SGP, matrícula SIMAT, planta física, archivo y soportes contables.</p>
+                </div>
+                <div class="aspecto-item aspecto-card-moderna" (mousemove)="onCardMouseMove($event)">
+                  <span class="aspecto-numero">04</span>
+                  <h4>Comunitaria</h4>
+                  <p>Escuelas de familia, PAE, transporte escolar, PEGR y alianzas interinstitucionales.</p>
+                </div>
+              </div>
+            }
+
+            <section class="bloque-proyectos" aria-label="Proyectos institucionales">
+              <div class="bloque-proyectos__header">
+                <h4>Proyectos Institucionales</h4>
+                <span class="bloque-proyectos__hint">
+                  {{ proyectosInstitucionales.length }} proyectos · Selecciona uno para ver su descripción
+                </span>
+              </div>
+
+              <div class="grid-proyectos">
+                @for (proyecto of proyectosInstitucionales; track proyecto.slug) {
+                  <a
+                    class="proyecto-ficha"
+                    [routerLink]="['/proyectos', proyecto.slug]"
+                    (mousemove)="onCardMouseMove($event)"
+                    [attr.aria-label]="'Ver descripción de ' + proyecto.nombre"
+                  >
+                    <div class="proyecto-ficha__top">
+                      <span class="proyecto-sigla">{{ proyecto.sigla }}</span>
+                      <span class="proyecto-externo" aria-hidden="true">→</span>
+                    </div>
+                    <h5 class="proyecto-titulo">{{ proyecto.nombre }}</h5>
+                    <p class="proyecto-resumen">{{ proyecto.descripcionCorta }}</p>
+                    <span class="proyecto-cta">
+                      <span>Ver descripción</span>
+                      <span aria-hidden="true">→</span>
+                    </span>
+                  </a>
+                }
+              </div>
+            </section>
+
+            <div class="nota-institucional aviso-alianzas">
+              <div class="aviso-alianzas__texto">
+                <p>
+                  <strong>Oferta Académica · Alianzas y Convenios Estratégicos:</strong> La I.E.M. La Victoria cuenta con alianzas institucionales. ¿Deseas conocer qué aliados tenemos?
+                </p>
+              </div>
+              <a class="doc-btn" [routerLink]="['/academica', 'alianzas']">
+                <span>Ver Alianzas y Convenios Estratégicos</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      }
+
+      <!-- 3. PRESUPUESTO -->
+      @case ('presupuesto') {
+        <article class="card-gestion card-enter" id="sec-presupuesto">
+          <div class="card-header-top">
+            <div class="card-icon" aria-hidden="true">💼</div>
+            <div>
+              <h3>Presupuesto y Recursos</h3>
+              <span class="card-tag">FOSE · SGP · Vigencia anual</span>
+            </div>
+          </div>
+
+          <div class="card-content">
+            <p class="card-intro">
+              {{ bannerActual.introduccion || 'Formulado en noviembre para la vigencia del 1.º de enero al 31 de diciembre y aprobado por el Consejo Directivo (Decretos 4791/2008, 4807/2011 y 1075/2015; Ley 715/2001).' }}
+            </p>
+
+            <div class="bloque-destacado">
+              <h4>Soportes Financieros</h4>
+              <div class="grid-areas">
+                <div class="area-pill">📄 Ejecución (ingresos y gastos)</div>
+                <div class="area-pill">📊 Balances, inventarios y PAC</div>
+                <div class="area-pill">🏦 Conciliaciones y flujo de caja</div>
+                <div class="area-pill">📑 SIA, SIFCE, DIAN y SEM Pasto</div>
+              </div>
+            </div>
+
+            @if (bannerActual.puntosClave.length) {
+              <div class="grid-aspectos">
+                @for (item of bannerActual.puntosClave; track item.titulo) {
+                  <div class="aspecto-item" (mousemove)="onCardMouseMove($event)">
+                    <h4>{{ item.titulo }}</h4>
+                    <p>{{ item.detalle }}</p>
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="nota-institucional">
+              <p>
+                <strong>Cuentas y auditoría:</strong> Los recursos del SGP se manejan en cuentas separadas del FOSE; la contabilidad y reportes oficiales se gestionan con apoyo contable externo.
+              </p>
+            </div>
+          </div>
+        </article>
+      }
+
+      <!-- 4. CONTRATACIÓN -->
+      @case ('contratacion') {
+        <article class="card-gestion card-enter" id="sec-contratacion">
+          <div class="card-header-top">
+            <div class="card-icon" aria-hidden="true">📄</div>
+            <div>
+              <h3>Contratación y PAC</h3>
+              <span class="card-tag">FOSE · Operación institucional</span>
+            </div>
+          </div>
+
+          <div class="card-content">
+            <p class="card-intro">
+              {{ bannerActual.introduccion || 'Adquisición de bienes, insumos y servicios para las cuatro sedes conforme al presupuesto aprobado y al Plan Anual de Compras (PAC).' }}
+            </p>
+
+            @if (bannerActual.puntosClave.length) {
+              <div class="grid-aspectos">
+                @for (item of bannerActual.puntosClave; track item.titulo; let i = $index) {
+                  <div class="aspecto-item aspecto-card-moderna" (mousemove)="onCardMouseMove($event)">
+                    <span class="aspecto-numero">0{{ i + 1 }}</span>
+                    <h4>{{ item.titulo }}</h4>
+                    <p>{{ item.detalle }}</p>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="grid-aspectos">
+                <div class="aspecto-item aspecto-card-moderna" (mousemove)="onCardMouseMove($event)">
+                  <span class="aspecto-numero">01</span>
+                  <h4>PAC y Adiciones</h4>
+                  <p>Programación anual de compras, acuerdos de adición/traslado y soportes contables.</p>
+                </div>
+                <div class="aspecto-item aspecto-card-moderna" (mousemove)="onCardMouseMove($event)">
+                  <span class="aspecto-numero">02</span>
+                  <h4>Expediente Contractual</h4>
+                  <p>Estudios previos, cotizaciones, supervisión, actas y liquidación.</p>
+                </div>
+                <div class="aspecto-item aspecto-card-moderna" (mousemove)="onCardMouseMove($event)">
+                  <span class="aspecto-numero">03</span>
+                  <h4>Veeduría Escolar</h4>
+                  <p>Control social y seguimiento comunitario (Art. 87 del Manual de Convivencia).</p>
+                </div>
+              </div>
+            }
+
+            <div class="bloque-destacado">
+              <h4>Vinculación y Servicios</h4>
+              <div class="grid-areas">
+                <div class="area-pill">🧾 Contaduría externa</div>
+                <div class="area-pill">🏛️ Apoyo por sede (Alcaldía de Pasto)</div>
+                <div class="area-pill">🍽️ PAE y transporte (operadores)</div>
+              </div>
+            </div>
+
+            <div class="transparencia-accesos">
+              <a class="acceso-chip" [routerLink]="['/gestion', 'presupuesto']">
+                <span aria-hidden="true">💼</span>
+                <span>Presupuesto FOSE</span>
+              </a>
+              <a class="acceso-chip" [routerLink]="['/gestion', 'transparencia']">
+                <span aria-hidden="true">🔍</span>
+                <span>Datos Oficiales</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      }
+
+      <!-- 5. PLANEACIÓN Y SEGUIMIENTO -->
+      @case ('planeacion') {
+        <article class="card-gestion card-enter" id="sec-planeacion">
+          <div class="card-header-top">
+            <div class="card-icon" aria-hidden="true">📈</div>
+            <div>
+              <h3>PMI, POA y Seguimiento</h3>
+              <span class="card-tag">PMI trianual · POA anual</span>
+            </div>
+          </div>
+
+          <div class="card-content">
+            <p class="card-intro">
+              {{ bannerActual.introduccion || 'Autoevaluación bajo Guía 34 para actualizar el PMI (vigencia 3 años) y ejecutar el POA por área.' }}
+            </p>
+
+            <div class="bloque-destacado">
+              <h4>Objetivos del PMI</h4>
+              <ul class="lista-proyectos">
+                <li><strong>Directiva:</strong> Divulgar buenas prácticas, fortalecer motivación y diagnosticar bienestar estudiantil.</li>
+                <li><strong>Académica:</strong> Resignificar el SIEE según normatividad y modelo pedagógico.</li>
+                <li><strong>Administrativa y Financiera:</strong> Reglamentar el uso de laboratorios, canchas, aulas y espacios.</li>
+                <li><strong>Comunitaria:</strong> Vincular egresados a espacios institucionales.</li>
+              </ul>
+            </div>
+
+            @if (bannerActual.puntosClave.length) {
+              <div class="grid-aspectos">
+                @for (item of bannerActual.puntosClave; track item.titulo) {
+                  <div class="aspecto-item" (mousemove)="onCardMouseMove($event)">
+                    <h4>{{ item.titulo }}</h4>
+                    <p>{{ item.detalle }}</p>
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="nota-institucional">
+              <p>
+                <strong>Indicadores:</strong> Matrícula SIMAT, aprobación, reprobación y deserción por grados, histórico SABER 11 (2022–2024), incentivos (Anexo 11) y PQR (Anexo 10).
+              </p>
+            </div>
+          </div>
+        </article>
+      }
+
+      <!-- 6. POLÍTICAS Y CONTROL -->
+      @case ('politicas') {
+        <article class="card-gestion card-enter" id="sec-politicas">
+          <div class="card-header-top">
+            <div class="card-icon" aria-hidden="true">🛡️</div>
+            <div>
+              <h3>Políticas y Control</h3>
+              <span class="card-tag">PEI 2025 · Ley 1620 · Ley 1581</span>
+            </div>
+          </div>
+
+          <div class="card-content">
+            <p class="card-intro">
+              {{ bannerActual.introduccion || 'Lineamientos de integridad, confidencialidad, prevención de riesgos y control institucional.' }}
+            </p>
+
+            @if (bannerActual.puntosClave.length) {
+              <div class="grid-aspectos">
+                @for (item of bannerActual.puntosClave; track item.titulo) {
+                  <div class="aspecto-item" (mousemove)="onCardMouseMove($event)">
+                    <h4>{{ item.titulo }}</h4>
+                    <p>{{ item.detalle }}</p>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="grid-aspectos">
+                <div class="aspecto-item" (mousemove)="onCardMouseMove($event)">
+                  <h4>Convivencia y RAI</h4>
+                  <p>Reserva, no revictimización y seguimiento ante Comité Escolar de Convivencia y SIUCE.</p>
+                </div>
+                <div class="aspecto-item" (mousemove)="onCardMouseMove($event)">
+                  <h4>Datos y PQR</h4>
+                  <p>Protección de datos personales (Ley 1581 de 2012) y radicación mediante Anexo 10.</p>
+                </div>
+                <div class="aspecto-item" (mousemove)="onCardMouseMove($event)">
+                  <h4>Riesgos y Seguridad</h4>
+                  <p>Plan Escolar de Gestión del Riesgo (PEGR), COPASST y control fiscal/financiero.</p>
+                </div>
+              </div>
+            }
+          </div>
+        </article>
+      }
+
+      <!-- 7. FUNCIONES Y DEBERES -->
+      @case ('funciones') {
+        <article class="card-gestion card-enter" id="sec-funciones">
+          <div class="card-header-top">
+            <div class="card-icon" aria-hidden="true">📋</div>
+            <div>
+              <h3>Funciones y Deberes</h3>
+              <span class="card-tag">Gobierno escolar y planta</span>
+            </div>
+          </div>
+
+          <div class="card-content">
+            <p class="card-intro">
+              {{ bannerActual.introduccion || 'Responsabilidades de directivos, docentes, orientador, gestor de inclusión, tutor PTA, secretaría, apoyo, familias y estudiantes.' }}
+            </p>
+
+            @if (bannerActual.puntosClave.length) {
+              <div class="grid-aspectos">
+                @for (item of bannerActual.puntosClave; track item.titulo) {
+                  <div class="aspecto-item" (mousemove)="onCardMouseMove($event)">
+                    <h4>{{ item.titulo }}</h4>
+                    <p>{{ item.detalle }}</p>
+                  </div>
+                }
+              </div>
+            }
+
+            <div class="nota-institucional">
+              <p>
+                <strong>Marco normativo:</strong> Ley 115, Decretos 1860 y 1278, Resoluciones 09317/2016 y 3842/2022, Manual de Funciones de Pasto y Programa de Incentivos (Anexo 11, Acuerdo 009 de 2023).
+              </p>
+
+              <div class="acciones-vinculo">
+                <a
+                  class="doc-btn"
+                  [routerLink]="['/institucion', 'gobierno-escolar']"
+                  fragment="gobierno-escolar"
+                >
+                  Ver organigrama en Gobierno Escolar
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
+      }
+    }
+  </div>
+</section>

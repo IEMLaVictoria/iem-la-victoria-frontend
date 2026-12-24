@@ -1,0 +1,309 @@
+<div class="detalle-wrapper">
+  <div class="detalle-container">
+
+    <!-- Barra superior -->
+    <div class="detalle-topbar">
+      <a routerLink="/" class="btn-volver-institucional">
+        <span class="flecha" aria-hidden="true">←</span>
+        <span>Volver a la página principal</span>
+      </a>
+
+      <nav *ngIf="!cargando && publicacion" class="detalle-breadcrumb" aria-label="Ruta de navegación">
+        <a routerLink="/">Inicio</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ obtenerNombreTipo(publicacion.tipo) }}</span>
+        <span class="d-none d-md-inline" aria-hidden="true">/</span>
+        <span class="breadcrumb-actual d-none d-md-inline">{{ publicacion.titulo }}</span>
+      </nav>
+    </div>
+
+    <!-- Estado cargando -->
+    <div *ngIf="cargando" class="detalle-vacio">
+      <div class="empty-icon" aria-hidden="true">⏳</div>
+      <h2>Cargando publicación...</h2>
+      <p>Estamos recuperando el contenido institucional.</p>
+    </div>
+
+    <!-- Estado vacío (solo cuando termina de cargar y no existe) -->
+    <div *ngIf="!cargando && !publicacion" class="detalle-vacio">
+      <div class="empty-icon" aria-hidden="true">📭</div>
+      <h2>Publicación no encontrada</h2>
+      <p>El contenido que buscas ya no está disponible, fue retirado o el enlace no es válido.</p>
+      <a routerLink="/" class="btn-regresar-inferior">
+        <span class="flecha-volver" aria-hidden="true">←</span>
+        <span>Ir al portal principal</span>
+      </a>
+    </div>
+
+    <!-- Artículo principal -->
+    <article *ngIf="!cargando && publicacion" class="articulo-card">
+
+      <!-- Cabecera -->
+      <header class="articulo-header">
+        <span class="badge-seccion-detalle">
+          {{ obtenerNombreTipo(publicacion.tipo) }}
+        </span>
+
+        <h1 class="titulo-principal">
+          {{ publicacion.titulo }}
+        </h1>
+
+        <div class="articulo-meta">
+          <span>🏫 I.E.M. La Victoria · Catambuco, Pasto</span>
+          <span class="meta-sep" aria-hidden="true">•</span>
+          <span>{{ obtenerNombreTipo(publicacion.tipo) }}</span>
+          <ng-container *ngIf="publicacion.fecha">
+            <span class="meta-sep" aria-hidden="true">•</span>
+            <span>🗓️ {{ publicacion.fecha }}</span>
+          </ng-container>
+        </div>
+      </header>
+
+      <!-- Imagen principal / Carrusel -->
+      <div
+        class="articulo-media"
+        *ngIf="!imagenError && imagenesNormalizadas.length > 0"
+      >
+        <figure class="imagen-contenedor-marco">
+
+          <!-- Carrusel múltiple -->
+          <div
+            *ngIf="imagenesNormalizadas.length > 1"
+            id="carruselPublicacion"
+            class="carousel slide"
+            data-bs-ride="false"
+          >
+            <div class="carousel-indicators">
+              <button
+                *ngFor="let src of imagenesNormalizadas; let i = index"
+                type="button"
+                data-bs-target="#carruselPublicacion"
+                [attr.data-bs-slide-to]="i"
+                [class.active]="i === 0"
+                [attr.aria-current]="i === 0 ? 'true' : 'false'"
+                [attr.aria-label]="'Diapositiva ' + (i + 1)"
+              ></button>
+            </div>
+
+            <div class="carousel-inner">
+              <div
+                *ngFor="let src of imagenesNormalizadas; let i = index"
+                class="carousel-item"
+                [class.active]="i === 0"
+              >
+                <button
+                  type="button"
+                  class="imagen-zoom-trigger"
+                  (click)="abrirLightbox(i)"
+                  [attr.aria-label]="'Ampliar fotografía ' + (i + 1) + ' a pantalla completa'"
+                >
+                  <img
+                    [src]="src"
+                    [alt]="publicacion.titulo + ' - imagen ' + (i + 1)"
+                    class="imagen-destacada-optima"
+                    [attr.loading]="i === 0 ? 'eager' : 'lazy'"
+                    [attr.fetchpriority]="i === 0 ? 'high' : null"
+                    decoding="async"
+                    (error)="onImagenError()"
+                  >
+                  <span class="badge-zoom-hint">🔍 Ver completa</span>
+                </button>
+              </div>
+            </div>
+
+            <button
+              class="carousel-control-prev"
+              type="button"
+              data-bs-target="#carruselPublicacion"
+              data-bs-slide="prev"
+            >
+              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">Anterior</span>
+            </button>
+            <button
+              class="carousel-control-next"
+              type="button"
+              data-bs-target="#carruselPublicacion"
+              data-bs-slide="next"
+            >
+              <span class="carousel-control-next-icon" aria-hidden="true"></span>
+              <span class="visually-hidden">Siguiente</span>
+            </button>
+          </div>
+
+          <!-- 1 imagen -->
+          <button
+            *ngIf="imagenesNormalizadas.length === 1"
+            type="button"
+            class="imagen-zoom-trigger"
+            (click)="abrirLightbox(0)"
+            [attr.aria-label]="'Ampliar fotografía a pantalla completa'"
+          >
+            <img
+              [src]="imagenesNormalizadas[0]"
+              [alt]="publicacion.titulo"
+              class="imagen-destacada-optima"
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+              (error)="onImagenError()"
+            >
+            <span class="badge-zoom-hint">🔍 Ver completa</span>
+          </button>
+        </figure>
+
+        <p class="imagen-pie">
+          Publicación oficial · Institución Educativa Municipal La Victoria · Haz clic en la imagen para ampliar
+        </p>
+      </div>
+
+      <!-- Cuerpo editorial -->
+      <div class="articulo-cuerpo">
+        <div class="contenido-texto-amplio">
+          <p class="descripcion-destacada" *ngIf="publicacion.descripcion">
+            {{ publicacion.descripcion }}
+          </p>
+
+          <hr class="divisor-editorial" *ngIf="mostrarContenidoExtendido">
+
+          <div class="cuerpo-detallado" *ngIf="mostrarContenidoExtendido">
+            <p class="texto-articulo">{{ publicacion.contenido }}</p>
+          </div>
+        </div>
+
+        <!-- Galería fotográfica -->
+        <section
+          class="galeria-seccion"
+          *ngIf="imagenesNormalizadas.length > 0"
+          aria-label="Galería fotográfica"
+        >
+          <div class="galeria-header">
+            <h2 class="galeria-titulo">Galería fotográfica</h2>
+            <span class="galeria-contador">
+              {{ imagenesNormalizadas.length }}
+              {{ imagenesNormalizadas.length === 1 ? 'fotografía' : 'fotografías' }}
+            </span>
+          </div>
+
+          <div class="galeria-grid">
+            <button
+              type="button"
+              class="galeria-item"
+              *ngFor="let src of imagenesNormalizadas; let i = index"
+              (click)="abrirLightbox(i)"
+              [attr.aria-label]="'Abrir fotografía ' + (i + 1) + ' en pantalla completa'"
+            >
+              <div class="galeria-miniatura-wrapper">
+                <img
+                  [src]="src"
+                  [alt]="publicacion.titulo + ' - foto ' + (i + 1)"
+                  class="galeria-miniatura-img"
+                  loading="lazy"
+                  decoding="async"
+                >
+                <span class="galeria-lupa" aria-hidden="true">🔍</span>
+              </div>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Pie -->
+      <footer class="articulo-footer">
+        <span class="footer-nota">
+          Comunicación institucional · Sede Principal, Catambuco
+        </span>
+        <a routerLink="/" class="btn-regresar-inferior">
+          <span class="flecha-volver" aria-hidden="true">←</span>
+          <span>Regresar al Portal Principal</span>
+        </a>
+      </footer>
+
+    </article>
+  </div>
+</div>
+
+<!-- Visor a pantalla completa con zoom y navegación -->
+<div
+  *ngIf="lightboxAbierto && publicacion && imagenesNormalizadas.length > 0"
+  class="lightbox-backdrop"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="'Visor de imagen: ' + publicacion.titulo"
+  (click)="cerrarLightbox()"
+  (keydown.escape)="cerrarLightbox()"
+>
+  <div class="lightbox-topbar" (click)="$event.stopPropagation()">
+    <span class="lightbox-contador">
+      {{ indiceLightbox + 1 }} / {{ imagenesNormalizadas.length }}
+    </span>
+
+    <div class="lightbox-controles">
+      <button
+        type="button"
+        class="lightbox-btn"
+        (click)="ajustarZoom(-0.5)"
+        [disabled]="zoomLightbox <= 1"
+        aria-label="Alejar zoom"
+      >
+        −
+      </button>
+      <span class="lightbox-zoom-label">{{ (zoomLightbox * 100) | number:'1.0-0' }}%</span>
+      <button
+        type="button"
+        class="lightbox-btn"
+        (click)="ajustarZoom(0.5)"
+        [disabled]="zoomLightbox >= 3.5"
+        aria-label="Acercar zoom"
+      >
+        +
+      </button>
+      <button
+        type="button"
+        class="lightbox-btn"
+        (click)="resetZoom()"
+        aria-label="Restablecer zoom"
+      >
+        1:1
+      </button>
+      <button
+        type="button"
+        class="lightbox-btn cerrar"
+        (click)="cerrarLightbox()"
+        aria-label="Cerrar visor"
+      >
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <button
+    *ngIf="imagenesNormalizadas.length > 1"
+    type="button"
+    class="lightbox-nav prev"
+    (click)="$event.stopPropagation(); anteriorLightbox()"
+    aria-label="Fotografía anterior"
+  >
+    ‹
+  </button>
+
+  <div class="lightbox-stage" (click)="$event.stopPropagation()">
+    <img
+      [src]="imagenesNormalizadas[indiceLightbox]"
+      [alt]="publicacion.titulo + ' - vista ampliada ' + (indiceLightbox + 1)"
+      class="lightbox-img"
+      [style.transform]="'scale(' + zoomLightbox + ')'"
+      (dblclick)="alternarZoomDobleClick()"
+    >
+  </div>
+
+  <button
+    *ngIf="imagenesNormalizadas.length > 1"
+    type="button"
+    class="lightbox-nav next"
+    (click)="$event.stopPropagation(); siguienteLightbox()"
+    aria-label="Siguiente fotografía"
+  >
+    ›
+  </button>
+</div>

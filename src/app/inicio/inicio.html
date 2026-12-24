@@ -1,0 +1,418 @@
+<div class="home-container">
+
+  <!-- =========================================================
+        CARRUSEL PRINCIPAL (PANORÁMICO Y FULL-WIDTH DINÁMICO)
+        ========================================================= -->
+  <section class="carousel_colegio" *ngIf="slidesCarrusel.length > 0" aria-label="Carrusel principal">
+
+    <!-- Wrapper para controlar el desbordamiento de las imágenes -->
+    <div class="slides-wrapper">
+      <!-- Animación controlada dinámicamente por Angular -->
+      <div class="slides" id="slides" [style.transform]="'translateX(-' + (indice * 100) + '%)'">
+        <div class="slide" *ngFor="let slide of slidesCarrusel; let i = index">
+          <img
+            [src]="slide.imagen"
+            [alt]="slide.titulo?.trim() || 'I.E.M. La Victoria'"
+            [attr.loading]="i === 0 ? 'eager' : 'lazy'"
+            [attr.fetchpriority]="i === 0 ? 'high' : 'auto'"
+            decoding="async"
+            (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- Texto flotante superpuesto dinámico (solo aparece si hay texto real) -->
+    <div class="texto-carrusel" *ngIf="slidesCarrusel[indice]?.titulo?.trim()">
+      "{{ slidesCarrusel[indice].titulo.trim() }}"
+    </div>
+
+    <!-- Botones de navegación del carrusel principal -->
+    <button
+      class="prev"
+      type="button"
+      (click)="mover(-1)"
+      aria-label="Imagen anterior"
+    >❮</button>
+    <button
+      class="next"
+      type="button"
+      (click)="mover(1)"
+      aria-label="Imagen siguiente"
+    >❯</button>
+
+    <!-- Barra de progreso (Culebrita) inferior -->
+    <div class="progress-container" aria-hidden="true">
+      <div class="progress-snake" [style.width]="progresoPrincipal + '%'"></div>
+    </div>
+
+  </section>
+
+  <!-- Mensaje alternativo si el carrusel principal no tiene elementos cargados aún -->
+  <section
+    class="carousel_colegio d-flex align-items-center justify-content-center bg-dark text-white"
+    *ngIf="slidesCarrusel.length === 0"
+  >
+    <div class="text-center p-4">
+      <h3>I.E.M. La Victoria</h3>
+      <p class="text-light opacity-75 mb-0">
+        Por favor, agrega imágenes al carrusel principal desde el panel de administración.
+      </p>
+    </div>
+  </section>
+
+  <!-- =========================================================
+        ÚLTIMAS NOTICIAS (DINÁMICAS DESDE ADMIN)
+        ========================================================= -->
+  <section class="section py-5 bg-transparent" id="noticias">
+    <div class="container">
+      <div class="row mb-5" id="ancla-noticias">
+        <div class="col-12 text-center">
+          <h2 class="section-title fw-bold">Últimas Noticias</h2>
+          <p class="section-subtitle text-muted">
+            Mantente al día con las novedades y actividades de nuestra institución.
+          </p>
+        </div>
+      </div>
+
+      <div *ngIf="noticias.length === 0" class="text-center text-muted mb-4">
+        <p>Por el momento no hay nada publicado en la página web, espera las últimas novedades o mantente atento(a) en la página oficial de FB.</p>
+      </div>
+
+      <div class="row g-4" id="contenedor-noticias1">
+        <div class="col-md-4 d-flex" *ngFor="let noticia of noticias">
+          <article class="news-card w-100 shadow-sm d-flex flex-column">
+            <div class="news-img-wrapper" *ngIf="obtenerImagenPrincipal(noticia)">
+              <img
+                [src]="obtenerImagenPrincipal(noticia)"
+                [alt]="noticia.titulo"
+                loading="lazy"
+                decoding="async"
+                (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
+              >
+            </div>
+
+            <div class="news-content d-flex flex-column flex-grow-1">
+              <h3 class="news-title">{{ noticia.titulo }}</h3>
+              <p class="news-text">{{ noticia.descripcion }}</p>
+            </div>
+
+            <div class="news-footer mt-auto">
+              <a [routerLink]="['/detalle', noticia.id]" class="btn-leer-mas">Leer más</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+        COMUNICADOS OFICIALES (DINÁMICOS DESDE ADMIN)
+        ========================================================= -->
+  <section class="section py-5 bg-transparent" id="curriculares">
+    <div class="container">
+      <div class="row mb-5">
+        <div class="col-12 text-center">
+          <h2 class="section-title fw-bold">COMUNICADOS OFICIALES</h2>
+        </div>
+      </div>
+
+      <div *ngIf="comunicados.length === 0" class="text-center text-muted mb-4">
+        <p>Por el momento no hay nada publicado en la página web, espera las últimas novedades o mantente atento(a) en la página oficial de FB.</p>
+      </div>
+
+      <div class="row g-4" id="contenedor-curriculares">
+        <div class="col-md-4 d-flex" *ngFor="let com of comunicados">
+          <article class="news-card w-100 shadow-sm d-flex flex-column">
+            <div class="news-img-wrapper" *ngIf="obtenerImagenPrincipal(com)">
+              <img
+                [src]="obtenerImagenPrincipal(com)"
+                [alt]="com.titulo"
+                loading="lazy"
+                decoding="async"
+                (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
+              >
+            </div>
+
+            <div class="news-content d-flex flex-column flex-grow-1">
+              <h3 class="news-title">{{ com.titulo }}</h3>
+              <p class="news-text">{{ com.descripcion }}</p>
+            </div>
+
+            <div class="news-footer mt-auto">
+              <a [routerLink]="['/detalle', com.id]" class="btn-leer-mas">Ver comunicado</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+        CONVOCATORIAS E INVITACIONES (DINÁMICAS DESDE ADMIN)
+        ========================================================= -->
+  <section class="section py-5 bg-transparent" id="convocatorias">
+    <div class="container">
+      <div class="row mb-5">
+        <div class="col-12 text-center">
+          <h2 class="section-title fw-bold">CONVOCATORIAS E INVITACIONES</h2>
+        </div>
+      </div>
+
+      <div *ngIf="convocatorias.length === 0" class="text-center text-muted mb-4">
+        <p>Por el momento no hay nada publicado en la página web, espera las últimas novedades o mantente atento(a) en la página oficial de FB.</p>
+      </div>
+
+      <div class="row g-4" id="contenedor-convocatorias1">
+        <div class="col-md-4 d-flex" *ngFor="let conv of convocatorias">
+          <article class="news-card w-100 shadow-sm d-flex flex-column">
+            <div class="news-img-wrapper" *ngIf="obtenerImagenPrincipal(conv)">
+              <img
+                [src]="obtenerImagenPrincipal(conv)"
+                [alt]="conv.titulo"
+                loading="lazy"
+                decoding="async"
+                (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
+              >
+            </div>
+
+            <div class="news-content d-flex flex-column flex-grow-1">
+              <h3 class="news-title">{{ conv.titulo }}</h3>
+              <p class="news-text">{{ conv.descripcion }}</p>
+            </div>
+
+            <div class="news-footer mt-auto">
+              <a [routerLink]="['/detalle', conv.id]" class="btn-leer-mas">Leer más</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+        CELEBRACIONES Y CONMEMORACIONES (DINÁMICAS DESDE ADMIN)
+        ========================================================= -->
+  <section class="section py-5 bg-transparent" id="celebraciones">
+    <div class="container">
+      <div class="row mb-5">
+        <div class="col-12 text-center">
+          <h2 class="section-title fw-bold">CELEBRACIONES Y CONMEMORACIONES</h2>
+        </div>
+      </div>
+
+      <div *ngIf="celebraciones.length === 0" class="text-center text-muted mb-4">
+        <p>Por el momento no hay nada publicado en la página web, espera las últimas novedades o mantente atento(a) en la página oficial de FB.</p>
+      </div>
+
+      <div class="row g-4" id="contenedor-celebraciones">
+        <div class="col-md-4 d-flex" *ngFor="let cel of celebraciones">
+          <article class="news-card w-100 shadow-sm d-flex flex-column">
+            <div class="news-img-wrapper" *ngIf="obtenerImagenPrincipal(cel)">
+              <img
+                [src]="obtenerImagenPrincipal(cel)"
+                [alt]="cel.titulo"
+                loading="lazy"
+                decoding="async"
+                (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
+              >
+            </div>
+
+            <div class="news-content d-flex flex-column flex-grow-1">
+              <h3 class="news-title">{{ cel.titulo }}</h3>
+              <p class="news-text">{{ cel.descripcion }}</p>
+            </div>
+
+            <div class="news-footer mt-auto">
+              <a [routerLink]="['/detalle', cel.id]" class="btn-leer-mas">Leer más</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+        MISIÓN, VISIÓN Y POLÍTICAS DE CALIDAD
+        ========================================================= -->
+  <section class="section bg-transparent py-5 mt-5" id="mision-vision-calidad">
+    <div class="container pb-2">
+
+      <div class="row mb-5">
+        <div class="col-12 text-center">
+          <h2 class="section-title fw-bold text-uppercase mb-2">
+            MISIÓN, VISIÓN Y POLÍTICAS DE CALIDAD
+          </h2>
+          <p class="section-subtitle text-muted fs-5">
+            Pilares de nuestro Proyecto Educativo Institucional
+          </p>
+        </div>
+      </div>
+
+      <div class="row g-4 align-items-stretch justify-content-center">
+
+        <!-- COLUMNA 1: MISIÓN -->
+        <div class="col-md-4 col-tarjeta-mvp d-flex">
+          <div class="mvp-column w-100 h-100 d-flex flex-column justify-content-between text-center">
+            <div>
+              <h3 class="fw-bold mb-3" style="color: #d32f2f; font-family: 'Poppins', sans-serif; font-size: 1.4rem;">
+                Misión
+              </h3>
+              <p class="mvp-text text-muted mb-0">
+                Brindar una educación oficial e incluyente fundamentada en la pedagogía crítica y la escuela activa, fomentando ambientes de aprendizaje significativos para la resolución de problemas y el desarrollo integral de la comunidad victoriana.
+              </p>
+            </div>
+            <div class="mvp-img-container mt-4">
+              <img src="assets/Personajes/niño1.png" alt="Misión" class="mvp-img" loading="lazy" decoding="async">
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUMNA 2: VISIÓN -->
+        <div class="col-md-4 col-tarjeta-mvp d-flex">
+          <div class="mvp-column w-100 h-100 d-flex flex-column justify-content-between text-center">
+            <div>
+              <h3 class="fw-bold mb-3" style="color: #0277bd; font-family: 'Poppins', sans-serif; font-size: 1.4rem;">
+                Visión
+              </h3>
+              <div class="mvp-text text-muted">
+                <p class="mb-2">
+                  Ser reconocidos a nivel municipal y regional por la excelencia en nuestra propuesta pedagógica, la innovación tecnológica y el compromiso social de nuestros estudiantes y sedes.
+                </p>
+                <p class="mb-0">
+                  Promovemos espacios de participación activa y convivencia democrática en beneficio de las familias de San Juan de Pasto.
+                </p>
+              </div>
+            </div>
+            <div class="mvp-img-container mt-4">
+              <img src="assets/Personajes/niña1.png" alt="Visión" class="mvp-img" loading="lazy" decoding="async">
+            </div>
+          </div>
+        </div>
+
+        <!-- COLUMNA 3: POLÍTICAS DE CALIDAD -->
+        <div class="col-md-4 col-tarjeta-mvp d-flex">
+          <div class="mvp-column w-100 h-100 d-flex flex-column justify-content-between text-center">
+            <div>
+              <h3 class="fw-bold mb-3" style="color: #d32f2f; font-family: 'Poppins', sans-serif; font-size: 1.4rem;">
+                Políticas de Calidad
+              </h3>
+              <ul class="mvp-text text-muted ps-3 mb-0">
+                <li class="mb-2">Garantizar una formación inclusiva y de alta calidad académica.</li>
+                <li class="mb-2">Impulsar la pedagogía crítica y el pensamiento computacional.</li>
+                <li class="mb-2">Fortalecer los Proyectos Pedagógicos Productivos (PPP).</li>
+                <li class="mb-2">Propiciar una comunicación cercana y activa con las familias.</li>
+                <li>Asegurar el mejoramiento continuo de los procesos.</li>
+              </ul>
+            </div>
+            <div class="mvp-img-container mt-4">
+              <img src="assets/Personajes/niños1.png" alt="Políticas de Calidad" class="mvp-img" loading="lazy" decoding="async">
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+        CONOCE NUESTRO COLEGIO (CARRUSEL DE INSTALACIONES)
+        ========================================================= -->
+  <section class="section bg-transparent py-5 mt-4" id="nuestros-espacios">
+    <div class="container">
+      <div class="row mb-5">
+        <div class="col-12 text-center">
+          <h2 class="section-title fw-bold">CONOCE NUESTRAS INSTALACIONES</h2>
+          <p class="section-subtitle text-muted">
+            Recorre los espacios de nuestra Sede Principal y Sedes Rurales
+          </p>
+        </div>
+      </div>
+
+      <div class="lugares-carrusel" id="lugaresCarrusel" tabindex="0" aria-label="Lugares del colegio">
+
+        <div class="lugares-pista" id="lugaresPista" [style.transform]="'translateX(-' + (indiceLugar * 100) + '%)'">
+          <ng-container *ngIf="instalaciones && instalaciones.length > 0; else instalacionesRespaldo">
+            <div class="lugares-slide position-relative" *ngFor="let inst of instalaciones">
+              <img
+                [src]="inst.imagen || inst.url"
+                [alt]="inst.titulo?.trim() || 'Instalaciones de la I.E.M. La Victoria'"
+                loading="lazy"
+                decoding="async"
+                (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
+              >
+
+              <div class="instalacion-badge-overlay" *ngIf="inst.titulo?.trim()">
+                <span class="instalacion-badge-text">{{ inst.titulo.trim() }}</span>
+              </div>
+            </div>
+          </ng-container>
+
+          <ng-template #instalacionesRespaldo>
+            <div class="lugares-slide position-relative">
+              <img src="assets/Img/PRIMERA.jpg" alt="Vista panorámica de la institución" loading="lazy" decoding="async">
+              <div class="instalacion-badge-overlay">
+                <span class="instalacion-badge-text">VISTA PANORÁMICA SEDE PRINCIPAL</span>
+              </div>
+            </div>
+            <div class="lugares-slide position-relative">
+              <img src="assets/Img/SEGUNDA.jpg" alt="Entrada principal" loading="lazy" decoding="async">
+              <div class="instalacion-badge-overlay">
+                <span class="instalacion-badge-text">ENTRADA PRINCIPAL</span>
+              </div>
+            </div>
+            <div class="lugares-slide position-relative">
+              <img src="assets/Img/TERCERA.jpg" alt="Zona deportiva" loading="lazy" decoding="async">
+              <div class="instalacion-badge-overlay">
+                <span class="instalacion-badge-text">ZONA DEPORTIVA SEDE PRIMARIA</span>
+              </div>
+            </div>
+            <div class="lugares-slide position-relative">
+              <img src="assets/Img/CUARTA.jpg" alt="Biblioteca institucional" loading="lazy" decoding="async">
+              <div class="instalacion-badge-overlay">
+                <span class="instalacion-badge-text">BIBLIOTECA INSTITUCIONAL</span>
+              </div>
+            </div>
+            <div class="lugares-slide position-relative">
+              <img src="assets/Img/CINCO.jpg" alt="Aulas de clase" loading="lazy" decoding="async">
+              <div class="instalacion-badge-overlay">
+                <span class="instalacion-badge-text">AULAS DE CLASE</span>
+              </div>
+            </div>
+            <div class="lugares-slide position-relative">
+              <img src="assets/Img/PRIMERA.jpg" alt="Sala de informática y tecnología" loading="lazy" decoding="async">
+              <div class="instalacion-badge-overlay">
+                <span class="instalacion-badge-text">SALA DE INFORMÁTICA</span>
+              </div>
+            </div>
+          </ng-template>
+        </div>
+
+        <button
+          class="lugares-btn lugares-prev"
+          type="button"
+          (click)="moverLugar(-1)"
+          aria-label="Foto anterior"
+        >❮</button>
+        <button
+          class="lugares-btn lugares-next"
+          type="button"
+          (click)="moverLugar(1)"
+          aria-label="Foto siguiente"
+        >❯</button>
+
+        <div class="lugares-puntos" id="lugaresPuntos">
+          <button
+            type="button"
+            *ngFor="let p of (instalaciones && instalaciones.length > 0 ? instalaciones : lugaresArray); let i = index"
+            [class.activo]="i === indiceLugar"
+            [attr.aria-current]="i === indiceLugar ? 'true' : null"
+            (click)="irALugar(i)"
+            [attr.aria-label]="'Ver foto ' + (i + 1)"
+          ></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>

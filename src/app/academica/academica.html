@@ -1,0 +1,372 @@
+<section class="seccion-academica">
+  <!-- BANNER SUPERIOR DINÁMICO (MISMO DISEÑO QUE NUESTRA INSTITUCIÓN) -->
+  <header class="banner-institucional">
+    <div class="banner-texto">
+      <span class="banner-badge">{{ bannerActual.badge }}</span>
+      <h2>{{ bannerActual.titulo }}</h2>
+      <p class="banner-subtitulo">{{ bannerActual.subtitulo }}</p>
+      <div class="banner-meta">🏫 Institución Educativa Municipal La Victoria · Catambuco, Pasto</div>
+    </div>
+
+    <div class="banner-visual" aria-hidden="true">
+      <div class="banner-emblema-circulo">
+        <img
+          [src]="bannerActual.imagen || 'assets/Personajes/Banner/Documentos.png'"
+          [alt]="bannerActual.altImagen || bannerActual.titulo"
+          class="banner-personaje-img"
+          [style.display]="imagenBannerError ? 'none' : ''"
+          (error)="onErrorImagen($event)"
+        />
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENIDO DE LA SECCIÓN ACTIVA -->
+  <div class="panel-academica">
+
+    <!-- 1. PROGRAMAS Y NIVELES EDUCATIVOS -->
+    <article class="card-academica" id="sec-programas" *ngIf="seccionActiva === 'programas'">
+      <header class="card-header-top">
+        <div class="card-icon" aria-hidden="true">📚</div>
+        <div>
+          <h3>Programas y Niveles Educativos</h3>
+          <p class="card-sub-header">Oferta académica por ciclos · Calendario A</p>
+        </div>
+      </header>
+      <div class="card-content">
+        <p class="card-intro">La institución ofrece una formación integral y continua en los siguientes ciclos de enseñanza:</p>
+
+        <div class="bloque-destacado">
+          <h4>Niveles y Grados</h4>
+          <div class="grid-areas">
+            <div class="area-pill"><strong>Preescolar:</strong> Jardín y Transición</div>
+            <div class="area-pill"><strong>Primaria:</strong> Primero a Quinto</div>
+            <div class="area-pill"><strong>Secundaria:</strong> Sexto a Noveno</div>
+            <div class="area-pill"><strong>Media:</strong> Décimo y Once</div>
+          </div>
+        </div>
+
+        <div class="meta-badges-row">
+          <span><strong>Modalidad:</strong> <span class="badge-institucional">Académica</span></span>
+          <span><strong>Calendario:</strong> <span class="badge-institucional">A</span></span>
+        </div>
+
+        <div class="nota-institucional">
+          <p>⏱️ <strong>Jornada:</strong> Preescolar en Jornada Única; demás niveles en Jornada Mañana.</p>
+          <p>💻 <strong>Articulación SENA:</strong> Técnico en sistemas teleinformáticos para grado Undécimo.</p>
+        </div>
+      </div>
+    </article>
+
+    <!-- 2. PLAN DE ESTUDIOS Y CURRÍCULO -->
+    <article class="card-academica card-academica--curriculo" id="sec-curriculo" *ngIf="seccionActiva === 'curriculo'">
+      <header class="card-header-top curriculo-header">
+        <div class="card-icon card-icon--curriculo" aria-hidden="true">📖</div>
+        <div class="curriculo-header-texto">
+          <div class="curriculo-eyebrow-row">
+            <h3>Plan de Estudios y Currículo</h3>
+            <span class="curriculo-sello">Ley 115 · Art. 23</span>
+          </div>
+          <p class="card-sub-header">PEI 2025 · Educación Básica y Media Académica · Calendario A</p>
+        </div>
+      </header>
+
+      <div class="card-content">
+        <div class="curriculo-hero-resumen">
+          <p class="card-intro">
+            Estructura curricular fundamentada en los lineamientos del Ministerio de Educación Nacional,
+            articulando mallas por grado (Jardín a Undécimo) con el enfoque crítico-social y la Escuela Activa.
+          </p>
+
+          <div class="curriculo-kpis" aria-label="Resumen curricular">
+            <div class="kpi-chip">
+              <span class="kpi-num">9</span>
+              <span class="kpi-txt">Áreas obligatorias (Ley 115)</span>
+            </div>
+            <div class="kpi-chip">
+              <span class="kpi-num">+2</span>
+              <span class="kpi-txt">Profundización en Media</span>
+            </div>
+            <div class="kpi-chip">
+              <span class="kpi-num">J–11.º</span>
+              <span class="kpi-txt">Cobertura con mallas y PIAR</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="curriculo-grid">
+          <section class="curriculo-panel curriculo-panel--basica" aria-labelledby="tit-basica">
+            <div class="panel-head">
+              <div>
+                <h4 id="tit-basica">Educación Básica</h4>
+                <span class="panel-sub">Preescolar, Primaria y Secundaria</span>
+              </div>
+              <span class="panel-tag">9 áreas</span>
+            </div>
+            <p class="panel-desc">
+              Áreas fundamentales y obligatorias orientadas al desarrollo de competencias básicas,
+              científicas y ciudadanas.
+            </p>
+            <ol class="lista-areas">
+              <li *ngFor="let area of areasBasicas; trackBy: trackByCodigo">
+                <span class="area-num">{{ area.codigo }}</span>
+                <span class="area-nombre">{{ area.nombre }}</span>
+              </li>
+            </ol>
+          </section>
+
+          <div class="curriculo-col-secundaria">
+            <section class="curriculo-panel curriculo-panel--destacado" aria-labelledby="tit-media">
+              <div class="panel-head">
+                <div>
+                  <h4 id="tit-media">Educación Media Académica</h4>
+                  <span class="panel-sub">Profundización de áreas básicas</span>
+                </div>
+                <span class="panel-tag panel-tag--acento">10.º y 11.º</span>
+              </div>
+              <p class="panel-desc">
+                Profundiza las áreas fundamentales de la Educación Básica a un nivel superior e incorpora:
+              </p>
+              <ul class="lista-media">
+                <li *ngFor="let area of areasMediaAdicionales; trackBy: trackByCodigo">
+                  <span class="media-codigo">{{ area.codigo }}</span>
+                  <div class="media-info">
+                    <strong>{{ area.nombre }}</strong>
+                    <span *ngIf="area.nota" class="area-nota">{{ area.nota }}</span>
+                  </div>
+                </li>
+              </ul>
+            </section>
+
+            <section class="curriculo-panel curriculo-panel--articulacion" aria-labelledby="tit-articulacion">
+              <div class="panel-head">
+                <div>
+                  <h4 id="tit-articulacion">Articulación y Planes de Área</h4>
+                  <span class="panel-sub">Transversalidad y media técnica</span>
+                </div>
+              </div>
+              <p class="panel-desc">
+                Cada área cuenta con fundamentación y mallas curriculares articuladas con proyectos
+                transversales y el programa técnico con el SENA en grado 11.º.
+              </p>
+              <div class="transversales-chips" aria-label="Proyectos transversales articulados">
+                <span class="chip-proyecto">PRAE</span>
+                <span class="chip-proyecto">PPP</span>
+                <span class="chip-proyecto">PILEO</span>
+                <span class="chip-proyecto">TIC</span>
+                <span class="chip-proyecto">PESCC</span>
+                <span class="chip-proyecto">PEGR</span>
+                <span class="chip-proyecto">PESV</span>
+                <span class="chip-proyecto chip-proyecto--sena">SENA · Sistemas</span>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <div class="pilares-grid">
+          <div class="pilar-card" *ngFor="let pilar of pilaresCurriculares; trackBy: trackByTitulo">
+            <span class="pilar-badge">{{ pilar.etiqueta }}</span>
+            <h5>{{ pilar.titulo }}</h5>
+            <p>{{ pilar.descripcion }}</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 3. PROYECTOS PEDAGÓGICOS TRANSVERSALES -->
+    <article class="card-academica" id="sec-proyectos" *ngIf="seccionActiva === 'proyectos'">
+      <header class="card-header-top">
+        <div class="card-icon" aria-hidden="true">🌱</div>
+        <div>
+          <h3>Proyectos Pedagógicos Transversales</h3>
+          <p class="card-sub-header">Estrategias formativas obligatorias del PEI</p>
+        </div>
+      </header>
+      <div class="card-content">
+        <p class="card-intro">Estrategias institucionales obligatorias que impactan el desarrollo social, ambiental y humano de la comunidad educativa:</p>
+
+        <nav class="grid-areas" aria-label="Proyectos Pedagógicos Transversales">
+          <a
+            *ngFor="let proyecto of proyectosTransversales; trackBy: trackById"
+            class="area-pill area-pill-link"
+            [routerLink]="proyecto.ruta"
+          >
+            <span class="area-pill-texto">
+              <span aria-hidden="true">{{ proyecto.icono }}</span>
+              <strong>{{ proyecto.sigla }}:</strong> {{ proyecto.nombre }}
+            </span>
+            <span class="area-pill-flecha" aria-hidden="true">&rarr;</span>
+          </a>
+        </nav>
+      </div>
+    </article>
+
+    <!-- 4. RECURSOS EDUCATIVOS -->
+    <article class="card-academica" id="sec-recursos" *ngIf="seccionActiva === 'recursos'">
+      <header class="card-header-top">
+        <div class="card-icon" aria-hidden="true">💻</div>
+        <div>
+          <h3>Recursos Educativos</h3>
+          <p class="card-sub-header">Apoyo didáctico y entornos digitales</p>
+        </div>
+      </header>
+      <div class="card-content">
+        <p class="card-intro">{{ bannerActual.introduccion }}</p>
+
+        <div class="grid-aspectos">
+          <div class="aspecto-item" *ngFor="let item of bannerActual.puntosClave; trackBy: trackByTitulo">
+            <h4>{{ item.titulo }}</h4>
+            <p>{{ item.detalle }}</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 5. EVALUACIÓN Y CALIDAD EDUCATIVA -->
+    <article class="card-academica" id="sec-evaluacion" *ngIf="seccionActiva === 'evaluacion'">
+      <header class="card-header-top">
+        <div class="card-icon" aria-hidden="true">📊</div>
+        <div>
+          <h3>Evaluación y Calidad Educativa</h3>
+          <p class="card-sub-header">Enfoque crítico-social · Histórico ICFES SABER 11</p>
+        </div>
+      </header>
+      <div class="card-content">
+        <p class="card-intro">Bajo el enfoque crítico-social, la evaluación es dinámica y formativa, enfocada en detectar las ayudas necesarias para que el estudiante resuelva problemas de forma autónoma.</p>
+
+        <div class="bloque-destacado">
+          <h4>Histórico Pruebas SABER 11</h4>
+          <div class="grid-saber">
+            <div class="saber-item">
+              <span class="anio">2022</span>
+              <span class="promedio">Promedio 255</span>
+              <span class="badge-nivel-b">Nivel B</span>
+            </div>
+            <div class="saber-item">
+              <span class="anio">2023</span>
+              <span class="promedio">Promedio 238</span>
+              <span class="badge-nivel-b">Nivel B</span>
+            </div>
+            <div class="saber-item">
+              <span class="anio">2024</span>
+              <span class="promedio">Promedio 237</span>
+              <span class="badge-nivel-c">Nivel C</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 6. MODALIDADES -->
+    <article class="card-academica" id="sec-modalidades" *ngIf="seccionActiva === 'modalidades'">
+      <header class="card-header-top">
+        <div class="card-icon" aria-hidden="true">🧩</div>
+        <div>
+          <h3>Modalidades</h3>
+          <p class="card-sub-header">Formación académica y articulación técnica</p>
+        </div>
+      </header>
+      <div class="card-content">
+        <p class="card-intro">{{ bannerActual.introduccion }}</p>
+
+        <div class="grid-aspectos">
+          <div class="aspecto-item" *ngFor="let item of bannerActual.puntosClave; trackBy: trackByTitulo">
+            <h4>{{ item.titulo }}</h4>
+            <p>{{ item.detalle }}</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 7. ALIANZAS Y CONVENIOS ESTRATÉGICOS -->
+    <article class="card-academica" id="sec-alianzas" *ngIf="seccionActiva === 'alianzas'">
+      <header class="card-header-top">
+        <div class="card-icon" aria-hidden="true">🤝</div>
+        <div>
+          <h3>Alianzas y Convenios Estratégicos</h3>
+          <p class="card-sub-header">Articulación interinstitucional · PEI Capítulo V (Relaciones Interinstitucionales)</p>
+        </div>
+      </header>
+
+      <div class="card-content">
+        <p class="card-intro">
+          La Institución Educativa Municipal La Victoria articula convenios y alianzas estratégicas con universidades,
+          entidades territoriales y organismos de formación técnica para ampliar las oportunidades académicas,
+          investigativas, deportivas, ambientales y de bienestar de sus estudiantes en las cuatro sedes del corregimiento
+          de Catambuco.
+        </p>
+
+        <div class="alianzas-metricas" aria-label="Resumen de alianzas">
+          <div class="metrica-box">
+            <span class="metrica-valor">{{ alianzasEstrategicas.length }}</span>
+            <span class="metrica-label">Entidades aliadas</span>
+          </div>
+          <div class="metrica-box">
+            <span class="metrica-valor">{{ totalUniversidadesVinculadas }}</span>
+            <span class="metrica-label">Universidades vinculadas</span>
+          </div>
+          <div class="metrica-box">
+            <span class="metrica-valor metrica-valor-texto">Estudiantes grado 11.º</span>
+            <span class="metrica-label">Articulación técnica SENA</span>
+          </div>
+        </div>
+
+        <div class="grid-alianzas" role="list">
+          <div class="alianza-card" role="listitem" *ngFor="let alianza of alianzasEstrategicas; trackBy: trackByAlianza">
+            <div class="alianza-top">
+              <div class="alianza-logo-box" [attr.aria-label]="'Logo de ' + alianza.nombre">
+                <img
+                  *ngIf="!esLogoFallido(alianza.id)"
+                  [src]="alianza.logo"
+                  [alt]="alianza.altLogo"
+                  class="alianza-logo-img"
+                  loading="lazy"
+                  decoding="async"
+                  (error)="onErrorLogoAlianza(alianza.id)"
+                />
+                <span *ngIf="esLogoFallido(alianza.id)" class="alianza-logo-fallback" aria-hidden="true">
+                  {{ alianza.siglaFallback }}
+                </span>
+              </div>
+
+              <span class="alianza-categoria" [ngClass]="'cat-' + alianza.categoriaKey">
+                {{ alianza.categoria }}
+              </span>
+            </div>
+
+            <div class="alianza-body">
+              <h4>{{ alianza.nombre }}</h4>
+              <p class="alianza-descripcion">{{ alianza.descripcion }}</p>
+
+              <ul class="alianza-ejes">
+                <li *ngFor="let eje of alianza.ejes; trackBy: trackByTexto">{{ eje }}</li>
+              </ul>
+            </div>
+
+            <div class="alianza-footer">
+              <span class="alianza-alcance">{{ alianza.alcance }}</span>
+              <a
+                *ngIf="alianza.sitioWeb"
+                class="alianza-enlace"
+                [href]="alianza.sitioWeb"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Sitio oficial <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="nota-institucional">
+          <p>
+            📌 <strong>Impacto en el PEI:</strong> Estas alianzas fortalecen la práctica pedagógica, la orientación
+            psicosocial, el proyecto productivo (PPP), la educación física y el tránsito hacia la educación superior o
+            el trabajo técnico.
+          </p>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>

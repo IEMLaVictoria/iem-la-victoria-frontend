@@ -1,0 +1,150 @@
+<div class="login-container">
+
+  <!-- LADO IZQUIERDO: Bienvenida con diseño curvo institucional -->
+  <div class="login-left">
+    <div class="left-content">
+      <div class="login-logo-marco">
+        <img
+          src="assets/Escudo y Simbolos/Escudovictoria.png"
+          alt="Escudo IEM La Victoria"
+          class="login-logo"
+        />
+      </div>
+      <h1 class="login-welcome">BIENVENIDO</h1>
+      <h2 class="login-school-name">I.E.M. LA VICTORIA</h2>
+      <p class="login-slogan">"Forjando líderes críticos, marcando la ruta del progreso"</p>
+    </div>
+  </div>
+
+  <!-- LADO DERECHO: Formulario de ingreso de usuario y contraseña -->
+  <div class="login-right">
+    <div class="form-wrapper">
+      <h2 class="form-title">INGRESO DE USUARIOS</h2>
+      <p class="form-subtitle">Panel de Gestión y Administración Institucional</p>
+
+      <!-- Mensaje de Error si la clave o captcha son incorrectos -->
+      <div *ngIf="errorMensaje" class="alert alert-danger text-center rounded-3 mb-4 p-2 small" role="alert">
+        {{ errorMensaje }}
+      </div>
+
+      <!-- Aviso de bloqueo progresivo -->
+      <div *ngIf="bloqueado" class="captcha-bloqueo mb-4" role="status" aria-live="polite">
+        ⏳ Demasiados intentos fallidos. Espera <strong>{{ segundosRestantes }}s</strong> para volver a intentar.
+      </div>
+
+      <form (submit)="iniciarSesion($event)" novalidate>
+
+        <!-- Campo Usuario -->
+        <div class="form-group mb-4">
+          <label for="user" class="form-label">Nombre Usuario</label>
+          <div class="input-icon-wrapper">
+            <span class="input-icon" aria-hidden="true">👤</span>
+            <input type="text"
+                   id="user"
+                   class="form-control-custom"
+                   [(ngModel)]="usuario"
+                   name="usuario"
+                   placeholder="Ingrese usuario"
+                   autocomplete="username"
+                   [disabled]="bloqueado"
+                   required>
+          </div>
+        </div>
+
+        <!-- Campo Contraseña con Ojito Toggle -->
+        <div class="form-group mb-4">
+          <label for="pass" class="form-label">Contraseña</label>
+          <div class="input-icon-wrapper">
+            <span class="input-icon" aria-hidden="true">🔒</span>
+            <input [type]="mostrarPassword ? 'text' : 'password'"
+                   id="pass"
+                   class="form-control-custom input-password"
+                   [(ngModel)]="password"
+                   name="password"
+                   placeholder="Ingrese contraseña"
+                   autocomplete="current-password"
+                   [disabled]="bloqueado"
+                   required>
+            <button type="button"
+                    class="toggle-password-btn"
+                    (click)="toggleMostrarPassword()"
+                    [disabled]="bloqueado"
+                    [attr.aria-pressed]="mostrarPassword"
+                    [attr.aria-label]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                    [title]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+              <!-- Ojito Abierto (Mostrar) -->
+              <svg *ngIf="!mostrarPassword" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/>
+                <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/>
+              </svg>
+              <!-- Ojito Tachado (Ocultar) -->
+              <svg *ngIf="mostrarPassword" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M13.359 11.238C15.06 9.72 16 8 16 8s-3-5.5-8-5.5a7.028 7.028 0 0 0-2.79.588l.77.771A5.944 5.944 0 0 1 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.134 13.134 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755-.165.165-.337.328-.517.486l.708.709z"/>
+                <path d="M11.297 9.176a3.5 3.5 0 0 0-4.474-4.474l.823.823a2.5 2.5 0 0 1 2.829 2.829l.822.822zm-2.943 1.299.822.822a3.5 3.5 0 0 1-4.474-4.474l.823.823a2.5 2.5 0 0 0 2.829 2.829z"/>
+                <path d="M3.35 5.47c-.18.16-.353.322-.518.487A13.134 13.134 0 0 0 1.172 8s3 5.5 8 5.5c.89 0 1.73-.133 2.512-.378l-.756-.756A5.98 5.98 0 0 1 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8c.058-.087.122-.183.195-.288.335-.48.83-1.12 1.465-1.755.127-.127.258-.25.394-.367l-.876-.876z"/>
+                <path d="M13.646 14.354l-12-12 .708-.708 12 12-.708.708z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Campo Captcha -->
+        <div class="form-group mb-4">
+          <div class="captcha-header">
+            <label for="captchaInput" class="form-label mb-0">Código de verificación (Captcha)</label>
+            <span class="captcha-intentos">
+              Fallos: {{ intentosFallidosCaptcha }} · Próximo bloqueo: {{ proximoBloqueoSegundos }}s
+            </span>
+          </div>
+
+          <div class="captcha-box">
+            <div class="captcha-codigo" role="img" [attr.aria-label]="'Código captcha: ' + captchaCodigo" title="Código captcha">
+              <span *ngFor="let char of captchaChars; let i = index"
+                    class="captcha-char"
+                    [style.transform]="char.rotacion"
+                    [style.color]="char.color">
+                {{ char.valor }}
+              </span>
+            </div>
+
+            <button type="button"
+                    class="btn-refrescar-captcha"
+                    (click)="generarCaptcha()"
+                    [disabled]="bloqueado"
+                    aria-label="Generar nuevo captcha"
+                    title="Generar nuevo captcha">
+              ↻
+            </button>
+          </div>
+
+          <div class="input-icon-wrapper mt-2">
+            <span class="input-icon" aria-hidden="true">🛡️</span>
+            <input type="text"
+                   id="captchaInput"
+                   class="form-control-custom"
+                   [(ngModel)]="captchaIngresado"
+                   name="captchaIngresado"
+                   placeholder="Digite el código de la imagen"
+                   autocomplete="off"
+                   autocapitalize="characters"
+                   spellcheck="false"
+                   [disabled]="bloqueado"
+                   required>
+          </div>
+        </div>
+
+        <!-- Botón Ingresar -->
+        <button type="submit" class="btn-ingresar" [disabled]="bloqueado">
+          <ng-container *ngIf="!bloqueado; else textoBloqueo">INGRESAR</ng-container>
+          <ng-template #textoBloqueo>ESPERE {{ segundosRestantes }}s...</ng-template>
+        </button>
+      </form>
+
+      <!-- Botón para volver al sitio principal -->
+      <div class="text-center mt-4">
+        <a routerLink="/" (click)="volverSitioPrincipal($event)" class="link-volver">← Volver al sitio principal</a>
+      </div>
+    </div>
+  </div>
+
+</div>

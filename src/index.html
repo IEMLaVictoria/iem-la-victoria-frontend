@@ -1,13 +1,219 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="utf-8">
-  <title>IemLaVictoria</title>
+  <title>IEM La Victoria</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <meta name="description" content="Portal institucional de la Institución Educativa Municipal La Victoria en Catambuco, Pasto, Nariño.">
+  <meta name="theme-color" content="#0b2a59">
+  <link rel="icon" type="image/x-icon" href="Escudovictoria.ico">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    #boot-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 2500;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 15% 18%, rgba(18, 68, 140, 0.20), transparent 42%),
+        radial-gradient(circle at 85% 82%, rgba(27, 107, 56, 0.22), transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(185, 43, 39, 0.10), transparent 50%),
+        linear-gradient(155deg, #eef4fb 0%, #edf6f0 52%, #f7f8fa 100%);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    #boot-loader::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.45;
+      background-image: radial-gradient(rgba(11, 42, 89, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .boot-card {
+      position: relative;
+      z-index: 1;
+      width: min(350px, 100%);
+      padding: 30px 24px 26px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(11, 42, 89, 0.16);
+      box-shadow:
+        0 24px 60px rgba(11, 42, 89, 0.16),
+        0 0 0 6px rgba(255, 255, 255, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .boot-stage {
+      position: relative;
+      width: 108px;
+      height: 108px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 4px;
+    }
+
+    .boot-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(
+        #12448c 0deg 115deg,
+        #f8fafc 115deg 130deg,
+        #1b6b38 130deg 245deg,
+        #f8fafc 245deg 260deg,
+        #b92b27 260deg 285deg,
+        #12448c 285deg 360deg
+      );
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+      animation: bootSpin 2.2s linear infinite;
+    }
+
+    .boot-shield {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 5px;
+      box-shadow: 0 8px 22px rgba(11, 42, 89, 0.16);
+      display: grid;
+      place-items: center;
+      animation: bootPulse 2s ease-in-out infinite;
+    }
+
+    .boot-shield img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+    }
+
+    .boot-heart {
+      position: absolute;
+      right: 2px;
+      bottom: 2px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      box-shadow: 0 6px 14px rgba(185, 43, 39, 0.30);
+      display: grid;
+      place-items: center;
+      animation: bootBeat 1.15s ease-in-out infinite;
+    }
+
+    .boot-heart svg {
+      width: 16px;
+      height: 16px;
+      fill: #b92b27;
+    }
+
+    .boot-flag {
+      width: 84px;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid rgba(11, 42, 89, 0.16);
+    }
+
+    .boot-flag span:nth-child(1) { flex: 1; background: #12448c; }
+    .boot-flag span:nth-child(2) { flex: 1; background: #ffffff; }
+    .boot-flag span:nth-child(3) { flex: 1; background: #1b6b38; }
+
+    .boot-title {
+      margin: 2px 0 0;
+      font-family: 'Fraunces', Georgia, serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #0b2a59;
+    }
+
+    .boot-sub {
+      margin: 0;
+      font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 0.82rem;
+      color: #4b5a6b;
+    }
+
+    .boot-bar {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .boot-bar-fill {
+      width: 45%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0b2a59 0%, #12448c 45%, #1b6b38 100%);
+      animation: bootShimmer 1.25s ease-in-out infinite;
+    }
+
+    @keyframes bootSpin { to { transform: rotate(360deg); } }
+    @keyframes bootPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    @keyframes bootBeat { 0%, 100% { transform: scale(1); } 35% { transform: scale(1.18); } 65% { transform: scale(0.95); } }
+    @keyframes bootShimmer { 0% { transform: translateX(-110%); } 100% { transform: translateX(260%); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .boot-ring,
+      .boot-shield,
+      .boot-heart,
+      .boot-bar-fill {
+        animation: none;
+      }
+    }
+  </style>
 </head>
 <body>
-  <app-root></app-root>
+  <app-root>
+    <div id="boot-loader" role="status" aria-live="polite" aria-label="Cargando aplicación institucional">
+      <div class="boot-card">
+        <div class="boot-stage" aria-hidden="true">
+          <div class="boot-ring"></div>
+          <div class="boot-shield">
+            <img src="assets/Escudo y Simbolos/Escudovictoria.png" alt="" decoding="async" fetchpriority="high">
+          </div>
+          <span class="boot-heart">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+          </span>
+        </div>
+
+        <div class="boot-flag" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+
+        <p class="boot-title">I.E.M. La Victoria</p>
+        <p class="boot-sub">Cargando, espere un momento por favor...</p>
+
+        <div class="boot-bar" aria-hidden="true">
+          <div class="boot-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+  </app-root>
+  <noscript>Esta aplicación requiere JavaScript habilitado para funcionar correctamente.</noscript>
 </body>
-</html>
+</html> 

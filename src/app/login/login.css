@@ -1,0 +1,478 @@
+/* =========================================
+   LOGIN - I.E.M. LA VICTORIA (CSS CORREGIDO)
+   ========================================= */
+
+.login-container {
+  position: fixed;
+  inset: 0;
+  width: 100dvw;
+  height: 100dvh;
+  z-index: 99999;
+  display: flex;
+  font-family: var(--font-sans, 'Poppins', 'Open Sans', sans-serif);
+  background:
+    radial-gradient(circle at 82% 16%, rgba(29, 107, 52, 0.08), transparent 44%),
+    radial-gradient(circle at 68% 86%, rgba(18, 68, 140, 0.06), transparent 48%),
+    #f4f7f5;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.login-container *,
+.login-container *::before,
+.login-container *::after {
+  box-sizing: border-box;
+}
+
+/* =========================================
+   LADO IZQUIERDO (Identidad institucional difuminada)
+   ========================================= */
+.login-left {
+  flex: 1.08;
+  height: 100%;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(200, 230, 201, 0.22), transparent 48%),
+    radial-gradient(circle at 85% 84%, rgba(18, 68, 140, 0.22), transparent 52%),
+    linear-gradient(150deg, #124921 0%, #1d6b34 52%, #2c7e46 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Compensa el recorte diagonal derecho para centrar el escudo */
+  padding: 40px clamp(48px, 8vw, 96px) 40px 40px;
+  position: relative;
+  clip-path: polygon(0 0, 100% 0, 86% 100%, 0 100%);
+  isolation: isolate;
+}
+
+/* Halo suave para difuminar la transición diagonal */
+.login-left::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    98deg,
+    transparent 74%,
+    rgba(255, 255, 255, 0.06) 92%,
+    rgba(255, 255, 255, 0.16) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.left-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transform: translateX(-4%);
+}
+
+.login-logo-marco {
+  position: relative;
+  width: 134px;
+  height: 134px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  padding: 7px;
+  margin: 0 auto 22px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 2px solid rgba(255, 255, 255, 0.68);
+  box-shadow:
+    0 0 0 10px rgba(200, 230, 201, 0.14),
+    0 16px 34px rgba(8, 32, 14, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.login-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+  display: block;
+}
+
+.login-welcome {
+  width: 100%;
+  text-align: center;
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  margin: 0 0 6px;
+  line-height: 1.08;
+  text-shadow: 0 6px 22px rgba(0, 0, 0, 0.16);
+}
+
+.login-school-name {
+  width: 100%;
+  text-align: center;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: rgba(232, 245, 233, 0.95);
+  margin: 0 0 14px;
+}
+
+.login-slogan {
+  width: 100%;
+  text-align: center;
+  font-size: 0.94rem;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.88);
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* =========================================
+   LADO DERECHO (Tarjeta limpia con vidrio sutil)
+   ========================================= */
+.login-right {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 36px;
+  background: transparent;
+  overflow-y: auto;
+}
+
+.form-wrapper {
+  width: 100%;
+  max-width: 400px;
+  margin: auto 0;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(29, 107, 52, 0.14);
+  border-radius: 20px;
+  padding: 32px 30px;
+  box-shadow:
+    0 16px 38px rgba(15, 23, 42, 0.06),
+    0 0 0 1px rgba(255, 255, 255, 0.65) inset;
+}
+
+.form-title {
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #144d1d;
+  text-align: center;
+  letter-spacing: 0.4px;
+  margin: 0 0 4px;
+}
+
+.form-subtitle {
+  font-size: 0.86rem;
+  color: #64748b;
+  text-align: center;
+  margin: 0 0 22px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 6px;
+}
+
+.input-icon-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-icon {
+  position: absolute;
+  left: 13px;
+  font-size: 1rem;
+  color: #64748b;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.form-control-custom {
+  width: 100%;
+  padding: 11px 14px 11px 40px;
+  border: 1px solid rgba(100, 116, 139, 0.32);
+  border-radius: 10px;
+  background-color: rgba(248, 250, 252, 0.88);
+  font-size: 0.94rem;
+  color: #0f172a;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+  outline: none;
+}
+
+.form-control-custom::placeholder {
+  color: #94a3b8;
+}
+
+.form-control-custom:disabled {
+  background-color: #f1f5f9;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.input-password {
+  padding-right: 42px;
+}
+
+.toggle-password-btn {
+  position: absolute;
+  right: 10px;
+  background: transparent;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s ease, background-color 0.2s ease;
+  z-index: 2;
+}
+
+.toggle-password-btn:hover:not(:disabled) {
+  color: #1b5e20;
+  background-color: rgba(27, 94, 32, 0.08);
+}
+
+.toggle-password-btn:focus-visible,
+.btn-refrescar-captcha:focus-visible,
+.btn-ingresar:focus-visible,
+.link-volver:focus-visible {
+  outline: 3px solid rgba(27, 94, 32, 0.28);
+  outline-offset: 2px;
+}
+
+.toggle-password-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.form-control-custom:focus {
+  border-color: #1d6b34;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(29, 107, 52, 0.12);
+}
+
+/* =========================================
+   CAPTCHA Y BLOQUEO PROGRESIVO
+   ========================================= */
+.captcha-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.captcha-intentos {
+  font-size: 0.74rem;
+  color: #475569;
+  font-weight: 600;
+  background: rgba(29, 107, 52, 0.07);
+  border: 1px solid rgba(29, 107, 52, 0.12);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.captcha-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.captcha-codigo {
+  flex: 1;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px dashed rgba(29, 107, 52, 0.35);
+  background:
+    radial-gradient(circle at 20% 50%, rgba(29, 107, 52, 0.09), transparent 60%),
+    radial-gradient(circle at 85% 50%, rgba(18, 68, 140, 0.07), transparent 60%),
+    #f6faf7;
+  user-select: none;
+}
+
+.captcha-char {
+  display: inline-block;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.btn-refrescar-captcha {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(100, 116, 139, 0.32);
+  background: rgba(248, 250, 252, 0.92);
+  color: #144d1d;
+  font-size: 1.2rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-refrescar-captcha:hover:not(:disabled) {
+  background: rgba(29, 107, 52, 0.1);
+  border-color: #1d6b34;
+}
+
+.btn-refrescar-captcha:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.captcha-bloqueo {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(254, 243, 199, 0.88);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  color: #92400e;
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* =========================================
+   BOTÓN Y ENLACE DE RETORNO
+   ========================================= */
+.btn-ingresar {
+  width: 100%;
+  padding: 13px 16px;
+  background: linear-gradient(135deg, #165326 0%, #24723b 100%);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.96rem;
+  letter-spacing: 0.8px;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 8px 20px rgba(22, 83, 38, 0.22);
+  margin-top: 6px;
+}
+
+.btn-ingresar:hover:not(:disabled) {
+  background: linear-gradient(135deg, #11411e 0%, #1d6b34 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(22, 83, 38, 0.28);
+}
+
+.btn-ingresar:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.link-volver {
+  color: #475569;
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.link-volver:hover {
+  color: #144d1d;
+  text-decoration: underline;
+}
+
+/* =========================================
+   ADAPTABILIDAD MÓVIL Y ESCRITORIO COMPACTO
+   ========================================= */
+@media (max-height: 800px) and (min-width: 901px) {
+  .login-right {
+    align-items: flex-start;
+    padding-top: 20px;
+    padding-bottom: 20px;
+  }
+
+  .form-wrapper {
+    padding: 24px 26px;
+  }
+
+  .form-subtitle {
+    margin-bottom: 16px;
+  }
+
+  .mb-4 {
+    margin-bottom: 13px !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .login-container {
+    flex-direction: column;
+    position: relative;
+    width: 100%;
+    height: auto;
+    min-height: 100dvh;
+    overflow-y: auto;
+  }
+
+  .login-left {
+    clip-path: none;
+    padding: 28px 20px;
+    height: auto;
+  }
+
+  .login-left::after {
+    display: none;
+  }
+
+  .left-content {
+    transform: none;
+  }
+
+  .login-right {
+    height: auto;
+    overflow-y: visible;
+    padding: 24px 16px 36px;
+  }
+
+  .form-wrapper {
+    padding: 24px 20px;
+    border-radius: 16px;
+  }
+
+  .login-welcome {
+    font-size: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form-control-custom,
+  .toggle-password-btn,
+  .btn-ingresar,
+  .btn-refrescar-captcha,
+  .link-volver {
+    transition: none;
+  }
+}
