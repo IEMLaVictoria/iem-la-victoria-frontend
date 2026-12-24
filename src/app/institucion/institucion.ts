@@ -85,7 +85,7 @@ export class Institucion implements OnInit, OnDestroy {
   private readonly CACHE_TALENTO_KEY = 'iem_talento_humano_cache_v1';
   private readonly CACHE_DOCUMENTOS_ENLACES_KEY = 'iem_documentos_enlaces_v1';
   private readonly REQUEST_TIMEOUT_MS = 15000;
-  private readonly API_BASE_URL = 'https://javier326.pythonanywhere.com';
+  private readonly API_BASE_URL = 'https://colegiolavictoria.pythonanywhere.com';
   private readonly ORGANIGRAMA_ANCHO_BASE = 1220;
   private readonly ORGANIGRAMA_ALTO_BASE = 898;
 
