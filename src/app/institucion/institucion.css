@@ -1450,17 +1450,35 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition:
+    border-color 0.28s ease,
+    background-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.th-card:hover .th-thumb {
+  border-color: var(--verde-claro, #2a8a4b);
+  background: #f2fbf5;
+  box-shadow: 0 8px 18px rgba(27, 107, 56, 0.12);
 }
 
 .th-foto {
   width: 100%;
   height: 100%;
-  max-width: none;
-  object-fit: cover;
-  object-position: center top;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
   image-orientation: from-image;
   display: block;
   border-radius: 8px;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.th-card:hover .th-foto,
+.th-thumb:hover .th-foto {
+  transform: scale(1.045);
 }
 
 .th-foto-badge {
@@ -1471,7 +1489,7 @@
   max-width: calc(100% - 20px);
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(11, 42, 89, 0.85);
+  background: rgba(11, 42, 89, 0.86);
   color: #ffffff;
   font-size: 0.72rem;
   font-weight: 600;
@@ -1479,6 +1497,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events: none;
+  transition: transform 0.28s ease, background-color 0.28s ease;
+}
+
+.th-card:hover .th-foto-badge {
+  transform: translateY(-2px);
+  background: rgba(27, 107, 56, 0.92);
 }
 
 .th-details {
