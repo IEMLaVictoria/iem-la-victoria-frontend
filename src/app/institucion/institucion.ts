@@ -111,6 +111,14 @@ export class Institucion implements OnInit, OnDestroy {
   estaPantallaCompleta = false;
   pantallaCompletaFallback = false;
 
+  // Pan & Zoom táctil para pantalla completa del organigrama
+  zoomOrganigrama = 1;
+  arrastrandoOrganigrama = false;
+  private dragStartX = 0;
+  private dragStartY = 0;
+  private dragScrollLeft = 0;
+  private dragScrollTop = 0;
+
   listaTalento: IntegranteTalento[] = [];
   cargandoTalento = false;
 
@@ -199,7 +207,7 @@ export class Institucion implements OnInit, OnDestroy {
   private readonly onDocumentosEnlacesActualizados = () => {
     this.ngZone.run(() => {
       this.cargarEnlacesDocumentos();
-      this.cdr.markForCheck();
+      this.cdr.detectChanges();
     });
   };
 
@@ -265,7 +273,7 @@ export class Institucion implements OnInit, OnDestroy {
           this.scrollAFragmento(fragment);
         }
 
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       }
     );
   }
@@ -293,7 +301,7 @@ export class Institucion implements OnInit, OnDestroy {
   @HostListener('window:focus')
   onWindowFocus(): void {
     this.cargarEnlacesDocumentos();
-    this.cdr.markForCheck();
+    this.cdr.detectChanges();
   }
 
   @HostListener('window:resize')
@@ -303,6 +311,10 @@ export class Institucion implements OnInit, OnDestroy {
 
   trackByPersona(index: number, persona: IntegranteTalento): number | string {
     return persona?.id ?? persona?.nombre ?? index;
+  }
+
+  trackByDocumento(index: number, doc: DocumentoInstitucional): string {
+    return doc?.id || doc?.url || doc?.titulo || String(index);
   }
 
   // =========================================================
@@ -349,6 +361,9 @@ export class Institucion implements OnInit, OnDestroy {
     }, 80);
   }
 
+  // =========================================================
+  // ORGANIGRAMA: ESCALA, PAN TÁCTIL Y ZOOM
+  // =========================================================
   private conectarObserverOrganigrama(): void {
     this.resizeObserver?.disconnect();
 
@@ -360,7 +375,9 @@ export class Institucion implements OnInit, OnDestroy {
 
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(() => {
-        this.actualizarEscalaOrganigrama();
+        this.ngZone.run(() => {
+          this.actualizarEscalaOrganigrama();
+        });
       });
       if (wrapper) {
         this.resizeObserver.observe(wrapper);
@@ -397,8 +414,15 @@ export class Institucion implements OnInit, OnDestroy {
 
     const esFull = this.estaPantallaCompleta || this.pantallaCompletaFallback;
     if (esFull) {
-      sheet.style.setProperty('--org-scale', '1');
-      sheet.style.marginBottom = '0px';
+      const escala = Math.min(2, Math.max(0.4, this.zoomOrganigrama));
+      sheet.style.setProperty('--org-scale', escala.toFixed(4));
+      const altoBase = sheet.offsetHeight || this.ORGANIGRAMA_ALTO_BASE;
+      const anchoBase = this.ORGANIGRAMA_ANCHO_BASE;
+      const altoEscalado = Math.ceil(altoBase * escala);
+      const anchoEscalado = Math.ceil(anchoBase * escala);
+
+      sheet.style.marginBottom = `${altoEscalado - altoBase}px`;
+      sheet.style.marginRight = `${anchoEscalado - anchoBase}px`;
       stage.style.height = 'auto';
       return;
     }
@@ -407,10 +431,11 @@ export class Institucion implements OnInit, OnDestroy {
       stage.clientWidth || stage.parentElement?.clientWidth || this.ORGANIGRAMA_ANCHO_BASE;
     const escala = Math.min(
       1,
-      Math.max(0.22, (anchoDisponible - 8) / this.ORGANIGRAMA_ANCHO_BASE)
+      Math.max(0.28, (anchoDisponible - 12) / this.ORGANIGRAMA_ANCHO_BASE)
     );
 
     sheet.style.setProperty('--org-scale', escala.toFixed(4));
+    sheet.style.marginRight = '0px';
 
     const altoBase = sheet.offsetHeight || this.ORGANIGRAMA_ALTO_BASE;
     const altoEscalado = Math.ceil(altoBase * escala);
@@ -419,6 +444,49 @@ export class Institucion implements OnInit, OnDestroy {
     stage.style.height = `${altoEscalado}px`;
   }
 
+  cambiarZoomOrganigrama(delta: number): void {
+    const nuevo = Number((this.zoomOrganigrama + delta).toFixed(2));
+    this.zoomOrganigrama = Math.min(2, Math.max(0.4, nuevo));
+    this.actualizarEscalaOrganigrama();
+  }
+
+  restablecerZoomOrganigrama(): void {
+    this.zoomOrganigrama = 1;
+    this.actualizarEscalaOrganigrama();
+  }
+
+  onOrgPointerDown(event: PointerEvent): void {
+    if (!(this.estaPantallaCompleta || this.pantallaCompletaFallback)) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+    const stage = this.organigramaStageEl;
+    if (!stage) return;
+
+    this.arrastrandoOrganigrama = true;
+    this.dragStartX = event.clientX;
+    this.dragStartY = event.clientY;
+    this.dragScrollLeft = stage.scrollLeft;
+    this.dragScrollTop = stage.scrollTop;
+  }
+
+  onOrgPointerMove(event: PointerEvent): void {
+    if (!this.arrastrandoOrganigrama) return;
+    const stage = this.organigramaStageEl;
+    if (!stage) return;
+
+    const dx = event.clientX - this.dragStartX;
+    const dy = event.clientY - this.dragStartY;
+    stage.scrollLeft = this.dragScrollLeft - dx;
+    stage.scrollTop = this.dragScrollTop - dy;
+  }
+
+  onOrgPointerUp(_event: PointerEvent): void {
+    this.arrastrandoOrganigrama = false;
+  }
+
+  // =========================================================
+  // HIMNO INSTITUCIONAL
+  // =========================================================
   toggleReproducirHimno(): void {
     const audio = this.audioHimnoRef?.nativeElement;
     if (!audio) {
@@ -433,7 +501,7 @@ export class Institucion implements OnInit, OnDestroy {
       audio.play().catch(() => {
         this.errorAudioHimno = true;
         this.reproduciendoHimno = false;
-        this.cdr.markForCheck();
+        this.cdr.detectChanges();
       });
     } else {
       audio.pause();
@@ -443,23 +511,23 @@ export class Institucion implements OnInit, OnDestroy {
   onAudioPlay(): void {
     this.reproduciendoHimno = true;
     this.errorAudioHimno = false;
-    this.cdr.markForCheck();
+    this.cdr.detectChanges();
   }
 
   onAudioPause(): void {
     this.reproduciendoHimno = false;
-    this.cdr.markForCheck();
+    this.cdr.detectChanges();
   }
 
   onAudioEnded(): void {
     this.reproduciendoHimno = false;
-    this.cdr.markForCheck();
+    this.cdr.detectChanges();
   }
 
   onErrorAudioHimno(): void {
     this.errorAudioHimno = true;
     this.reproduciendoHimno = false;
-    this.cdr.markForCheck();
+    this.cdr.detectChanges();
   }
 
   private pausarHimno(): void {
@@ -580,7 +648,7 @@ export class Institucion implements OnInit, OnDestroy {
     if (cached && cached.length > 0) {
       this.listaTalento = cached;
       this.cargandoTalento = false;
-      this.cdr.markForCheck();
+      this.cdr.detectChanges();
     } else {
       this.cargandoTalento = true;
     }
@@ -600,7 +668,7 @@ export class Institucion implements OnInit, OnDestroy {
         next: (resp) => {
           if (!resp) {
             this.cargandoTalento = false;
-            this.cdr.markForCheck();
+            this.cdr.detectChanges();
             return;
           }
 
@@ -623,7 +691,7 @@ export class Institucion implements OnInit, OnDestroy {
           this.listaTalento = normalizados;
           this.guardarCacheTalento(normalizados);
           this.cargandoTalento = false;
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         },
         error: (err) => {
           console.error('Error al cargar Talento Humano:', err);
@@ -631,7 +699,7 @@ export class Institucion implements OnInit, OnDestroy {
             this.listaTalento = [];
           }
           this.cargandoTalento = false;
-          this.cdr.markForCheck();
+          this.cdr.detectChanges();
         }
       });
   }
@@ -668,6 +736,8 @@ export class Institucion implements OnInit, OnDestroy {
     const active = document.fullscreenElement === this.organigramaRef?.nativeElement;
     if (!active && !this.pantallaCompletaFallback) {
       this.estaPantallaCompleta = false;
+      this.arrastrandoOrganigrama = false;
+      this.zoomOrganigrama = 1;
     } else if (active) {
       this.estaPantallaCompleta = true;
     }
@@ -676,7 +746,7 @@ export class Institucion implements OnInit, OnDestroy {
 
   onErrorFotoTalento(event: Event, integrante: IntegranteTalento): void {
     this.onErrorImagen(event, integrante);
-    this.cdr.markForCheck();
+    this.cdr.detectChanges();
   }
 
   onErrorImagen(event: Event, integrante?: IntegranteTalento): void {
@@ -712,6 +782,8 @@ export class Institucion implements OnInit, OnDestroy {
     }
     this.pantallaCompletaFallback = false;
     this.estaPantallaCompleta = false;
+    this.arrastrandoOrganigrama = false;
+    this.zoomOrganigrama = 1;
   }
 
   private normalizarSeccion(valor: string | null | undefined): SeccionInstitucion | null {

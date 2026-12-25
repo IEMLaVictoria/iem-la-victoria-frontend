@@ -2,6 +2,12 @@
    DISEÑO INSTITUCIONAL CON BANNER DINÁMICO - IEM LA VICTORIA
    ========================================================== */
 
+:host {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+
 .seccion-comunidad {
   max-width: 1320px;
   margin: 0 auto;
@@ -18,6 +24,7 @@
   box-sizing: border-box;
 }
 
+/* Banner Superior tipo Hero */
 .banner-institucional {
   display: flex;
   align-items: center;
@@ -104,11 +111,13 @@
   object-position: top center;
 }
 
+/* Panel de sección activa */
 .pestana-panel {
   max-width: 1280px;
   margin: 0 auto;
 }
 
+/* Tarjeta Estilizada */
 .card-comunidad {
   background: #ffffff;
   border-radius: 16px;
@@ -129,6 +138,7 @@
   border-color: var(--borde-fuerte, rgba(18, 68, 140, 0.24));
 }
 
+/* Encabezado interno de tarjeta */
 .card-header-top {
   display: flex;
   align-items: center;
@@ -195,6 +205,502 @@
   gap: 14px;
 }
 
+/* Misión y Visión lado a lado */
+.identidad-pilares {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.info-block {
+  font-size: 0.95rem;
+  color: #334155;
+  line-height: 1.65;
+  text-align: justify;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+
+.info-block p {
+  margin: 0;
+}
+
+.pilar-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px 0;
+  font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  font-size: 1.05rem;
+  color: var(--azul-oscuro, #0b2a59);
+}
+
+.pilar-titulo i {
+  color: var(--verde-principal, #1b6b38);
+}
+
+.gobierno-resumen {
+  background: #f8fafc;
+  border-left: 4px solid var(--azul-institucional, #12448c);
+}
+
+.gobierno-resumen .card-intro {
+  margin-bottom: 0;
+}
+
+/* Lema institucional */
+.lema-box {
+  background: #f1f8f1;
+  border-left: 4px solid var(--verde-principal, #1b6b38);
+  padding: 16px 20px;
+  border-radius: 0 10px 10px 0;
+  margin-top: 4px;
+  color: var(--verde-principal, #1b6b38);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lema-etiqueta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #166534;
+}
+
+.lema-cita {
+  margin: 0;
+  font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  font-size: 1.08rem;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--verde-principal, #1b6b38);
+}
+
+.dropdown-body {
+  padding: 28px 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background-color: #ffffff;
+  font-size: 0.92rem;
+  color: #475569;
+  line-height: 1.65;
+}
+
+/* ==========================================================
+   ESCUDO Y BANDERA LADO A LADO
+   ========================================================== */
+.simbolos-principales {
+  display: flex;
+  gap: 24px;
+  align-items: stretch;
+  justify-content: center;
+  margin: 14px 0 6px;
+}
+
+.simbolo-card {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 20px;
+  background: #ffffff;
+  border: 1px solid var(--borde-suave, rgba(11, 42, 89, 0.11));
+  border-top: 4px solid var(--verde-principal, #1b6b38);
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: var(--sombra-card, 0 6px 20px rgba(15, 23, 42, 0.05));
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.simbolo-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 26px rgba(11, 42, 89, 0.1);
+  border-color: var(--borde-fuerte, rgba(18, 68, 140, 0.24));
+}
+
+.simbolo-card-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.simbolo-card h4 {
+  margin: 0;
+  color: var(--azul-oscuro, #0b2a59);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.simbolo-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--verde-principal, #1b6b38);
+  background: #e8f5e9;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.simbolo-imagen {
+  width: 100%;
+  height: 230px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 12px;
+  margin: 0 0 18px 0;
+}
+
+.simbolo-imagen img {
+  max-width: 100%;
+  max-height: 205px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.simbolo-introduccion {
+  margin: 0 0 14px;
+  font-size: 0.93rem;
+  color: #334155;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.simbolo-lista {
+  padding-left: 0;
+  list-style: none;
+  margin: 10px 0 0 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.simbolo-lista li {
+  margin-bottom: 0;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.55;
+  background-color: #f8fafc;
+  border-left: 4px solid var(--verde-principal, #1b6b38);
+  border-radius: 8px;
+  padding: 12px 15px;
+  color: #1e293b;
+}
+
+.simbolo-lista li strong {
+  color: var(--verde-principal, #1b6b38);
+}
+
+.dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.dot.escudo { background: var(--verde-principal, #1b6b38); }
+.dot.azul { background: #0284c7; }
+.dot.blanco { background: #f8fafc; border: 1px solid #94a3b8; }
+.dot.verde { background: #16a34a; }
+.dot.rojo { background: #dc2626; }
+
+/* ==========================================================
+   HIMNO EN CUADRÍCULA Y REPRODUCTOR MP3
+   ========================================================== */
+.himno-encabezado {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.himno-subetiqueta {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: #e8f5e9;
+  color: var(--verde-principal, #1b6b38);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.himno-titulo-principal {
+  font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  margin: 0 auto;
+  text-align: center;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--azul-oscuro, #0b2a59);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.himno-linea-decorativa {
+  width: 72px;
+  height: 4px;
+  margin: 10px auto 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--azul-institucional, #12448c), var(--verde-principal, #1b6b38));
+}
+
+.himno-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 24px;
+  margin: 0 auto;
+}
+
+.himno-estrofa {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #dce8e0;
+  border-radius: 14px;
+  padding: 22px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(15, 46, 28, 0.04);
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.himno-estrofa::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: linear-gradient(180deg, var(--verde-principal, #1b6b38) 0%, var(--verde-claro, #2a8a4b) 100%);
+  opacity: 0.55;
+  transition: width 0.25s ease, opacity 0.25s ease;
+}
+
+.himno-estrofa:hover {
+  transform: translateY(-3px);
+  background: linear-gradient(180deg, #ffffff 0%, #f4fbf6 100%);
+  border-color: #86efac;
+  box-shadow: 0 12px 26px rgba(27, 107, 56, 0.12);
+}
+
+.himno-estrofa:hover::before {
+  width: 6px;
+  opacity: 1;
+}
+
+.himno-estrofa-coro {
+  background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+  border-color: #bbf7d0;
+}
+
+.himno-estrofa-completa {
+  grid-column: 1 / -1;
+  max-width: 640px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.himno-estrofa-titulo {
+  display: inline-block;
+  align-self: center;
+  margin-bottom: 10px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--verde-principal, #1b6b38);
+  background: #dcfce7;
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.himno-estrofa:hover .himno-estrofa-titulo {
+  background: var(--verde-principal, #1b6b38);
+  color: #ffffff;
+  transform: scale(1.04);
+}
+
+.himno-estrofa p {
+  font-family: var(--font-sans, 'Poppins', sans-serif);
+  font-style: normal;
+  font-size: 0.96rem;
+  color: #334155;
+  line-height: 1.72;
+  margin: 0;
+  transition: color 0.25s ease;
+}
+
+.himno-estrofa:hover p {
+  color: #0f172a;
+}
+
+.himno-creditos {
+  font-size: 0.84rem;
+  color: #64748b;
+  margin: 22px 0 0;
+  display: block;
+  text-align: center;
+  font-style: italic;
+}
+
+.himno-audio-box {
+  margin-top: 22px;
+  padding: 18px 22px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f2fbf5 0%, #f8fafc 100%);
+  border: 1px solid #cce7d5;
+  box-shadow: 0 6px 18px rgba(15, 46, 28, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.himno-audio-box.is-playing {
+  border-color: var(--verde-claro, #2a8a4b);
+  box-shadow: 0 10px 26px rgba(42, 138, 75, 0.18);
+}
+
+.himno-audio-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.himno-audio-titulo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.himno-audio-icono {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  padding: 4px;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  border: 1px solid #cce7d5;
+  box-shadow: 0 4px 12px rgba(27, 107, 56, 0.14);
+  overflow: hidden;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.himno-audio-escudo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.himno-audio-box.is-playing .himno-audio-icono {
+  transform: scale(1.06);
+  border-color: var(--verde-claro, #2a8a4b);
+  box-shadow: 0 6px 16px rgba(42, 138, 75, 0.26);
+}
+
+.himno-audio-textos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+
+.himno-audio-label {
+  color: var(--azul-oscuro, #0b2a59);
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.himno-audio-sub {
+  color: #64748b;
+  font-size: 0.82rem;
+  line-height: 1.25;
+}
+
+.himno-audio-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--verde-principal, #1b6b38);
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  padding: 5px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.himno-audio-box.is-playing .himno-audio-badge,
+.himno-audio-badge.is-active {
+  color: #ffffff;
+  background: var(--verde-principal, #1b6b38);
+  border-color: var(--verde-principal, #1b6b38);
+}
+
+.himno-audio-controles {
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #dbe7df;
+}
+
+.himno-audio-player {
+  display: block;
+  width: 100%;
+  height: 40px;
+  accent-color: var(--verde-principal, #1b6b38);
+}
+
+.himno-audio-estado {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  color: #9f1239;
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  text-align: center;
+}
+
+/* ==========================================================
+   LEYENDA Y ORGANIGRAMA INSTITUCIONAL
+   ========================================================== */
 .org-leyenda {
   display: flex;
   flex-wrap: wrap;
@@ -361,13 +867,24 @@
   box-shadow: 0 6px 16px rgba(11, 42, 89, 0.28);
 }
 
+.btn-fullscreen-org:active {
+  transform: scale(0.98);
+}
+
+.btn-fullscreen-org:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
 .organigrama-stage {
   position: relative;
   width: 100%;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
   display: flex;
   justify-content: center;
   align-items: flex-start;
+  padding-bottom: 6px;
 }
 
 .organigrama-stage.is-pannable {
@@ -511,6 +1028,11 @@
   z-index: 1;
 }
 
+.org-nodo:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 16px rgba(15, 23, 42, 0.18);
+}
+
 .org-nodo-sm {
   width: 144px;
   height: 52px;
@@ -523,3 +1045,640 @@
 .org-verde { background: #b9f6ca; border-color: #15803d; }
 .org-amarillo { background: #fce89c; border-color: #a16207; }
 .org-azul { background: #cdeaff; border-color: #0369a1; }
+
+/* ==========================================================
+   SEDES Y JORNADAS
+   ========================================================== */
+.sedes-resumen-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.sedes-resumen-barra .card-intro {
+  margin: 0;
+  text-align: left;
+  flex: 1 1 320px;
+}
+
+.sedes-contador {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #eef4fb;
+  border: 1px solid rgba(18, 68, 140, 0.18);
+  color: var(--azul-oscuro, #0b2a59);
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.grid-sedes-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 6px;
+}
+
+.sede-card,
+.jornada-card {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  transition:
+    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.32s ease,
+    border-color 0.25s ease;
+}
+
+.sede-card {
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 20px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid var(--borde-suave, rgba(11, 42, 89, 0.12));
+  border-top: 4px solid var(--azul-institucional, #12448c);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+}
+
+.sede-card:hover {
+  transform: translateY(-6px) scale(1.012);
+  border-color: rgba(27, 107, 56, 0.42);
+  box-shadow: 0 20px 38px -12px rgba(11, 42, 89, 0.18);
+}
+
+.sede-card.is-principal {
+  border-top-color: var(--verde-principal, #1b6b38);
+  background: linear-gradient(180deg, #f3fbf6 0%, #ffffff 100%);
+}
+
+.sede-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sede-icono-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  background: #eef4fb;
+  border: 1px solid rgba(18, 68, 140, 0.14);
+}
+
+.sede-card.is-principal .sede-icono-box {
+  background: #dcfce7;
+  border-color: #86efac;
+}
+
+.sede-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--azul-institucional, #12448c);
+  background: #eef4fb;
+  border: 1px solid rgba(18, 68, 140, 0.16);
+}
+
+.sede-badge.is-principal {
+  color: var(--verde-principal, #1b6b38);
+  background: #dcfce7;
+  border-color: #86efac;
+}
+
+.sede-titulo {
+  margin: 2px 0 0;
+  font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--azul-oscuro, #0b2a59);
+}
+
+.sede-ubicacion {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.sede-ubicacion i {
+  color: var(--verde-principal, #1b6b38);
+}
+
+.sede-niveles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.sede-nivel-pill {
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #1e293b;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+}
+
+.jornadas-panel {
+  margin-top: 14px;
+  padding: 22px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f3faf5 0%, #f8fafc 100%);
+  border: 1px solid #cce7d5;
+}
+
+.jornadas-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.jornadas-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--verde-principal, #1b6b38);
+  background: #dcfce7;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.jornadas-titulo {
+  margin: 0 auto 0 0;
+  font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  font-size: 1.12rem;
+  color: var(--azul-oscuro, #0b2a59);
+}
+
+.jornadas-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.jornada-card {
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid #dbe7df;
+  box-shadow: 0 4px 14px rgba(15, 46, 28, 0.04);
+}
+
+.jornada-card.is-unica {
+  border-left: 4px solid var(--verde-principal, #1b6b38);
+}
+
+.jornada-card.is-manana {
+  border-left: 4px solid var(--azul-institucional, #12448c);
+}
+
+.jornada-icono {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  background: #f1f8f1;
+  border: 1px solid #cce7d5;
+}
+
+.jornada-card.is-manana .jornada-icono {
+  background: #eef4fb;
+  border-color: rgba(18, 68, 140, 0.2);
+}
+
+.jornada-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.jornada-etiqueta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+}
+
+.jornada-niveles {
+  font-size: 1rem;
+  color: var(--azul-oscuro, #0b2a59);
+  line-height: 1.3;
+}
+
+.jornada-detalle {
+  margin: 2px 0 0;
+  font-size: 0.85rem;
+  color: #475569;
+  line-height: 1.45;
+}
+
+/* ==========================================================
+   DOCUMENTOS INSTITUCIONALES (TARJETAS CON ENLACE)
+   ========================================================== */
+.docs-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 8px;
+  width: 100%;
+}
+
+.doc-card {
+  background: #ffffff;
+  border: 1px solid var(--borde-suave, rgba(11, 42, 89, 0.11));
+  border-radius: 16px;
+  padding: 28px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow: var(--sombra-card, 0 8px 24px rgba(15, 23, 42, 0.05));
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  min-width: 0;
+}
+
+.doc-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--borde-fuerte, rgba(18, 68, 140, 0.24));
+  box-shadow: var(--sombra-hover, 0 14px 30px rgba(11, 42, 89, 0.12));
+}
+
+.doc-icon-circulo {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--azul-institucional, #12448c) 0%, var(--azul-oscuro, #0b2a59) 100%);
+  color: #ffffff;
+  font-size: 1.7rem;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 18px rgba(11, 42, 89, 0.2);
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.doc-titulo {
+  font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--azul-oscuro, #0b2a59);
+  margin: 0 0 10px;
+  line-height: 1.3;
+}
+
+.doc-descripcion {
+  font-size: 0.87rem;
+  color: var(--texto-secundario, #475569);
+  line-height: 1.55;
+  margin: 0 0 22px;
+  flex: 1;
+}
+
+.doc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 210px;
+  padding: 11px 16px;
+  border-radius: 10px;
+  background: var(--azul-institucional, #12448c);
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.doc-btn:hover {
+  background: var(--azul-oscuro, #0b2a59);
+  transform: translateY(-1px);
+}
+
+.doc-btn.is-disabled {
+  background: #e2e8f0;
+  color: #475569;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ==========================================================
+   TALENTO HUMANO: ESTILO EDITORIAL PROFESIONAL (263x220)
+   ========================================================== */
+.th-grid-directorio {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px 28px;
+  margin-top: 18px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.th-card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 263px minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid var(--borde-suave, rgba(11, 42, 89, 0.11));
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: var(--sombra-card, 0 4px 16px rgba(15, 23, 42, 0.04));
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease,
+    border-color 0.28s ease;
+  min-width: 0;
+}
+
+.th-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--borde-fuerte, rgba(18, 68, 140, 0.24));
+  box-shadow: var(--sombra-hover, 0 14px 30px rgba(11, 42, 89, 0.11));
+}
+
+.th-thumb {
+  position: relative;
+  width: 263px;
+  height: 220px;
+  padding: 6px;
+  overflow: hidden;
+  background: #f8fafc;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.th-foto {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center top;
+  image-orientation: from-image;
+  display: block;
+  border-radius: 8px;
+}
+
+.th-foto-badge {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 3;
+  max-width: calc(100% - 20px);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(11, 42, 89, 0.85);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.th-details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+}
+
+.th-cargo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--verde-principal, #1b6b38);
+  background: #dcfce7;
+  border: 1px solid #bbf7d0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.th-nombre {
+  font-family: var(--font-display, 'Fraunces', Georgia, serif);
+  margin: 0;
+  font-size: 1.22rem;
+  font-weight: 700;
+  line-height: 1.24;
+  color: var(--azul-oscuro, #0b2a59);
+}
+
+.th-enlace-nombre {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 7px;
+  text-decoration: none;
+  color: inherit;
+  margin-bottom: 12px;
+}
+
+.th-enlace-nombre--estatico {
+  pointer-events: none;
+  cursor: default;
+}
+
+.th-link-icon {
+  font-size: 0.8rem;
+  color: var(--azul-institucional, #12448c);
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.th-desc-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.th-desc-lista li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 0.89rem;
+  line-height: 1.48;
+  color: var(--texto-secundario, #475569);
+}
+
+.th-desc-lista li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--verde-principal, #1b6b38);
+}
+
+/* Estado vacío y skeleton */
+.th-vacio {
+  margin-top: 14px;
+  padding: 36px 20px;
+  border-radius: 14px;
+  border: 1px dashed #cbd5e1;
+  background: #f8fafc;
+  text-align: center;
+  color: #64748b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.th-skeleton-box,
+.th-skeleton-line {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: thShimmer 1.35s infinite linear;
+  border-radius: 8px;
+}
+
+.th-skeleton-line {
+  height: 13px;
+  margin-bottom: 10px;
+  width: 100%;
+}
+
+.th-skeleton-pill { width: 130px; height: 24px; border-radius: 999px; }
+.th-skeleton-title { width: 78%; height: 22px; }
+.th-skeleton-short { width: 55%; }
+
+@keyframes thShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Responsive */
+@media (max-width: 1180px) {
+  .th-grid-directorio {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+}
+
+@media (max-width: 1120px) {
+  .docs-grid,
+  .grid-sedes-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 992px) {
+  .identidad-pilares,
+  .himno-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .simbolos-principales {
+    flex-direction: column;
+  }
+
+  .himno-estrofa-completa {
+    max-width: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .banner-institucional {
+    flex-direction: column;
+    text-align: center;
+    padding: 26px 20px;
+  }
+
+  .banner-institucional h2,
+  .banner-titulo {
+    font-size: 1.75rem;
+  }
+
+  .card-comunidad {
+    padding: 22px 18px;
+  }
+
+  .jornadas-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .th-card {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .th-thumb {
+    width: 100%;
+    height: 240px;
+  }
+}
+
+@media (max-width: 600px) {
+  .docs-grid,
+  .grid-sedes-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .jornadas-panel {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seccion-comunidad *,
+  .seccion-comunidad *::before,
+  .seccion-comunidad *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
