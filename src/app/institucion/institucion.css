@@ -1456,10 +1456,52 @@
     box-shadow 0.28s ease;
 }
 
+/* Rayas de brillo diagonales: solo al pasar el cursor */
+.th-thumb::after {
+  content: '';
+  position: absolute;
+  top: -35%;
+  left: -135%;
+  width: 68%;
+  height: 175%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 28%,
+    rgba(255, 255, 255, 0.72) 48%,
+    rgba(220, 252, 231, 0.5) 56%,
+    rgba(255, 255, 255, 0.14) 70%,
+    transparent 100%
+  );
+  transform: skewX(-18deg) translateX(0);
+  opacity: 0;
+  transition: none;
+}
+
 .th-card:hover .th-thumb {
   border-color: var(--verde-claro, #2a8a4b);
   background: #f2fbf5;
   box-shadow: 0 8px 18px rgba(27, 107, 56, 0.12);
+}
+
+.th-card:hover .th-thumb::after {
+  animation: thSheenHover 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes thSheenHover {
+  0% {
+    left: -135%;
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  100% {
+    left: 165%;
+    opacity: 0;
+  }
 }
 
 .th-foto {
