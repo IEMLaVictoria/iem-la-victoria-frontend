@@ -560,7 +560,7 @@
 
         <div class="video-modal-media">
           <iframe
-            *ngIf="actual.embedUrlSegura; else posterVideo"
+            *ngIf="actual.embedUrlSegura && !forzarVistaPrevia(); else posterVideo"
             class="video-modal-iframe"
             [src]="actual.embedUrlSegura"
             [title]="'Reproductor de ' + actual.titulo"
@@ -582,15 +582,46 @@
 
         <aside class="video-modal-info">
           <div class="video-modal-header">
+            <div class="video-modal-cuenta">
+              <img
+                src="assets/Escudo/Escudovictoria.ico"
+                alt="I.E.M. La Victoria"
+                class="video-modal-avatar"
+                (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
+              >
+              <span class="video-modal-handle">
+                {{ actual.cuentaHandle || '@iemlavictoria' }}
+              </span>
+            </div>
             <span class="video-red-badge video-red-badge--inline" [attr.data-red]="actual.plataforma">
               {{ etiquetaRed(actual.plataforma) }}
             </span>
           </div>
+
           <h3 class="video-modal-titulo">{{ actual.titulo }}</h3>
           <p class="video-modal-fecha" *ngIf="actual.fecha">{{ actual.fecha }}</p>
           <p class="video-modal-descripcion" *ngIf="actual.descripcion">{{ actual.descripcion }}</p>
 
+          <div class="video-modal-comentarios" *ngIf="actual.comentariosDestacados?.length">
+            <p class="video-modal-comentarios-titulo">Comentarios destacados</p>
+            <ul class="video-modal-comentarios-lista">
+              <li *ngFor="let c of actual.comentariosDestacados">
+                <strong>{{ c.autor }}</strong>: {{ c.texto }}
+                <span *ngIf="c.fecha"> · {{ c.fecha }}</span>
+              </li>
+            </ul>
+          </div>
+
           <div class="video-modal-acciones">
+            <button
+              *ngIf="actual.embedUrlSegura"
+              type="button"
+              class="btn-alternar-vista"
+              (click)="alternarVistaPrevia()"
+            >
+              {{ forzarVistaPrevia() ? 'Ver reproductor embebido' : 'Ver miniatura / Sin error de red' }}
+            </button>
+
             <a
               class="btn-abrir-red"
               [href]="actual.urlOriginal"

@@ -28,6 +28,12 @@ export interface EnlacesDocumentosInstitucionales {
   pmi: string;
 }
 
+export interface ComentarioDestacadoRed {
+  autor: string;
+  texto: string;
+  fecha?: string;
+}
+
 export interface VideoRedSocial {
   id: string | number;
   titulo: string;
@@ -37,6 +43,8 @@ export interface VideoRedSocial {
   urlOriginal: string;
   miniaturaUrl?: string;
   embedUrlSegura?: SafeResourceUrl | null;
+  cuentaHandle?: string;
+  comentariosDestacados?: ComentarioDestacadoRed[];
 }
 
 @Component({
@@ -90,6 +98,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   private readonly videosSignal = signal<VideoRedSocial[]>(this.obtenerVideosIniciales());
   readonly redActiva = signal<FiltroPlataformaVideo>('todos');
   readonly videoSeleccionado = signal<VideoRedSocial | null>(null);
+  readonly forzarVistaPrevia = signal(false);
 
   readonly videosFiltrados = computed(() => {
     const filtro = this.redActiva();
@@ -234,7 +243,8 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         fecha: 'YouTube',
         plataforma: 'youtube',
         urlOriginal: 'https://www.youtube.com/',
-        miniaturaUrl: 'assets/Img/PRIMERA.jpg'
+        miniaturaUrl: 'assets/Img/PRIMERA.jpg',
+        cuentaHandle: '@iemlavictoria'
       },
       {
         id: 'ig-1',
@@ -243,7 +253,8 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         fecha: 'Instagram',
         plataforma: 'instagram',
         urlOriginal: 'https://www.instagram.com/',
-        miniaturaUrl: 'assets/Img/SEGUNDA.jpg'
+        miniaturaUrl: 'assets/Img/SEGUNDA.jpg',
+        cuentaHandle: '@iemlavictoria'
       },
       {
         id: 'tt-1',
@@ -252,7 +263,8 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         fecha: 'TikTok',
         plataforma: 'tiktok',
         urlOriginal: 'https://www.tiktok.com/',
-        miniaturaUrl: 'assets/Img/TERCERA.jpg'
+        miniaturaUrl: 'assets/Img/TERCERA.jpg',
+        cuentaHandle: '@iemlavictoria'
       },
       {
         id: 'fb-1',
@@ -261,7 +273,8 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         fecha: 'Facebook',
         plataforma: 'facebook',
         urlOriginal: 'https://www.facebook.com/',
-        miniaturaUrl: 'assets/Img/CUARTA.jpg'
+        miniaturaUrl: 'assets/Img/CUARTA.jpg',
+        cuentaHandle: '@iemlavictoria'
       }
     ];
   }
@@ -307,6 +320,22 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       });
   }
 
+  private normalizarComentarios(raw: any): ComentarioDestacadoRed[] {
+    const lista = Array.isArray(raw?.comentariosDestacados)
+      ? raw.comentariosDestacados
+      : Array.isArray(raw?.comentarios_destacados)
+        ? raw.comentarios_destacados
+        : [];
+
+    return lista
+      .map((c: any) => ({
+        autor: (c?.autor || c?.usuario || 'Comunidad').toString().trim(),
+        texto: (c?.texto || c?.comentario || '').toString().trim(),
+        fecha: (c?.fecha || '').toString().trim() || undefined
+      }))
+      .filter((c: ComentarioDestacadoRed) => !!c.texto);
+  }
+
   private normalizarVideo(raw: any, index: number): VideoRedSocial {
     const urlOriginal = (
       raw?.urlOriginal ||
@@ -330,6 +359,15 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       ? this.obtenerUrlAbsoluta(miniaturaRaw)
       : 'assets/Img/PRIMERA.jpg';
 
+    const cuentaHandle = (
+      raw?.cuentaHandle ||
+      raw?.cuenta_handle ||
+      raw?.usuario ||
+      '@iemlavictoria'
+    ).toString().trim();
+
+    const comentariosDestacados = this.normalizarComentarios(raw);
+
     return {
       id: raw?.id ?? `video-${index}`,
       titulo: (raw?.titulo || 'Video institucional').toString().trim(),
@@ -338,7 +376,9 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       plataforma,
       urlOriginal,
       miniaturaUrl,
-      embedUrlSegura: this.construirEmbedSeguro(plataforma, urlOriginal)
+      embedUrlSegura: this.construirEmbedSeguro(plataforma, urlOriginal),
+      cuentaHandle,
+      comentariosDestacados: comentariosDestacados.length > 0 ? comentariosDestacados : undefined
     };
   }
 
@@ -381,7 +421,12 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         embedUrl = `https://www.tiktok.com/player/v1/${match[1]}`;
       }
     } else if (plataforma === 'facebook') {
-      embedUrl = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(limpia)}&show_text=false`;
+      const esUrlFbValida =
+        /facebook\.com\/(watch|reel|share\/[vr]|.*\/videos\/)/i.test(limpia) ||
+        /fb\.watch\//i.test(limpia);
+      if (esUrlFbValida) {
+        embedUrl = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(limpia)}&show_text=false&width=720`;
+      }
     } else if (plataforma === 'instagram') {
       const match = limpia.match(/instagram\.com\/(?:reel|p|tv)\/([A-Za-z0-9_-]+)/i);
       if (match?.[1]) {
@@ -423,6 +468,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         ? video.embedUrlSegura
         : this.construirEmbedSeguro(plataforma, urlLimpia);
 
+    this.forzarVistaPrevia.set(false);
     this.videoSeleccionado.set({
       ...video,
       urlOriginal: urlLimpia,
@@ -431,7 +477,12 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  alternarVistaPrevia(): void {
+    this.forzarVistaPrevia.update((v) => !v);
+  }
+
   cerrarModal(): void {
+    this.forzarVistaPrevia.set(false);
     this.videoSeleccionado.set(null);
   }
 

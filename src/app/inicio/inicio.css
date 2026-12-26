@@ -945,6 +945,32 @@
   padding-right: 40px;
 }
 
+.video-modal-cuenta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.video-modal-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: #ffffff;
+  border: 1px solid #dbe4ee;
+  flex-shrink: 0;
+}
+
+.video-modal-handle {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #0f172a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .video-modal-cerrar {
   position: absolute;
   top: 16px;
@@ -1002,10 +1028,57 @@
   white-space: pre-line;
 }
 
+.video-modal-comentarios {
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.video-modal-comentarios-titulo {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475569;
+}
+
+.video-modal-comentarios-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: #334155;
+}
+
 .video-modal-acciones {
   margin-top: auto;
   padding-top: 16px;
   border-top: 1px solid #e6ecf2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-alternar-vista {
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: var(--azul-oscuro, #0b2a59);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.btn-alternar-vista:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
 }
 
 .btn-abrir-red {
