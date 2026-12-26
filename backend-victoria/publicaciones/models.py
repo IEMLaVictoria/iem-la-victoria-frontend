@@ -17,6 +17,11 @@ _FB_SHARE_RE = re.compile(
     re.I,
 )
 
+_FB_EMBEDDABLE_RE = re.compile(
+    r"^https?://(www\.|m\.)?facebook\.com/(watch/?\?v=\d+|[^/]+/videos/\d+)",
+    re.I,
+)
+
 
 def _extraer_url_fb_desde_redirect(url: str) -> str:
     if not url:
@@ -36,8 +41,11 @@ def _resolver_url_facebook_canonica(url: str, timeout: float = 8.0) -> str:
     if not url or requests is None:
         return ""
 
-    if not _FB_SHARE_RE.match(url):
+    if _FB_EMBEDDABLE_RE.match(url):
         return url
+
+    if not _FB_SHARE_RE.match(url):
+        return ""
 
     headers = {
         "User-Agent": (
@@ -51,7 +59,7 @@ def _resolver_url_facebook_canonica(url: str, timeout: float = 8.0) -> str:
         final_url = _extraer_url_fb_desde_redirect(resp.url or url)
         if "/share/v/" in final_url or "/share/r/" in final_url or "login" in final_url:
             return ""
-        return final_url
+        return final_url if _FB_EMBEDDABLE_RE.match(final_url) else ""
     except Exception:
         return ""
 
@@ -339,6 +347,7 @@ class VideoRedSocial(models.Model):
 
     def save(self, *args, **kwargs):
         origen = (self.url_original or '').strip()
+        canonica_actual = (self.url_canonica or '').strip()
         es_fb = (
             self.plataforma == 'facebook'
             or 'facebook.com' in origen.lower()
@@ -346,22 +355,35 @@ class VideoRedSocial(models.Model):
         )
 
         if es_fb:
-            url_previa = ''
+            url_previa_orig = ''
+            url_previa_canon = ''
             if self.pk:
                 prev = (
                     VideoRedSocial.objects.filter(pk=self.pk)
                     .values_list('url_original', 'url_canonica')
                     .first()
                 )
-                if prev and prev[0] == origen:
-                    url_previa = prev[1] or ''
+                if prev:
+                    url_previa_orig = (prev[0] or '').strip()
+                    url_previa_canon = (prev[1] or '').strip()
 
-            if not (self.url_canonica or '').strip() or url_previa != (self.url_canonica or '').strip():
+            cambio_origen = url_previa_orig != origen
+            cambio_canon = canonica_actual != url_previa_canon
+
+            if cambio_origen or not canonica_actual:
                 resuelta = _resolver_url_facebook_canonica(origen)
                 if resuelta:
                     self.url_canonica = resuelta
-                elif not url_previa:
+                elif cambio_origen:
                     self.url_canonica = ''
+                elif not cambio_canon:
+                    self.url_canonica = url_previa_canon
+                else:
+                    self.url_canonica = (
+                        canonica_actual if _FB_EMBEDDABLE_RE.match(canonica_actual) else ''
+                    )
+            elif not _FB_EMBEDDABLE_RE.match(canonica_actual):
+                self.url_canonica = ''
         else:
             self.url_canonica = ''
 
