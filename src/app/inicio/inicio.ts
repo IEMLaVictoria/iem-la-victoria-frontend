@@ -434,7 +434,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         return null;
       }
       const esUrlFbEmbebible =
-        /facebook\.com\/(watch\/?\?v=\d+|[^/]+\/videos\/\d+)/i.test(limpia);
+        /facebook\.com\/(watch\/?\?v=\d+|reel\/\d+|[^/]+\/videos\/\d+)/i.test(limpia);
       if (!esUrlFbEmbebible) {
         return null;
       }
@@ -476,8 +476,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     const plataforma = this.detectarPlataforma(video.plataforma, urlLimpia);
     const embedUrlSegura = this.construirEmbedSeguro(plataforma, urlParaEmbed);
 
-    // Facebook suele bloquear plugins/video.php con "Vídeo no disponible" en sesiones/URLs restringidas
-    this.forzarVistaPrevia.set(plataforma === 'facebook' || !embedUrlSegura);
+    this.forzarVistaPrevia.set(!embedUrlSegura);
     this.videoSeleccionado.set({
       ...video,
       urlOriginal: urlLimpia,
