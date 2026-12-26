@@ -42,6 +42,7 @@ export interface VideoRedSocial {
   plataforma: PlataformaVideo;
   urlOriginal: string;
   urlCanonica?: string;
+  paginaUrl?: string;
   miniaturaUrl?: string;
   embedUrlSegura?: SafeResourceUrl | null;
   cuentaHandle?: string;
@@ -244,6 +245,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         fecha: 'YouTube',
         plataforma: 'youtube',
         urlOriginal: 'https://www.youtube.com/',
+        paginaUrl: 'https://www.youtube.com/@iemlavictoria',
         miniaturaUrl: 'assets/Img/PRIMERA.jpg',
         cuentaHandle: '@iemlavictoria'
       },
@@ -254,6 +256,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         fecha: 'Instagram',
         plataforma: 'instagram',
         urlOriginal: 'https://www.instagram.com/',
+        paginaUrl: 'https://www.instagram.com/iemlavictoria/',
         miniaturaUrl: 'assets/Img/SEGUNDA.jpg',
         cuentaHandle: '@iemlavictoria'
       },
@@ -264,6 +267,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         fecha: 'TikTok',
         plataforma: 'tiktok',
         urlOriginal: 'https://www.tiktok.com/',
+        paginaUrl: 'https://www.tiktok.com/@iemlavictoria',
         miniaturaUrl: 'assets/Img/TERCERA.jpg',
         cuentaHandle: '@iemlavictoria'
       },
@@ -274,6 +278,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         fecha: 'Facebook',
         plataforma: 'facebook',
         urlOriginal: 'https://www.facebook.com/',
+        paginaUrl: 'https://www.facebook.com/iemlavictoria',
         miniaturaUrl: 'assets/Img/CUARTA.jpg',
         cuentaHandle: '@iemlavictoria'
       }
@@ -353,6 +358,13 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       ''
     ).toString().trim();
 
+    const paginaUrl = (
+      raw?.paginaUrl ||
+      raw?.pagina_url ||
+      raw?.perfil_url ||
+      ''
+    ).toString().trim();
+
     const plataforma = this.detectarPlataforma(raw?.plataforma, urlOriginal);
     const miniaturaRaw = (
       raw?.miniaturaUrl ||
@@ -384,6 +396,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       plataforma,
       urlOriginal,
       urlCanonica: urlCanonica || undefined,
+      paginaUrl: paginaUrl || undefined,
       miniaturaUrl,
       embedUrlSegura: this.construirEmbedSeguro(plataforma, urlParaEmbed),
       cuentaHandle,
@@ -463,6 +476,27 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         return 'Facebook';
       case 'youtube':
         return 'YouTube';
+    }
+  }
+
+  obtenerUrlPaginaRed(plataforma?: string): string {
+    const actual = this.videoSeleccionado();
+    const customUrl = (actual?.paginaUrl || '').trim();
+    if (/^https?:\/\//i.test(customUrl)) {
+      return customUrl;
+    }
+
+    switch ((plataforma || actual?.plataforma || '').toLowerCase()) {
+      case 'facebook':
+        return 'https://www.facebook.com/iemlavictoria';
+      case 'instagram':
+        return 'https://www.instagram.com/iemlavictoria/';
+      case 'tiktok':
+        return 'https://www.tiktok.com/@iemlavictoria';
+      case 'youtube':
+        return 'https://www.youtube.com/@iemlavictoria';
+      default:
+        return 'https://www.facebook.com/iemlavictoria';
     }
   }
 
