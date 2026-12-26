@@ -58,17 +58,12 @@ describe('Inicio', () => {
 
     component.abrirVideo(primero);
     expect(component.videoSeleccionado()?.id).toBe(primero.id);
-    expect(component.forzarVistaPrevia()).toBeFalse();
-
-    component.alternarVistaPrevia();
-    expect(component.forzarVistaPrevia()).toBeTrue();
 
     component.cerrarModal();
     expect(component.videoSeleccionado()).toBeNull();
-    expect(component.forzarVistaPrevia()).toBeFalse();
   });
 
-  it('should normalize featured comments and account handle from server videos', () => {
+  it('should normalize account handle and page url from server videos', () => {
     publicacionesServiceMock.obtenerVideosRedes.and.returnValue(
       of([
         {
@@ -76,10 +71,8 @@ describe('Inicio', () => {
           titulo: 'Grados 2026',
           plataforma: 'facebook',
           url: 'https://www.facebook.com/watch/?v=123456',
-          cuenta_handle: '@colegio.ejemplo',
-          comentarios_destacados: [
-            { autor: 'María', texto: '¡Qué orgullo!', fecha: 'hoy' }
-          ]
+          pagina_url: 'https://www.facebook.com/colegio.ejemplo',
+          cuenta_handle: '@colegio.ejemplo'
         }
       ])
     );
@@ -89,7 +82,11 @@ describe('Inicio', () => {
 
     const video = component.videosFiltrados().find((v) => v.id === 99);
     expect(video?.cuentaHandle).toBe('@colegio.ejemplo');
-    expect(video?.comentariosDestacados?.length).toBe(1);
-    expect(video?.comentariosDestacados?.[0].autor).toBe('María');
+    expect(video?.paginaUrl).toBe('https://www.facebook.com/colegio.ejemplo');
+
+    if (video) {
+      component.abrirVideo(video);
+    }
+    expect(component.obtenerUrlPaginaRed('facebook')).toBe('https://www.facebook.com/colegio.ejemplo');
   });
 });

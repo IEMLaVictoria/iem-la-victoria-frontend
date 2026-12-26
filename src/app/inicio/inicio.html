@@ -560,7 +560,7 @@
 
         <div class="video-modal-media">
           <iframe
-            *ngIf="actual.embedUrlSegura && !forzarVistaPrevia(); else posterVideo"
+            *ngIf="actual.embedUrlSegura; else posterVideo"
             class="video-modal-iframe"
             [src]="actual.embedUrlSegura"
             [title]="'Reproductor de ' + actual.titulo"
@@ -571,14 +571,12 @@
           ></iframe>
 
           <ng-template #posterVideo>
-            <div class="video-modal-poster-wrap">
-              <img
-                class="video-modal-poster"
-                [src]="actual.miniaturaUrl || 'assets/Img/PRIMERA.jpg'"
-                [alt]="actual.titulo"
-                (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
-              >
-            </div>
+            <img
+              class="video-modal-poster"
+              [src]="actual.miniaturaUrl || 'assets/Img/PRIMERA.jpg'"
+              [alt]="actual.titulo"
+              (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
+            >
           </ng-template>
         </div>
 
@@ -605,34 +603,23 @@
           <p class="video-modal-descripcion" *ngIf="actual.descripcion">{{ actual.descripcion }}</p>
 
           <div class="video-modal-acciones">
-            <button
-              *ngIf="actual.embedUrlSegura"
-              type="button"
-              class="btn-alternar-vista"
-              (click)="alternarVistaPrevia()"
+            <a
+              class="btn-seguir-red"
+              [href]="obtenerUrlPaginaRed(actual.plataforma)"
+              target="_blank"
+              rel="noopener noreferrer"
             >
-              {{ forzarVistaPrevia() ? 'Ver reproductor embebido' : 'Ver miniatura' }}
-            </button>
+              Seguir
+            </a>
 
-            <div class="video-modal-cta-row">
-              <a
-                class="btn-seguir-red"
-                [href]="obtenerUrlPaginaRed(actual.plataforma)"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Seguir
-              </a>
-
-              <a
-                class="btn-abrir-red"
-                [href]="actual.urlOriginal"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Abrir en {{ etiquetaRed(actual.plataforma) }} ↗
-              </a>
-            </div>
+            <a
+              class="btn-abrir-red"
+              [href]="actual.urlOriginal"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Abrir en {{ etiquetaRed(actual.plataforma) }} ↗
+            </a>
           </div>
         </aside>
       </div>

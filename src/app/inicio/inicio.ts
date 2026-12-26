@@ -28,12 +28,6 @@ export interface EnlacesDocumentosInstitucionales {
   pmi: string;
 }
 
-export interface ComentarioDestacadoRed {
-  autor: string;
-  texto: string;
-  fecha?: string;
-}
-
 export interface VideoRedSocial {
   id: string | number;
   titulo: string;
@@ -46,7 +40,6 @@ export interface VideoRedSocial {
   miniaturaUrl?: string;
   embedUrlSegura?: SafeResourceUrl | null;
   cuentaHandle?: string;
-  comentariosDestacados?: ComentarioDestacadoRed[];
 }
 
 @Component({
@@ -100,7 +93,6 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   private readonly videosSignal = signal<VideoRedSocial[]>(this.obtenerVideosIniciales());
   readonly redActiva = signal<FiltroPlataformaVideo>('todos');
   readonly videoSeleccionado = signal<VideoRedSocial | null>(null);
-  readonly forzarVistaPrevia = signal(false);
 
   readonly videosFiltrados = computed(() => {
     const filtro = this.redActiva();
@@ -326,22 +318,6 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       });
   }
 
-  private normalizarComentarios(raw: any): ComentarioDestacadoRed[] {
-    const lista = Array.isArray(raw?.comentariosDestacados)
-      ? raw.comentariosDestacados
-      : Array.isArray(raw?.comentarios_destacados)
-        ? raw.comentarios_destacados
-        : [];
-
-    return lista
-      .map((c: any) => ({
-        autor: (c?.autor || c?.usuario || 'Comunidad').toString().trim(),
-        texto: (c?.texto || c?.comentario || '').toString().trim(),
-        fecha: (c?.fecha || '').toString().trim() || undefined
-      }))
-      .filter((c: ComentarioDestacadoRed) => !!c.texto);
-  }
-
   private normalizarVideo(raw: any, index: number): VideoRedSocial {
     const urlOriginal = (
       raw?.urlOriginal ||
@@ -385,7 +361,6 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       '@iemlavictoria'
     ).toString().trim();
 
-    const comentariosDestacados = this.normalizarComentarios(raw);
     const urlParaEmbed = urlCanonica || urlOriginal;
 
     return {
@@ -399,8 +374,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       paginaUrl: paginaUrl || undefined,
       miniaturaUrl,
       embedUrlSegura: this.construirEmbedSeguro(plataforma, urlParaEmbed),
-      cuentaHandle,
-      comentariosDestacados: comentariosDestacados.length > 0 ? comentariosDestacados : undefined
+      cuentaHandle
     };
   }
 
@@ -510,7 +484,6 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     const plataforma = this.detectarPlataforma(video.plataforma, urlLimpia);
     const embedUrlSegura = this.construirEmbedSeguro(plataforma, urlParaEmbed);
 
-    this.forzarVistaPrevia.set(!embedUrlSegura);
     this.videoSeleccionado.set({
       ...video,
       urlOriginal: urlLimpia,
@@ -519,12 +492,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  alternarVistaPrevia(): void {
-    this.forzarVistaPrevia.update((v) => !v);
-  }
-
   cerrarModal(): void {
-    this.forzarVistaPrevia.set(false);
     this.videoSeleccionado.set(null);
   }
 
