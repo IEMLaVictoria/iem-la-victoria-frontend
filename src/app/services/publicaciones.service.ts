@@ -15,6 +15,7 @@ export class PublicacionesService {
   private readonly apiUrl = `${this.baseUrl}/api/publicaciones/`;
   private readonly carruselUrl = `${this.baseUrl}/api/carrusel/`;
   private readonly instalacionesUrl = `${this.baseUrl}/api/instalaciones/`;
+  private readonly videosRedesUrl = `${this.baseUrl}/api/videos-redes/`;
 
   constructor(private http: HttpClient) {}
 
@@ -73,5 +74,24 @@ export class PublicacionesService {
 
   eliminarInstalacion(id: number): Observable<any> {
     return this.http.delete<any>(`${this.instalacionesUrl}${id}/`);
+  }
+
+  // =========================================================
+  // VIDEOS DE INICIO / REDES
+  // =========================================================
+  obtenerVideosRedes(): Observable<any> {
+    return this.http.get<any>(this.videosRedesUrl);
+  }
+
+  crearVideoRed(datos: any): Observable<any> {
+    return this.http.post<any>(this.videosRedesUrl, datos);
+  }
+
+  actualizarVideoRed(id: number | string, datos: any): Observable<any> {
+    return this.http.patch<any>(`${this.videosRedesUrl}${id}/`, datos);
+  }
+
+  eliminarVideoRed(id: number | string): Observable<any> {
+    return this.http.delete<any>(`${this.videosRedesUrl}${id}/`);
   }
 }

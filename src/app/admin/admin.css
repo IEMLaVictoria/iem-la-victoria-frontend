@@ -99,7 +99,7 @@
 .admin-tabs-wrapper {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
   margin-bottom: 28px;
   background-color: #ffffff;
   padding: 10px;
@@ -109,13 +109,13 @@
 }
 
 .admin-tab-btn {
-  flex: 1 1 220px;
-  padding: 13px 18px;
+  flex: 1 1 200px;
+  padding: 12px 16px;
   border: 1.5px solid transparent;
   border-radius: 13px;
   background-color: #f8fafc;
   color: #334155;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   font-weight: 700;
   cursor: pointer;
   text-align: center;
@@ -224,9 +224,29 @@
     flex: 1 1 calc(33.333% - 14px);
     max-width: calc(33.333% - 14px);
   }
+
+  .admin-card form .row > .col-md-3 {
+    flex: 1 1 calc(25% - 15px);
+    max-width: calc(25% - 15px);
+  }
+
+  .admin-card form .row > .col-md-5 {
+    flex: 1 1 calc(41.666% - 12px);
+    max-width: calc(41.666% - 12px);
+  }
+
+  .admin-card form .row > .col-md-7 {
+    flex: 1 1 calc(58.333% - 12px);
+    max-width: calc(58.333% - 12px);
+  }
+
+  .admin-card form .row > .col-md-8 {
+    flex: 1 1 calc(66.666% - 10px);
+    max-width: calc(66.666% - 10px);
+  }
 }
 
-.admin-card .form-control:not(.form-check-input),
+.admin-card .form-control:not(.form-check-input):not([type="file"]),
 .admin-card .form-select,
 .admin-card input[type="text"],
 .admin-card input[type="number"],
@@ -245,6 +265,19 @@
   color: #0f172a;
   background-color: #ffffff;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-card input[type="file"].form-control {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+  border-radius: 12px;
+  border: 1.5px solid #cbd5e1;
+  padding: 9px 12px;
+  font-size: 0.88rem;
+  color: #334155;
+  background-color: #ffffff;
 }
 
 .admin-card textarea.form-control,
@@ -267,6 +300,27 @@
   border-color: var(--azul-institucional, #12448c);
   box-shadow: 0 0 0 3px rgba(18, 68, 140, 0.14);
   outline: none;
+}
+
+/* Switches Bootstrap dentro del panel */
+.admin-card .form-check.form-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 0;
+}
+
+.admin-card .form-check-input[type="checkbox"] {
+  width: 2.6em !important;
+  height: 1.35em !important;
+  margin: 0 !important;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.admin-card .form-check-input:checked {
+  background-color: var(--verde-principal, #1b6b38);
+  border-color: var(--verde-principal, #1b6b38);
 }
 
 /* =========================================================
@@ -520,18 +574,6 @@
   cursor: pointer;
 }
 
-.th-switch-label .form-check-input {
-  width: 2.4em;
-  height: 1.25em;
-  margin: 0;
-  cursor: pointer;
-}
-
-.th-switch-label .form-check-input:checked {
-  background-color: var(--verde-principal, #1b6b38);
-  border-color: var(--verde-principal, #1b6b38);
-}
-
 .th-actions-row {
   display: flex;
   flex-wrap: wrap;
@@ -562,18 +604,6 @@
   display: flex;
   align-items: center;
   gap: 10px;
-}
-
-.anuncio-switch-row .form-check-input {
-  width: 2.6em;
-  height: 1.35em;
-  margin: 0;
-  cursor: pointer;
-}
-
-.anuncio-switch-row .form-check-input:checked {
-  background-color: var(--verde-principal, #1b6b38);
-  border-color: var(--verde-principal, #1b6b38);
 }
 
 .anuncio-orden-box {
@@ -1073,7 +1103,7 @@
 }
 
 /* =========================================================
-   TABLA DE PUBLICACIONES / TALENTO HUMANO Y ESTADO VACÍO
+   TABLA DE PUBLICACIONES / TALENTO HUMANO / VIDEOS Y ESTADO VACÍO
    ========================================================= */
 .admin-table thead th {
   background-color: #f8fafc;
@@ -1255,7 +1285,22 @@
 /* =========================================================
    FOCO ACCESIBLE Y ADAPTABILIDAD MÓVIL
    ========================================================= */
-:is(.admin-tab-btn, .btn-admin-nav, .admin-doc-btn, .btn-action-move, .btn-action-delete, .btn-publicar, .btn-cancelar, .btn-carrusel-action, .btn-guardar-carrusel-orden, .btn-guardar-instalaciones-orden, .btn-editar, .btn-eliminar, .btn-modal-si, .btn-modal-no):focus-visible {
+:is(
+  .admin-tab-btn,
+  .btn-admin-nav,
+  .admin-doc-btn,
+  .btn-action-move,
+  .btn-action-delete,
+  .btn-publicar,
+  .btn-cancelar,
+  .btn-carrusel-action,
+  .btn-guardar-carrusel-orden,
+  .btn-guardar-instalaciones-orden,
+  .btn-editar,
+  .btn-eliminar,
+  .btn-modal-si,
+  .btn-modal-no
+):focus-visible {
   outline: 2.5px solid #2563eb;
   outline-offset: 2px;
 }

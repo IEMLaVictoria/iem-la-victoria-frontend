@@ -11,12 +11,14 @@ from .models import (
     Instalacion,
     Publicacion,
     TalentoHumano,
+    VideoRedSocial,
 )
 from .serializers import (
     CarruselPrincipalSerializer,
     InstalacionSerializer,
     PublicacionSerializer,
     TalentoHumanoSerializer,
+    VideoRedSocialSerializer,
 )
 
 _REEMPLAZOS_ES_CO = [
@@ -294,3 +296,24 @@ class TalentoHumanoViewSet(viewsets.ModelViewSet):
                 TalentoHumano.objects.filter(pk=pk).update(orden=indice)
 
         return Response({'ok': True, 'total': len(ids_enteros)})
+
+
+class VideoRedSocialViewSet(viewsets.ModelViewSet):
+    queryset = VideoRedSocial.objects.all().order_by('orden', '-fecha_creacion', '-id')
+    serializer_class = VideoRedSocialSerializer
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def get_queryset(self):
+        qs = VideoRedSocial.objects.all().order_by('orden', '-fecha_creacion', '-id')
+        incluir_inactivos = self.request.query_params.get('todos') in ('1', 'true', 'True')
+        if self.action == 'list' and not incluir_inactivos:
+            return qs.filter(activo=True)
+
+        plataforma = (self.request.query_params.get('plataforma') or '').strip().lower()
+        if plataforma in ('tiktok', 'instagram', 'facebook', 'youtube'):
+            qs = qs.filter(plataforma=plataforma)
+        return qs
+
+    def update(self, request, *args, **kwargs):
+        kwargs['partial'] = True
+        return super().update(request, *args, **kwargs)

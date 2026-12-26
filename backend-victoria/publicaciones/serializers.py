@@ -6,6 +6,7 @@ from .models import (
     Instalacion,
     Publicacion,
     TalentoHumano,
+    VideoRedSocial,
 )
 
 
@@ -65,6 +66,35 @@ class TalentoHumanoSerializer(serializers.ModelSerializer):
             'enlace',
             'foto',
             'genero_avatar',
+            'orden',
+            'activo',
+            'fecha_creacion',
+        ]
+        read_only_fields = ['fecha_creacion']
+
+
+class VideoRedSocialSerializer(serializers.ModelSerializer):
+    descripcion = serializers.CharField(required=False, allow_blank=True, default='')
+    fecha = serializers.CharField(required=False, allow_blank=True, default='')
+    plataforma = serializers.ChoiceField(
+        choices=['tiktok', 'instagram', 'facebook', 'youtube'],
+        required=False,
+        default='youtube',
+    )
+    miniatura = serializers.ImageField(required=False, allow_null=True)
+    orden = serializers.IntegerField(required=False, default=0)
+    activo = serializers.BooleanField(required=False, default=True)
+
+    class Meta:
+        model = VideoRedSocial
+        fields = [
+            'id',
+            'titulo',
+            'descripcion',
+            'fecha',
+            'plataforma',
+            'url_original',
+            'miniatura',
             'orden',
             'activo',
             'fecha_creacion',

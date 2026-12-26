@@ -15,6 +15,26 @@ interface GaleriaItem {
 }
 
 export type GeneroAvatar = '' | 'mujer' | 'hombre';
+export type PlataformaVideo = '' | 'youtube' | 'tiktok' | 'instagram' | 'facebook';
+
+export interface VideoPublicacionItem {
+  id?: number;
+  titulo: string;
+  url: string;
+  plataforma: PlataformaVideo;
+  orden: number;
+}
+
+export interface VideoInicioItem {
+  id: number | string;
+  titulo: string;
+  descripcion: string;
+  url: string;
+  plataforma: Exclude<PlataformaVideo, ''>;
+  miniatura: string;
+  orden: number;
+  activo: boolean;
+}
 
 export interface TalentoHumanoAdminItem {
   id: number;
@@ -42,7 +62,8 @@ export type ModoGestionAdmin =
   | 'carrusel'
   | 'instalaciones'
   | 'talento'
-  | 'documentos';
+  | 'documentos'
+  | 'videos';
 
 @Component({
   selector: 'app-admin',
@@ -56,8 +77,9 @@ export class Admin implements OnInit, OnDestroy {
   private readonly cacheInstalacionesKey = 'iem_instalaciones_cache';
   private readonly cachePublicacionesKey = 'publicaciones_iem';
   private readonly cacheDocumentosEnlacesKey = 'iem_documentos_enlaces_v1';
+  private readonly cacheVideosInicioKey = 'iem_videos_inicio_v1';
 
-  // Modo de gestión actual: 'publicacion', 'carrusel', 'instalaciones', 'talento' o 'documentos'
+  // Modo de gestión actual
   modoGestion: ModoGestionAdmin = 'publicacion';
 
   // Modal de confirmación ante cambios sin guardar
@@ -70,6 +92,9 @@ export class Admin implements OnInit, OnDestroy {
     titulo: '',
     descripcion: '',
     contenido: '',
+    video_url: '',
+    video_plataforma: '' as PlataformaVideo,
+    videos: [] as VideoPublicacionItem[],
     mostrarEnInicioAnuncio: false,
     ordenAnuncio: 0
   };
@@ -82,6 +107,22 @@ export class Admin implements OnInit, OnDestroy {
 
   listaPublicaciones: any[] = [];
   editandoId: number | null = null;
+
+  // --- VARIABLES PARA VIDEOS DE INICIO (VIDEOS Y MOMENTOS DESTACADOS) ---
+  videosInicioLista: VideoInicioItem[] = [];
+  editandoVideoInicioId: number | string | null = null;
+  archivoMiniaturaVideoInicio: File | null = null;
+  private previewMiniaturaVideoInicio: string = '';
+
+  formVideoInicio = {
+    titulo: '',
+    descripcion: '',
+    url: '',
+    plataforma: 'youtube' as Exclude<PlataformaVideo, ''>,
+    miniatura: '',
+    orden: 0,
+    activo: true
+  };
 
   // --- VARIABLES PARA EL CARRUSEL PRINCIPAL ---
   tituloCarrusel: string = '';
@@ -167,6 +208,7 @@ export class Admin implements OnInit, OnDestroy {
     this.cargarInstalaciones();
     this.cargarTalento();
     this.cargarEnlacesDocumentos();
+    this.cargarVideosInicio();
   }
 
   ngOnDestroy() {
@@ -291,6 +333,8 @@ export class Admin implements OnInit, OnDestroy {
         this.cargarTalento();
       } else if (modo === 'documentos') {
         this.cargarEnlacesDocumentos();
+      } else if (modo === 'videos') {
+        this.cargarVideosInicio();
       }
     });
   }
@@ -314,6 +358,187 @@ export class Admin implements OnInit, OnDestroy {
       ? 'http://127.0.0.1:8000'
       : '';
     return `${baseUrl}/api/talento-humano/`;
+  }
+
+  // =========================================================
+  // VIDEOS DE INICIO (VIDEOS Y MOMENTOS DESTACADOS)
+  // =========================================================
+  cargarVideosInicio(): void {
+    let cache: VideoInicioItem[] = [];
+    if (typeof localStorage !== 'undefined') {
+      try {
+        const raw = localStorage.getItem(this.cacheVideosInicioKey);
+        const parsed = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(parsed)) cache = parsed;
+      } catch {
+        cache = [];
+      }
+    }
+    this.videosInicioLista = [...cache].sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
+
+    const svc: any = this.pubService;
+    if (typeof svc.obtenerVideosRedes === 'function') {
+      svc.obtenerVideosRedes().subscribe({
+        next: (lista: any[]) => {
+          if (Array.isArray(lista) && lista.length > 0) {
+            const normalizados: VideoInicioItem[] = lista.map((v, i) => ({
+              id: v.id ?? `api-${i}`,
+              titulo: v.titulo || 'Video institucional',
+              descripcion: v.descripcion || '',
+              url: v.url || v.video_url || '',
+              plataforma: (
+                v.plataforma ||
+                this.detectarPlataformaVideo(v.url || v.video_url || '') ||
+                'youtube'
+              ) as Exclude<PlataformaVideo, ''>,
+              miniatura: v.miniatura ? this.obtenerUrlAbsoluta(v.miniatura) : '',
+              orden: v.orden ?? i,
+              activo: v.activo !== false
+            }));
+            this.videosInicioLista = normalizados.sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
+            this.guardarCacheVideosInicio(this.videosInicioLista);
+            this.cdr.detectChanges();
+          }
+        },
+        error: () => {}
+      });
+    }
+  }
+
+  private guardarCacheVideosInicio(lista: VideoInicioItem[]): void {
+    if (typeof localStorage === 'undefined') return;
+    try {
+      localStorage.setItem(this.cacheVideosInicioKey, JSON.stringify(lista));
+      window.dispatchEvent(new Event('iem_videos_inicio_actualizados'));
+    } catch (e) {
+      console.warn('No se pudo guardar caché de videos de inicio:', e);
+    }
+  }
+
+  onMiniaturaVideoInicioSeleccionada(event: Event): void {
+    const input = event.target as HTMLInputElement | null;
+    const file = input?.files?.[0] ?? null;
+    this.archivoMiniaturaVideoInicio = file;
+    if (!file) {
+      this.previewMiniaturaVideoInicio = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e: any) => {
+      this.previewMiniaturaVideoInicio = e?.target?.result || '';
+      this.cdr.detectChanges();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  guardarVideoInicio(event: Event): void {
+    event.preventDefault();
+    const titulo = (this.formVideoInicio.titulo || '').trim();
+    const url = (this.formVideoInicio.url || '').trim();
+    if (!titulo || !url || !this.esEnlaceSeguro(url)) {
+      this.notificacion.aviso('Ingresa un título y una URL válida (https:// o http://).');
+      return;
+    }
+
+    const plataforma = (
+      this.formVideoInicio.plataforma ||
+      this.detectarPlataformaVideo(url) ||
+      'youtube'
+    ) as Exclude<PlataformaVideo, ''>;
+    const orden = Math.max(0, Number(this.formVideoInicio.orden) || 0);
+    const miniaturaFinal = this.previewMiniaturaVideoInicio || this.formVideoInicio.miniatura || '';
+
+    const itemLocal: VideoInicioItem = {
+      id: this.editandoVideoInicioId ?? Date.now(),
+      titulo,
+      descripcion: (this.formVideoInicio.descripcion || '').trim(),
+      url,
+      plataforma,
+      miniatura: miniaturaFinal,
+      orden,
+      activo: Boolean(this.formVideoInicio.activo)
+    };
+
+    const actualizados =
+      this.editandoVideoInicioId !== null
+        ? this.videosInicioLista.map((v) => (v.id === this.editandoVideoInicioId ? itemLocal : v))
+        : [...this.videosInicioLista, itemLocal];
+
+    this.videosInicioLista = actualizados.sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
+    this.guardarCacheVideosInicio(this.videosInicioLista);
+
+    const svc: any = this.pubService;
+    const payload = {
+      titulo,
+      descripcion: itemLocal.descripcion,
+      url,
+      plataforma,
+      orden,
+      activo: itemLocal.activo
+    };
+
+    const req$ =
+      this.editandoVideoInicioId !== null && typeof svc.actualizarVideoRed === 'function'
+        ? svc.actualizarVideoRed(this.editandoVideoInicioId, payload)
+        : typeof svc.crearVideoRed === 'function'
+          ? svc.crearVideoRed(payload)
+          : null;
+
+    if (req$) {
+      req$.subscribe({
+        next: () => this.notificacion.exito('Video de Inicio guardado.'),
+        error: () => this.notificacion.info('Video guardado en la vista de Inicio.')
+      });
+    } else {
+      this.notificacion.exito('Video de Inicio guardado.');
+    }
+
+    this.cancelarEdicionVideoInicio();
+  }
+
+  editarVideoInicio(vid: VideoInicioItem): void {
+    this.editandoVideoInicioId = vid.id;
+    this.archivoMiniaturaVideoInicio = null;
+    this.previewMiniaturaVideoInicio = '';
+    this.formVideoInicio = {
+      titulo: vid.titulo,
+      descripcion: vid.descripcion || '',
+      url: vid.url,
+      plataforma: vid.plataforma || 'youtube',
+      miniatura: vid.miniatura || '',
+      orden: vid.orden ?? 0,
+      activo: vid.activo !== false
+    };
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  eliminarVideoInicio(id: number | string): void {
+    if (!confirm('¿Deseas eliminar este video de Inicio?')) return;
+    this.videosInicioLista = this.videosInicioLista.filter((v) => v.id !== id);
+    this.guardarCacheVideosInicio(this.videosInicioLista);
+    if (this.editandoVideoInicioId === id) {
+      this.cancelarEdicionVideoInicio();
+    }
+    const svc: any = this.pubService;
+    if (typeof svc.eliminarVideoRed === 'function') {
+      svc.eliminarVideoRed(id).subscribe({ next: () => {}, error: () => {} });
+    }
+    this.notificacion.exito('Video eliminado de Inicio.');
+  }
+
+  cancelarEdicionVideoInicio(): void {
+    this.editandoVideoInicioId = null;
+    this.archivoMiniaturaVideoInicio = null;
+    this.previewMiniaturaVideoInicio = '';
+    this.formVideoInicio = {
+      titulo: '',
+      descripcion: '',
+      url: '',
+      plataforma: 'youtube',
+      miniatura: '',
+      orden: this.videosInicioLista.length,
+      activo: true
+    };
   }
 
   // =========================================================
@@ -422,8 +647,31 @@ export class Admin implements OnInit, OnDestroy {
   }
 
   // =========================================================
-  // MÉTODOS DE PUBLICACIONES Y SINCRONIZACIÓN DE ANUNCIOS
+  // MÉTODOS DE PUBLICACIONES Y SINCRONIZACIÓN DE ANUNCIOS / VIDEOS
   // =========================================================
+  private detectarPlataformaVideo(url: string): PlataformaVideo {
+    const u = (url || '').toLowerCase();
+    if (!u) return '';
+    if (u.includes('youtube.com') || u.includes('youtu.be')) return 'youtube';
+    if (u.includes('tiktok.com') || u.includes('vm.tiktok.com')) return 'tiktok';
+    if (u.includes('instagram.com')) return 'instagram';
+    if (u.includes('facebook.com') || u.includes('fb.watch')) return 'facebook';
+    return '';
+  }
+
+  agregarVideoPublicacion(): void {
+    this.publicacion.videos.push({
+      titulo: '',
+      url: '',
+      plataforma: '',
+      orden: this.publicacion.videos.length
+    });
+  }
+
+  eliminarVideoPublicacion(index: number): void {
+    this.publicacion.videos.splice(index, 1);
+  }
+
   private normalizarPublicacion(pub: any) {
     const mostrarEnInicioAnuncio = Boolean(
       pub?.mostrarEnInicioAnuncio ??
@@ -433,9 +681,31 @@ export class Admin implements OnInit, OnDestroy {
       false
     );
     const ordenAnuncio = Number(pub?.ordenAnuncio ?? pub?.orden_anuncio ?? 0) || 0;
+    const videoUrl = String(
+      pub?.video_url ?? pub?.videoUrl ?? pub?.url_video ?? pub?.enlace_video ?? ''
+    ).trim();
+    const rawPlataforma = String(
+      pub?.video_plataforma ?? pub?.videoPlataforma ?? ''
+    ).toLowerCase().trim() as PlataformaVideo;
+    const videoPlataforma: PlataformaVideo =
+      rawPlataforma || this.detectarPlataformaVideo(videoUrl);
+
+    const videosArr: VideoPublicacionItem[] = Array.isArray(pub?.videos)
+      ? pub.videos.map((v: any, idx: number) => ({
+          id: v?.id,
+          titulo: String(v?.titulo ?? '').trim(),
+          url: String(v?.url ?? v?.video_url ?? '').trim(),
+          plataforma: (String(v?.plataforma ?? '').toLowerCase().trim() ||
+            this.detectarPlataformaVideo(v?.url ?? v?.video_url ?? '')) as PlataformaVideo,
+          orden: Number(v?.orden ?? idx) || idx
+        }))
+      : [];
 
     return {
       ...pub,
+      video_url: videoUrl,
+      video_plataforma: videoPlataforma,
+      videos: videosArr,
       mostrarEnInicioAnuncio,
       mostrar_en_inicio_anuncio: mostrarEnInicioAnuncio,
       ordenAnuncio,
@@ -468,6 +738,9 @@ export class Admin implements OnInit, OnDestroy {
           contenido: normalizada.contenido,
           imagen: portada,
           imagenes: imgs,
+          video_url: normalizada.video_url,
+          video_plataforma: normalizada.video_plataforma,
+          videos: normalizada.videos,
           mostrarEnInicioAnuncio: normalizada.mostrarEnInicioAnuncio,
           mostrar_en_inicio_anuncio: normalizada.mostrarEnInicioAnuncio,
           ordenAnuncio: normalizada.ordenAnuncio,
@@ -550,6 +823,26 @@ export class Admin implements OnInit, OnDestroy {
       return;
     }
 
+    const videoUrl = (this.publicacion.video_url || '').trim();
+    if (videoUrl && !this.esEnlaceSeguro(videoUrl)) {
+      this.notificacion.aviso('El enlace de video debe iniciar con https:// o http://.');
+      return;
+    }
+
+    const videosValidos = (this.publicacion.videos || [])
+      .map((v, idx) => ({
+        id: v.id,
+        titulo: (v.titulo || '').trim(),
+        url: (v.url || '').trim(),
+        plataforma: (v.plataforma || this.detectarPlataformaVideo(v.url || '') || '') as PlataformaVideo,
+        orden: idx
+      }))
+      .filter((v) => v.url && this.esEnlaceSeguro(v.url));
+
+    const videoPlataforma: PlataformaVideo = videoUrl
+      ? (this.publicacion.video_plataforma || this.detectarPlataformaVideo(videoUrl))
+      : '';
+
     const mostrarAnuncio = Boolean(this.publicacion.mostrarEnInicioAnuncio);
     const ordenAnuncio = Math.max(0, Number(this.publicacion.ordenAnuncio) || 0);
 
@@ -558,6 +851,11 @@ export class Admin implements OnInit, OnDestroy {
     formData.append('titulo', this.publicacion.titulo.trim());
     formData.append('descripcion', this.publicacion.descripcion.trim());
     formData.append('contenido', this.publicacion.contenido || '');
+    formData.append('video_url', videoUrl);
+    formData.append('video_plataforma', videoPlataforma);
+    if (videosValidos.length > 0) {
+      formData.append('videos_json', JSON.stringify(videosValidos));
+    }
     formData.append('mostrar_en_inicio_anuncio', mostrarAnuncio ? 'true' : 'false');
     formData.append('orden_anuncio', String(ordenAnuncio));
 
@@ -607,6 +905,9 @@ export class Admin implements OnInit, OnDestroy {
       titulo: normalizada.titulo,
       descripcion: normalizada.descripcion,
       contenido: normalizada.contenido || '',
+      video_url: normalizada.video_url || '',
+      video_plataforma: normalizada.video_plataforma || '',
+      videos: Array.isArray(normalizada.videos) ? [...normalizada.videos] : [],
       mostrarEnInicioAnuncio: normalizada.mostrarEnInicioAnuncio,
       ordenAnuncio: normalizada.ordenAnuncio
     };
@@ -641,6 +942,9 @@ export class Admin implements OnInit, OnDestroy {
       titulo: '',
       descripcion: '',
       contenido: '',
+      video_url: '',
+      video_plataforma: '',
+      videos: [],
       mostrarEnInicioAnuncio: false,
       ordenAnuncio: 0
     };

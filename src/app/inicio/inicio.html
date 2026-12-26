@@ -9,7 +9,7 @@
     <div class="slides-wrapper">
       <!-- Animación controlada dinámicamente por Angular -->
       <div class="slides" id="slides" [style.transform]="'translateX(-' + (indice * 100) + '%)'">
-        <div class="slide" *ngFor="let slide of slidesCarrusel; let i = index">
+        <div class="slide" *ngFor="let slide of slidesCarrusel; let i = index; trackBy: trackByPublicacionId">
           <img
             [src]="slide.imagen"
             [alt]="slide.titulo?.trim() || 'I.E.M. La Victoria'"
@@ -80,12 +80,12 @@
       </div>
 
       <div class="row g-4" id="contenedor-noticias1">
-        <div class="col-md-4 d-flex" *ngFor="let noticia of noticias">
+        <div class="col-md-4 d-flex" *ngFor="let noticia of noticias; trackBy: trackByPublicacionId">
           <article class="news-card w-100 shadow-sm d-flex flex-column">
             <div class="news-img-wrapper" *ngIf="obtenerImagenPrincipal(noticia)">
               <img
                 [src]="obtenerImagenPrincipal(noticia)"
-                [alt]="noticia.titulo"
+                [alt]="noticia.titulo || 'Noticia I.E.M. La Victoria'"
                 loading="lazy"
                 decoding="async"
                 (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
@@ -122,12 +122,12 @@
       </div>
 
       <div class="row g-4" id="contenedor-curriculares">
-        <div class="col-md-4 d-flex" *ngFor="let com of comunicados">
+        <div class="col-md-4 d-flex" *ngFor="let com of comunicados; trackBy: trackByPublicacionId">
           <article class="news-card w-100 shadow-sm d-flex flex-column">
             <div class="news-img-wrapper" *ngIf="obtenerImagenPrincipal(com)">
               <img
                 [src]="obtenerImagenPrincipal(com)"
-                [alt]="com.titulo"
+                [alt]="com.titulo || 'Comunicado oficial I.E.M. La Victoria'"
                 loading="lazy"
                 decoding="async"
                 (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
@@ -164,12 +164,12 @@
       </div>
 
       <div class="row g-4" id="contenedor-convocatorias1">
-        <div class="col-md-4 d-flex" *ngFor="let conv of convocatorias">
+        <div class="col-md-4 d-flex" *ngFor="let conv of convocatorias; trackBy: trackByPublicacionId">
           <article class="news-card w-100 shadow-sm d-flex flex-column">
             <div class="news-img-wrapper" *ngIf="obtenerImagenPrincipal(conv)">
               <img
                 [src]="obtenerImagenPrincipal(conv)"
-                [alt]="conv.titulo"
+                [alt]="conv.titulo || 'Convocatoria I.E.M. La Victoria'"
                 loading="lazy"
                 decoding="async"
                 (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
@@ -206,12 +206,12 @@
       </div>
 
       <div class="row g-4" id="contenedor-celebraciones">
-        <div class="col-md-4 d-flex" *ngFor="let cel of celebraciones">
+        <div class="col-md-4 d-flex" *ngFor="let cel of celebraciones; trackBy: trackByPublicacionId">
           <article class="news-card w-100 shadow-sm d-flex flex-column">
             <div class="news-img-wrapper" *ngIf="obtenerImagenPrincipal(cel)">
               <img
                 [src]="obtenerImagenPrincipal(cel)"
-                [alt]="cel.titulo"
+                [alt]="cel.titulo || 'Celebración I.E.M. La Victoria'"
                 loading="lazy"
                 decoding="async"
                 (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
@@ -228,6 +228,128 @@
             </div>
           </article>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+        VIDEOS Y REDES SOCIALES (FRANJA COMPACTA EN INICIO)
+        ========================================================= -->
+  <section class="section py-5 bg-transparent seccion-videos-inicio" id="videos-redes" aria-labelledby="titulo-videos-inicio">
+    <div class="container">
+      <div class="videos-header">
+        <div>
+          <span class="videos-eyebrow">Vida escolar en redes</span>
+          <h2 id="titulo-videos-inicio" class="section-title fw-bold videos-titulo">
+            VIDEOS Y MOMENTOS DESTACADOS
+          </h2>
+          <p class="section-subtitle text-muted videos-subtitulo">
+            Reels, crónicas y transmisiones de TikTok, Instagram, Facebook y YouTube.
+          </p>
+        </div>
+
+        <div class="videos-filtros" role="tablist" aria-label="Filtrar videos por red social">
+          <button
+            type="button"
+            role="tab"
+            class="filtro-btn"
+            [class.is-active]="redActiva() === 'todos'"
+            [attr.aria-selected]="redActiva() === 'todos'"
+            (click)="seleccionarRed('todos')"
+          >
+            Todos
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="filtro-btn"
+            [class.is-active]="redActiva() === 'tiktok'"
+            [attr.aria-selected]="redActiva() === 'tiktok'"
+            (click)="seleccionarRed('tiktok')"
+          >
+            TikTok
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="filtro-btn"
+            [class.is-active]="redActiva() === 'instagram'"
+            [attr.aria-selected]="redActiva() === 'instagram'"
+            (click)="seleccionarRed('instagram')"
+          >
+            Instagram
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="filtro-btn"
+            [class.is-active]="redActiva() === 'facebook'"
+            [attr.aria-selected]="redActiva() === 'facebook'"
+            (click)="seleccionarRed('facebook')"
+          >
+            Facebook
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="filtro-btn"
+            [class.is-active]="redActiva() === 'youtube'"
+            [attr.aria-selected]="redActiva() === 'youtube'"
+            (click)="seleccionarRed('youtube')"
+          >
+            YouTube
+          </button>
+        </div>
+      </div>
+
+      <ng-container *ngIf="videosFiltrados() as listaVideos">
+        <div class="videos-franja" role="list" *ngIf="listaVideos.length > 0">
+          <article
+            class="video-tile"
+            *ngFor="let video of listaVideos; trackBy: trackByVideoId"
+            [class.is-horizontal]="video.plataforma === 'youtube' || video.plataforma === 'facebook'"
+            role="listitem"
+          >
+            <button
+              type="button"
+              class="video-tile-btn"
+              (click)="abrirVideo(video)"
+              [attr.aria-label]="'Ver video: ' + video.titulo"
+            >
+              <img
+                class="video-thumb"
+                [src]="video.miniaturaUrl || 'assets/Img/PRIMERA.jpg'"
+                [alt]="video.titulo"
+                loading="lazy"
+                decoding="async"
+                (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
+              >
+
+              <span class="video-red-badge" [attr.data-red]="video.plataforma">
+                {{ etiquetaRed(video.plataforma) }}
+              </span>
+
+              <span class="video-play-overlay" aria-hidden="true">
+                <span class="video-play-circulo">▶</span>
+              </span>
+
+              <div class="video-caption">
+                <p class="video-caption-titulo">{{ video.titulo }}</p>
+                <span class="video-caption-fecha" *ngIf="video.fecha">{{ video.fecha }}</span>
+              </div>
+            </button>
+          </article>
+        </div>
+
+        <div class="videos-vacio" *ngIf="listaVideos.length === 0">
+          <p class="mb-0">No hay videos publicados en esta red por el momento.</p>
+        </div>
+      </ng-container>
+
+      <div class="videos-footer-acciones">
+        <a class="btn-ver-mas-videos" [routerLink]="['/publicaciones']" [queryParams]="{ tipo: 'video' }">
+          Ver todas las publicaciones y videos
+        </a>
       </div>
     </div>
   </section>
@@ -333,7 +455,7 @@
 
         <div class="lugares-pista" id="lugaresPista" [style.transform]="'translateX(-' + (indiceLugar * 100) + '%)'">
           <ng-container *ngIf="instalaciones && instalaciones.length > 0; else instalacionesRespaldo">
-            <div class="lugares-slide position-relative" *ngFor="let inst of instalaciones">
+            <div class="lugares-slide position-relative" *ngFor="let inst of instalaciones; let i = index; trackBy: trackByPublicacionId">
               <img
                 [src]="inst.imagen || inst.url"
                 [alt]="inst.titulo?.trim() || 'Instalaciones de la I.E.M. La Victoria'"
@@ -414,5 +536,68 @@
       </div>
     </div>
   </section>
+
+  <!-- =========================================================
+        MODAL VISOR DE VIDEO (TIKTOK, IG, FB, YOUTUBE)
+        ========================================================= -->
+  <ng-container *ngIf="videoSeleccionado() as actual">
+    <div
+      class="video-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="actual.titulo"
+      (click)="cerrarModal()"
+    >
+      <div class="video-modal-card" (click)="$event.stopPropagation()">
+        <button
+          type="button"
+          class="video-modal-cerrar"
+          (click)="cerrarModal()"
+          aria-label="Cerrar visor de video"
+        >
+          ✕
+        </button>
+
+        <div class="video-modal-media">
+          <iframe
+            *ngIf="actual.embedUrlSegura; else posterVideo"
+            class="video-modal-iframe"
+            [src]="actual.embedUrlSegura"
+            title="Reproductor de video"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen
+          ></iframe>
+
+          <ng-template #posterVideo>
+            <img
+              class="video-modal-poster"
+              [src]="actual.miniaturaUrl || 'assets/Img/PRIMERA.jpg'"
+              [alt]="actual.titulo"
+            >
+          </ng-template>
+        </div>
+
+        <aside class="video-modal-info">
+          <span class="video-red-badge video-red-badge--inline" [attr.data-red]="actual.plataforma">
+            {{ etiquetaRed(actual.plataforma) }}
+          </span>
+          <h3 class="video-modal-titulo">{{ actual.titulo }}</h3>
+          <p class="video-modal-fecha" *ngIf="actual.fecha">{{ actual.fecha }}</p>
+          <p class="video-modal-descripcion" *ngIf="actual.descripcion">{{ actual.descripcion }}</p>
+
+          <div class="video-modal-acciones">
+            <a
+              class="btn-abrir-red"
+              [href]="actual.urlOriginal"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Abrir en {{ etiquetaRed(actual.plataforma) }} ↗
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </ng-container>
 
 </div>

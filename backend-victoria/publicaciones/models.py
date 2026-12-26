@@ -226,3 +226,60 @@ class TalentoHumano(models.Model):
 
     def __str__(self):
         return f"{self.nombre} — {self.cargo}"
+
+
+class VideoRedSocial(models.Model):
+    PLATAFORMA_CHOICES = [
+        ('tiktok', 'TikTok'),
+        ('instagram', 'Instagram'),
+        ('facebook', 'Facebook'),
+        ('youtube', 'YouTube'),
+    ]
+
+    titulo = models.CharField(
+        max_length=180,
+        verbose_name="Título del video",
+    )
+    descripcion = models.TextField(
+        blank=True,
+        default='',
+        verbose_name="Descripción corta",
+    )
+    fecha = models.CharField(
+        max_length=80,
+        blank=True,
+        default='',
+        verbose_name="Fecha o etiqueta",
+    )
+    plataforma = models.CharField(
+        max_length=20,
+        choices=PLATAFORMA_CHOICES,
+        default='youtube',
+        verbose_name="Plataforma",
+    )
+    url_original = models.URLField(
+        verbose_name="Enlace original del video",
+    )
+    miniatura = models.ImageField(
+        upload_to='videos_redes/',
+        blank=True,
+        null=True,
+        verbose_name="Miniatura (opcional)",
+    )
+    orden = models.PositiveIntegerField(
+        default=0,
+        verbose_name="Orden de aparición",
+    )
+    activo = models.BooleanField(
+        default=True,
+        verbose_name="¿Mostrar en inicio?",
+    )
+    fecha_creacion = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Video de Red Social"
+        verbose_name_plural = "Videos de Redes Sociales"
+        ordering = ['orden', '-fecha_creacion', '-id']
+
+    def __str__(self):
+        return f"{self.titulo} ({self.get_plataforma_display()})"

@@ -45,6 +45,11 @@
             (click)="cambiarModo('documentos')">
       📄 Documentos Institucionales
     </button>
+    <button type="button" class="admin-tab-btn"
+            [class.active]="modoGestion === 'videos'"
+            (click)="cambiarModo('videos')">
+      🎬 Videos y Momentos Destacados
+    </button>
   </div>
 
   <!-- ========================================================= -->
@@ -96,6 +101,53 @@
         <div class="mb-4">
           <label for="descPub" class="admin-label">Descripción Corta (Vista previa en tarjeta):</label>
           <textarea id="descPub" class="form-control" rows="2" [(ngModel)]="publicacion.descripcion" name="descripcion" placeholder="Resumen breve y llamativo que aparecerá en la página principal..." required></textarea>
+        </div>
+
+        <!-- OPCIONAL: Video de Redes Sociales (Plataforma + URL) -->
+        <div class="mb-4 p-3 rounded border bg-light">
+          <div class="d-flex align-items-center gap-2 mb-3">
+            <span class="fs-5">🎬</span>
+            <div>
+              <h6 class="mb-0 fw-bold text-dark">Video de Red Social (Opcional)</h6>
+              <small class="text-muted">Si no necesitas video aquí, déjalo vacío y sube solo imágenes. Para agregar videos dedicados a Inicio, usa la pestaña <strong>Videos y Momentos Destacados</strong>.</small>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <!-- Selector de Plataforma -->
+            <div class="col-md-4">
+              <label for="videoPlataformaPub" class="admin-label">Red Social / Plataforma:</label>
+              <select
+                id="videoPlataformaPub"
+                class="form-select"
+                [(ngModel)]="publicacion.video_plataforma"
+                name="video_plataforma"
+              >
+                <option value="">-- Ninguna / Detectar automático --</option>
+                <option value="youtube">▶️ YouTube</option>
+                <option value="tiktok">🎵 TikTok</option>
+                <option value="instagram">📸 Instagram</option>
+                <option value="facebook">📘 Facebook</option>
+              </select>
+            </div>
+
+            <!-- URL del Video -->
+            <div class="col-md-8">
+              <label for="videoUrlPub" class="admin-label">Enlace (URL) del Video:</label>
+              <input
+                type="url"
+                id="videoUrlPub"
+                class="form-control"
+                [(ngModel)]="publicacion.video_url"
+                name="video_url"
+                placeholder="https://www.youtube.com/watch?v=... | tiktok.com/... | instagram.com/... | facebook.com/..."
+              >
+            </div>
+          </div>
+
+          <div class="form-text mt-2 text-muted small">
+            💡 Si adjuntas imágenes abajo, la <strong>#1 Portada</strong> se usará automáticamente como miniatura del video.
+          </div>
         </div>
 
         <!-- Adjuntar Múltiples Imágenes y Contenedor Profesional con Drag & Drop -->
@@ -255,6 +307,9 @@
                   <strong class="table-title">{{ pub.titulo }}</strong>
                   <span *ngIf="pub.mostrarEnInicioAnuncio || pub.mostrar_en_inicio_anuncio" class="badge bg-success">
                     📢 Anuncio Inicio
+                  </span>
+                  <span *ngIf="pub.video_url || pub.videoUrl || pub.url_video" class="badge bg-primary">
+                    🎬 Video {{ pub.video_plataforma || pub.videoPlataforma ? '(' + (pub.video_plataforma || pub.videoPlataforma) + ')' : '' }}
                   </span>
                 </div>
                 <p class="table-desc text-muted mb-0">{{ pub.descripcion }}</p>
@@ -434,25 +489,19 @@
            (drop)="onDropSlide(i)"
            (dragend)="onDragEndSlide()">
 
-        <!-- Insignia de Orden -->
         <span class="admin-badge-index" [ngClass]="{'badge-portada': i === 0}">
           {{ i === 0 ? '⭐ #1 Portada' : '#' + (i + 1) }}
         </span>
 
-        <!-- Indicador visual de arrastre -->
         <div class="drag-handle" title="Mantén presionado para arrastrar">
           ⠿⠿
         </div>
 
-        <!-- Contenedor Miniatura Compacto -->
         <div class="admin-thumb-wrapper instalacion-thumb-compacta">
           <img [src]="obtenerUrlAbsoluta(slide.imagen)" alt="Slide Carrusel" class="admin-thumb-img" draggable="false">
         </div>
 
-        <!-- Botones de Acción: Mover (Izq / Der) y Eliminar Estilizado -->
         <div class="p-2 pt-2 mt-auto bg-white d-flex flex-column gap-2">
-
-          <!-- Botones para desplazar de lugar -->
           <div class="admin-card-actions">
             <button type="button" class="btn-action-move" (click)="moverSlide(i, -1)" [disabled]="i === 0" title="Mover a la izquierda">
               ← Izq
@@ -462,13 +511,11 @@
             </button>
           </div>
 
-          <!-- Botón para eliminar estilizado -->
           <div>
             <button type="button" class="btn-eliminar-slide" (click)="eliminarSlide(slide.id)">
               🗑️ Eliminar Diapositiva
             </button>
           </div>
-
         </div>
 
       </div>
@@ -536,7 +583,6 @@
                 <img [src]="item.url" alt="Vista previa instalación" class="admin-thumb-img" draggable="false">
               </div>
 
-              <!-- Título individual para esta imagen -->
               <div class="p-2 bg-white">
                 <label class="form-label small text-muted fw-bold mb-1">Título sobre imagen #{{ i + 1 }}:</label>
                 <input type="text"
@@ -976,6 +1022,122 @@
 
     <div class="alert alert-success mt-3 mb-0" *ngIf="mensajeDocumentos">{{ mensajeDocumentos }}</div>
     <div class="alert alert-danger mt-3 mb-0" *ngIf="errorDocumentos">{{ errorDocumentos }}</div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODO 6: VIDEOS Y MOMENTOS DESTACADOS (INICIO) -->
+  <!-- ========================================================= -->
+  <div class="admin-card" *ngIf="modoGestion === 'videos'">
+    <div class="admin-card-header mb-4">
+      <div class="header-icon-box" style="background-color: rgba(27, 94, 32, 0.12); color: #1b5e20;">
+        🎬
+      </div>
+      <div>
+        <h2 class="form-main-title">
+          {{ editandoVideoInicioId !== null ? '✏️ Editar Video de Inicio' : 'Videos y Momentos Destacados (Inicio)' }}
+        </h2>
+        <p class="form-main-subtitle">
+          Administra los videos de YouTube, TikTok, Instagram y Facebook que aparecen en la sección de Inicio.
+        </p>
+      </div>
+    </div>
+
+    <form (submit)="guardarVideoInicio($event)" class="mb-5 pb-4 border-bottom">
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label for="vidInicioTitulo" class="admin-label">Título del video *:</label>
+          <input id="vidInicioTitulo" type="text" class="form-control" [(ngModel)]="formVideoInicio.titulo" name="vidInicioTitulo" placeholder="Ej. Presentación Institucional I.E.M. La Victoria" required>
+        </div>
+        <div class="col-md-3">
+          <label for="vidInicioPlataforma" class="admin-label">Red social *:</label>
+          <select id="vidInicioPlataforma" class="form-select" [(ngModel)]="formVideoInicio.plataforma" name="vidInicioPlataforma" required>
+            <option value="youtube">▶️ YouTube</option>
+            <option value="tiktok">🎵 TikTok</option>
+            <option value="instagram">📸 Instagram</option>
+            <option value="facebook">📘 Facebook</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label for="vidInicioOrden" class="admin-label">Orden:</label>
+          <input id="vidInicioOrden" type="number" min="0" class="form-control" [(ngModel)]="formVideoInicio.orden" name="vidInicioOrden">
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-7">
+          <label for="vidInicioUrl" class="admin-label">URL del video *:</label>
+          <input id="vidInicioUrl" type="url" class="form-control" [(ngModel)]="formVideoInicio.url" name="vidInicioUrl" placeholder="https://www.youtube.com/watch?v=... | tiktok.com/... | instagram.com/... | facebook.com/..." required>
+        </div>
+        <div class="col-md-5">
+          <label for="vidInicioMiniaturaFile" class="admin-label">Miniatura (opcional — JPG/PNG/WebP):</label>
+          <input id="vidInicioMiniaturaFile" type="file" accept="image/*" class="form-control" (change)="onMiniaturaVideoInicioSeleccionada($event)">
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label for="vidInicioDesc" class="admin-label">Descripción breve (opcional):</label>
+        <input id="vidInicioDesc" type="text" class="form-control" [(ngModel)]="formVideoInicio.descripcion" name="vidInicioDesc" placeholder="Ej. Reels, crónicas y transmisiones de la comunidad victoriana">
+      </div>
+
+      <div class="form-check form-switch mb-4">
+        <input id="vidInicioActivo" type="checkbox" class="form-check-input" [(ngModel)]="formVideoInicio.activo" name="vidInicioActivo">
+        <label class="form-check-label fw-semibold" for="vidInicioActivo">Mostrar en la página de Inicio</label>
+      </div>
+
+      <div class="d-flex gap-3">
+        <button type="submit" class="btn-carrusel-action">
+          {{ editandoVideoInicioId !== null ? '💾 Actualizar Video de Inicio' : '➕ Agregar Video a Inicio' }}
+        </button>
+        <button type="button" class="btn-cancelar" *ngIf="editandoVideoInicioId !== null" (click)="cancelarEdicionVideoInicio()">
+          ❌ Cancelar
+        </button>
+      </div>
+    </form>
+
+    <h4 class="fw-bold mb-3 text-success">🎞️ Videos Configurados para Inicio ({{ videosInicioLista.length }})</h4>
+
+    <div *ngIf="videosInicioLista.length === 0" class="empty-state">
+      <div class="empty-icon">🎬</div>
+      <p class="text-muted fw-semibold">No hay videos agregados todavía.</p>
+    </div>
+
+    <div class="table-responsive" *ngIf="videosInicioLista.length > 0">
+      <table class="table admin-table align-middle">
+        <thead>
+          <tr>
+            <th style="width: 90px;">Portada</th>
+            <th>Video</th>
+            <th style="width: 130px;">Plataforma</th>
+            <th style="width: 90px;">Estado</th>
+            <th style="width: 190px; text-align: center;">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let vid of videosInicioLista">
+            <td>
+              <img *ngIf="vid.miniatura" [src]="obtenerUrlAbsoluta(vid.miniatura)" [alt]="vid.titulo" class="table-thumbnail shadow-sm">
+              <span *ngIf="!vid.miniatura" class="badge bg-secondary">Sin foto</span>
+            </td>
+            <td>
+              <strong class="table-title">{{ vid.titulo }}</strong>
+              <div class="small text-muted text-truncate" style="max-width: 420px;">{{ vid.url }}</div>
+            </td>
+            <td><span class="badge bg-primary text-uppercase">{{ vid.plataforma }}</span></td>
+            <td>
+              <span class="badge" [ngClass]="vid.activo !== false ? 'bg-success' : 'bg-secondary'">
+                {{ vid.activo !== false ? 'Activo' : 'Oculto' }}
+              </span>
+            </td>
+            <td class="text-center">
+              <div class="d-flex justify-content-center gap-2">
+                <button type="button" class="btn-editar" (click)="editarVideoInicio(vid)">✏️ Editar</button>
+                <button type="button" class="btn-eliminar" (click)="eliminarVideoInicio(vid.id)">🗑️ Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
 </div>

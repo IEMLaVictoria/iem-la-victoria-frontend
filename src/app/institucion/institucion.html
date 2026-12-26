@@ -246,7 +246,7 @@
                 </div>
               </div>
 
-              <span class="himno-audio-badge" [class.is-active]="reproduciendoHimno" aria-live="polite">
+              <span class="himno-audio-badge" [class.is-active]="reproduciendoHimno">
                 <i class="fa-solid" [ngClass]="reproduciendoHimno ? 'fa-volume-high' : 'fa-file-audio'" aria-hidden="true"></i>
                 {{ reproduciendoHimno ? 'Reproduciendo' : 'Audio · MP3' }}
               </span>
@@ -312,74 +312,24 @@
           <div class="organigrama-toolbar">
             <span class="organigrama-toolbar-info">
               <i class="fa-solid fa-sitemap" aria-hidden="true"></i>
-              <span *ngIf="!(estaPantallaCompleta || pantallaCompletaFallback)">
-                Diagrama ajustado al ancho disponible · Use pantalla completa para ver en detalle
-              </span>
-              <span *ngIf="estaPantallaCompleta || pantallaCompletaFallback">
-                Deslice con el dedo o use los botones para recorrer y acercar el organigrama
-              </span>
+              Diagrama ajustado al ancho disponible · Use pantalla completa para ver en detalle
             </span>
-
-            <div class="organigrama-toolbar-acciones">
-              <div
-                class="org-zoom-controls"
-                *ngIf="estaPantallaCompleta || pantallaCompletaFallback"
-                aria-label="Controles de zoom del organigrama"
-              >
-                <button
-                  type="button"
-                  class="btn-zoom-org"
-                  (click)="cambiarZoomOrganigrama(-0.2)"
-                  aria-label="Alejar organigrama"
-                >
-                  <i class="fa-solid fa-minus" aria-hidden="true"></i>
-                </button>
-                <span class="org-zoom-valor" aria-live="polite">{{ (zoomOrganigrama * 100) | number:'1.0-0' }}%</span>
-                <button
-                  type="button"
-                  class="btn-zoom-org"
-                  (click)="cambiarZoomOrganigrama(0.2)"
-                  aria-label="Acercar organigrama"
-                >
-                  <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                </button>
-                <button
-                  type="button"
-                  class="btn-zoom-org btn-zoom-reset"
-                  (click)="restablecerZoomOrganigrama()"
-                  aria-label="Restablecer zoom al 100%"
-                >
-                  100%
-                </button>
-              </div>
-
-              <button
-                type="button"
-                class="btn-fullscreen-org"
-                [attr.aria-pressed]="estaPantallaCompleta || pantallaCompletaFallback"
-                (click)="togglePantallaCompleta()"
-              >
-                <i
-                  class="fa-solid"
-                  [ngClass]="(estaPantallaCompleta || pantallaCompletaFallback) ? 'fa-compress' : 'fa-expand'"
-                  aria-hidden="true"
-                ></i>
-                {{ (estaPantallaCompleta || pantallaCompletaFallback) ? 'Salir' : 'Pantalla completa' }}
-              </button>
-            </div>
+            <button
+              type="button"
+              class="btn-fullscreen-org"
+              [attr.aria-pressed]="estaPantallaCompleta || pantallaCompletaFallback"
+              (click)="togglePantallaCompleta()"
+            >
+              <i
+                class="fa-solid"
+                [ngClass]="(estaPantallaCompleta || pantallaCompletaFallback) ? 'fa-compress' : 'fa-expand'"
+                aria-hidden="true"
+              ></i>
+              {{ (estaPantallaCompleta || pantallaCompletaFallback) ? 'Salir de pantalla completa' : 'Pantalla completa' }}
+            </button>
           </div>
 
-          <div
-            class="organigrama-stage"
-            #organigramaStage
-            [class.is-pannable]="estaPantallaCompleta || pantallaCompletaFallback"
-            [class.is-dragging]="arrastrandoOrganigrama"
-            (pointerdown)="onOrgPointerDown($event)"
-            (pointermove)="onOrgPointerMove($event)"
-            (pointerup)="onOrgPointerUp($event)"
-            (pointercancel)="onOrgPointerUp($event)"
-            (pointerleave)="onOrgPointerUp($event)"
-          >
+          <div class="organigrama-stage" #organigramaStage>
             <div class="organigrama-sheet">
               <header class="organigrama-header">
                 <div class="organigrama-escudo-box">
@@ -498,7 +448,6 @@
                 [src]="persona.foto || obtenerFotoPorDefecto(persona.genero_avatar)"
                 [alt]="'Fotografía de ' + persona.nombre"
                 class="th-foto"
-                loading="lazy"
                 decoding="async"
                 (error)="onErrorFotoTalento($event, persona)"
               />
@@ -522,9 +471,7 @@
                 <i class="fa-solid fa-arrow-up-right-from-square th-link-icon" aria-hidden="true"></i>
               </a>
               <ng-template #soloNombre>
-                <div class="th-enlace-nombre th-enlace-nombre--estatico">
-                  <h4 class="th-nombre">{{ persona.nombre }}</h4>
-                </div>
+                <h4 class="th-nombre">{{ persona.nombre }}</h4>
               </ng-template>
 
               <ul class="th-desc-lista" *ngIf="formatearDescripcionGuiones(persona.descripcion).length > 0">
@@ -561,7 +508,7 @@
         </p>
 
         <div class="docs-grid">
-          <article class="doc-card" *ngFor="let doc of documentosInstitucionales; trackBy: trackByDocumento">
+          <article class="doc-card" *ngFor="let doc of documentosInstitucionales">
             <div class="doc-icon-circulo" aria-hidden="true">
               {{ doc.emoji }}
             </div>

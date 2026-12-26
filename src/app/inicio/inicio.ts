@@ -6,21 +6,37 @@ import {
   OnDestroy,
   HostListener,
   NgZone,
-  inject
+  computed,
+  inject,
+  signal
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { RouterLink, Router, ActivatedRoute, NavigationEnd } from '@angular/router';
 import { Subscription, catchError, filter, of, timeout } from 'rxjs';
 import { PublicacionesService } from '../services/publicaciones.service';
 
 export type DocumentoInstitucionalId = 'manual' | 'pei' | 'siee' | 'pmi';
+export type PlataformaVideo = 'tiktok' | 'instagram' | 'facebook' | 'youtube';
+export type FiltroPlataformaVideo = 'todos' | PlataformaVideo;
 
 export interface EnlacesDocumentosInstitucionales {
   manual: string;
   pei: string;
   siee: string;
   pmi: string;
+}
+
+export interface VideoRedSocial {
+  id: string | number;
+  titulo: string;
+  descripcion?: string;
+  fecha?: string;
+  plataforma: PlataformaVideo;
+  urlOriginal: string;
+  miniaturaUrl?: string;
+  embedUrlSegura?: SafeResourceUrl | null;
 }
 
 @Component({
@@ -34,12 +50,14 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly pubService = inject(PublicacionesService);
+  private readonly sanitizer = inject(DomSanitizer);
   private readonly ngZone = inject(NgZone);
   private readonly cdr = inject(ChangeDetectorRef);
 
   private readonly CACHE_CARRUSEL_KEY = 'iem_carrusel_cache_v1';
   private readonly CACHE_PUBS_KEY = 'iem_publicaciones_cache_v1';
   private readonly CACHE_DOCUMENTOS_ENLACES_KEY = 'iem_documentos_enlaces_v1';
+  private readonly CACHE_VIDEOS_KEY = 'iem_videos_redes_cache_v1';
   private readonly REQUEST_TIMEOUT_MS = 15000;
   private readonly TICK_MS = 100;
   private readonly PASO_PROGRESO = 2; // 100 / 2 * 100ms = 5s por slide
@@ -66,6 +84,19 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   comunicados: any[] = [];
   convocatorias: any[] = [];
   celebraciones: any[] = [];
+
+  // --- VIDEOS Y REDES SOCIALES (SIGNALS PARA inicio.html) ---
+  private readonly videosSignal = signal<VideoRedSocial[]>(this.obtenerVideosIniciales());
+  readonly redActiva = signal<FiltroPlataformaVideo>('todos');
+  readonly videoSeleccionado = signal<VideoRedSocial | null>(null);
+
+  readonly videosFiltrados = computed(() => {
+    const filtro = this.redActiva();
+    const lista = this.videosSignal();
+    const filtrados =
+      filtro === 'todos' ? lista : lista.filter((v) => v.plataforma === filtro);
+    return filtrados.slice(0, 5);
+  });
 
   // --- ENLACES DE DOCUMENTOS INSTITUCIONALES ---
   enlacesDocumentos: EnlacesDocumentosInstitucionales = {
@@ -106,6 +137,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit(): void {
     this.cargarEnlacesDocumentos();
+    this.cargarVideosDesdeServidor();
 
     if (typeof window !== 'undefined') {
       window.addEventListener('instalacionesActualizadas', this.onInstalacionesActualizadas);
@@ -159,6 +191,210 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       document.removeEventListener('visibilitychange', this.onVisibilityChange);
     }
     this.detenerAutoplays();
+  }
+
+  // =========================================================
+  // TRACKBY PARA *ngFor (REQUERIDO POR inicio.html)
+  // =========================================================
+  trackByPublicacionId(index: number, item: any): string | number {
+    return item?.id ?? item?.imagen ?? index;
+  }
+
+  // =========================================================
+  // VIDEOS Y REDES SOCIALES
+  // =========================================================
+  private obtenerVideosIniciales(): VideoRedSocial[] {
+    return [
+      {
+        id: 'yt-1',
+        titulo: 'Presentación institucional I.E.M. La Victoria',
+        descripcion: 'Recorrido por nuestra comunidad educativa y proyectos escolares.',
+        fecha: 'YouTube',
+        plataforma: 'youtube',
+        urlOriginal: 'https://www.youtube.com/',
+        miniaturaUrl: 'assets/Img/PRIMERA.jpg'
+      },
+      {
+        id: 'ig-1',
+        titulo: 'Momentos en el aula y actividades estudiantiles',
+        descripcion: 'Resumen visual de nuestras jornadas en Instagram.',
+        fecha: 'Instagram',
+        plataforma: 'instagram',
+        urlOriginal: 'https://www.instagram.com/',
+        miniaturaUrl: 'assets/Img/SEGUNDA.jpg'
+      },
+      {
+        id: 'tt-1',
+        titulo: 'Vida victoriana en formato corto',
+        descripcion: 'Crónicas rápidas de estudiantes y docentes.',
+        fecha: 'TikTok',
+        plataforma: 'tiktok',
+        urlOriginal: 'https://www.tiktok.com/',
+        miniaturaUrl: 'assets/Img/TERCERA.jpg'
+      },
+      {
+        id: 'fb-1',
+        titulo: 'Transmisiones y eventos comunitarios',
+        descripcion: 'Cobertura de actos cívicos y encuentros con familias.',
+        fecha: 'Facebook',
+        plataforma: 'facebook',
+        urlOriginal: 'https://www.facebook.com/',
+        miniaturaUrl: 'assets/Img/CUARTA.jpg'
+      }
+    ];
+  }
+
+  private cargarVideosDesdeServidor(): void {
+    const cached = this.leerCache<any[]>(this.CACHE_VIDEOS_KEY);
+    if (Array.isArray(cached) && cached.length > 0) {
+      this.videosSignal.set(cached.map((item, idx) => this.normalizarVideo(item, idx)));
+    }
+
+    const svc: any = this.pubService;
+    if (typeof svc.obtenerVideosRedes !== 'function') return;
+
+    svc
+      .obtenerVideosRedes()
+      .pipe(
+        timeout(this.REQUEST_TIMEOUT_MS),
+        catchError((err: any) => {
+          console.warn('Videos redes: usando caché o respaldo:', err);
+          return of(null);
+        })
+      )
+      .subscribe((response: any) => {
+        if (!response) return;
+        const data = Array.isArray(response) ? response : (response?.results || []);
+        if (data.length === 0) return;
+
+        const normalizados = data.map((item: any, idx: number) =>
+          this.normalizarVideo(item, idx)
+        );
+        this.guardarCache(this.CACHE_VIDEOS_KEY, data);
+        this.videosSignal.set(normalizados);
+        this.cdr.detectChanges();
+      });
+  }
+
+  private normalizarVideo(raw: any, index: number): VideoRedSocial {
+    const urlOriginal = (
+      raw?.urlOriginal ||
+      raw?.video_url ||
+      raw?.url ||
+      raw?.enlace ||
+      'https://www.youtube.com/'
+    ).toString().trim();
+
+    const plataforma = this.detectarPlataforma(raw?.plataforma, urlOriginal);
+    const miniaturaRaw = (
+      raw?.miniaturaUrl ||
+      raw?.miniatura_url ||
+      raw?.miniatura ||
+      raw?.imagen ||
+      ''
+    ).toString().trim();
+
+    const miniaturaUrl = miniaturaRaw
+      ? this.obtenerUrlAbsoluta(miniaturaRaw)
+      : 'assets/Img/PRIMERA.jpg';
+
+    return {
+      id: raw?.id ?? `video-${index}`,
+      titulo: (raw?.titulo || 'Video institucional').toString().trim(),
+      descripcion: (raw?.descripcion || '').toString().trim(),
+      fecha: (raw?.fecha || raw?.fecha_texto || '').toString().trim(),
+      plataforma,
+      urlOriginal,
+      miniaturaUrl,
+      embedUrlSegura: this.construirEmbedSeguro(plataforma, urlOriginal)
+    };
+  }
+
+  private detectarPlataforma(rawPlataforma: any, url: string): PlataformaVideo {
+    const p = (rawPlataforma || '').toString().toLowerCase();
+    if (p === 'tiktok' || p === 'instagram' || p === 'facebook' || p === 'youtube') {
+      return p;
+    }
+    const u = url.toLowerCase();
+    if (u.includes('tiktok.com')) return 'tiktok';
+    if (u.includes('instagram.com')) return 'instagram';
+    if (u.includes('facebook.com') || u.includes('fb.watch')) return 'facebook';
+    return 'youtube';
+  }
+
+  private construirEmbedSeguro(
+    plataforma: PlataformaVideo,
+    url: string
+  ): SafeResourceUrl | null {
+    const limpia = url.trim();
+    if (!/^https?:\/\//i.test(limpia)) return null;
+
+    let embedUrl = '';
+
+    if (plataforma === 'youtube') {
+      const match = limpia.match(
+        /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i
+      );
+      if (match?.[1]) {
+        embedUrl = `https://www.youtube.com/embed/${match[1]}`;
+      }
+    } else if (plataforma === 'tiktok') {
+      const match = limpia.match(/\/video\/(\d+)/i);
+      if (match?.[1]) {
+        embedUrl = `https://www.tiktok.com/player/v1/${match[1]}`;
+      }
+    } else if (plataforma === 'facebook') {
+      embedUrl = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(limpia)}&show_text=false`;
+    } else if (plataforma === 'instagram') {
+      const match = limpia.match(/instagram\.com\/(?:reel|p|tv)\/([A-Za-z0-9_-]+)/i);
+      if (match?.[1]) {
+        embedUrl = `https://www.instagram.com/reel/${match[1]}/embed`;
+      }
+    }
+
+    return embedUrl ? this.sanitizer.bypassSecurityTrustResourceUrl(embedUrl) : null;
+  }
+
+  seleccionarRed(red: FiltroPlataformaVideo): void {
+    this.redActiva.set(red);
+  }
+
+  etiquetaRed(plataforma: PlataformaVideo): string {
+    switch (plataforma) {
+      case 'tiktok':
+        return 'TikTok';
+      case 'instagram':
+        return 'Instagram';
+      case 'facebook':
+        return 'Facebook';
+      case 'youtube':
+        return 'YouTube';
+    }
+  }
+
+  trackByVideoId(_index: number, video: VideoRedSocial): string | number {
+    return video.id;
+  }
+
+  abrirVideo(video: VideoRedSocial): void {
+    const enriquecido: VideoRedSocial = {
+      ...video,
+      embedUrlSegura:
+        video.embedUrlSegura ??
+        this.construirEmbedSeguro(video.plataforma, video.urlOriginal)
+    };
+    this.videoSeleccionado.set(enriquecido);
+  }
+
+  cerrarModal(): void {
+    this.videoSeleccionado.set(null);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.videoSeleccionado()) {
+      this.cerrarModal();
+    }
   }
 
   // =========================================================
