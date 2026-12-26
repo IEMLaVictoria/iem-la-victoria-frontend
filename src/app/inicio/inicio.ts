@@ -131,6 +131,18 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     });
   };
 
+  private readonly onStorageSync = (event: StorageEvent) => {
+    if (!event.key) return;
+    if (event.key === this.CACHE_DOCUMENTOS_ENLACES_KEY) {
+      this.onDocumentosEnlacesActualizados();
+    } else if (
+      event.key === this.CACHE_VIDEOS_KEY ||
+      event.key === this.CACHE_VIDEOS_INICIO_KEY
+    ) {
+      this.onVideosActualizados();
+    }
+  };
+
   private readonly onVisibilityChange = () => {
     if (typeof document === 'undefined') return;
     if (document.hidden) {
@@ -154,7 +166,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         this.onDocumentosEnlacesActualizados
       );
       window.addEventListener('iem_videos_inicio_actualizados', this.onVideosActualizados);
-      window.addEventListener('storage', this.onDocumentosEnlacesActualizados);
+      window.addEventListener('storage', this.onStorageSync);
     }
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', this.onVisibilityChange);
@@ -195,7 +207,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         this.onDocumentosEnlacesActualizados
       );
       window.removeEventListener('iem_videos_inicio_actualizados', this.onVideosActualizados);
-      window.removeEventListener('storage', this.onDocumentosEnlacesActualizados);
+      window.removeEventListener('storage', this.onStorageSync);
     }
     if (typeof document !== 'undefined') {
       document.removeEventListener('visibilitychange', this.onVisibilityChange);
@@ -404,13 +416,19 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   abrirVideo(video: VideoRedSocial): void {
     const urlLimpia = (video.urlOriginal || '').trim();
     const plataforma = this.detectarPlataforma(video.plataforma, urlLimpia);
-    const enriquecido: VideoRedSocial = {
+    const mismaUrlYRed =
+      video.plataforma === plataforma && video.urlOriginal === urlLimpia;
+    const embedUrlSegura =
+      mismaUrlYRed && video.embedUrlSegura !== undefined
+        ? video.embedUrlSegura
+        : this.construirEmbedSeguro(plataforma, urlLimpia);
+
+    this.videoSeleccionado.set({
       ...video,
       urlOriginal: urlLimpia,
       plataforma,
-      embedUrlSegura: this.construirEmbedSeguro(plataforma, urlLimpia)
-    };
-    this.videoSeleccionado.set(enriquecido);
+      embedUrlSegura
+    });
   }
 
   cerrarModal(): void {

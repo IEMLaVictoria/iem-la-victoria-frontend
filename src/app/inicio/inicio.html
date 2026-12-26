@@ -581,9 +581,11 @@
         </div>
 
         <aside class="video-modal-info">
-          <span class="video-red-badge video-red-badge--inline" [attr.data-red]="actual.plataforma">
-            {{ etiquetaRed(actual.plataforma) }}
-          </span>
+          <div class="video-modal-header">
+            <span class="video-red-badge video-red-badge--inline" [attr.data-red]="actual.plataforma">
+              {{ etiquetaRed(actual.plataforma) }}
+            </span>
+          </div>
           <h3 class="video-modal-titulo">{{ actual.titulo }}</h3>
           <p class="video-modal-fecha" *ngIf="actual.fecha">{{ actual.fecha }}</p>
           <p class="video-modal-descripcion" *ngIf="actual.descripcion">{{ actual.descripcion }}</p>
