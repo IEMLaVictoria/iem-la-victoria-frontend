@@ -58,6 +58,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   private readonly CACHE_PUBS_KEY = 'iem_publicaciones_cache_v1';
   private readonly CACHE_DOCUMENTOS_ENLACES_KEY = 'iem_documentos_enlaces_v1';
   private readonly CACHE_VIDEOS_KEY = 'iem_videos_redes_cache_v1';
+  private readonly CACHE_VIDEOS_INICIO_KEY = 'iem_videos_inicio_v1';
   private readonly REQUEST_TIMEOUT_MS = 15000;
   private readonly TICK_MS = 100;
   private readonly PASO_PROGRESO = 2; // 100 / 2 * 100ms = 5s por slide
@@ -123,6 +124,13 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     });
   };
 
+  private readonly onVideosActualizados = () => {
+    this.ngZone.run(() => {
+      this.cargarVideosDesdeServidor();
+      this.cdr.detectChanges();
+    });
+  };
+
   private readonly onVisibilityChange = () => {
     if (typeof document === 'undefined') return;
     if (document.hidden) {
@@ -145,6 +153,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         'iem_documentos_enlaces_actualizados',
         this.onDocumentosEnlacesActualizados
       );
+      window.addEventListener('iem_videos_inicio_actualizados', this.onVideosActualizados);
       window.addEventListener('storage', this.onDocumentosEnlacesActualizados);
     }
     if (typeof document !== 'undefined') {
@@ -185,6 +194,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         'iem_documentos_enlaces_actualizados',
         this.onDocumentosEnlacesActualizados
       );
+      window.removeEventListener('iem_videos_inicio_actualizados', this.onVideosActualizados);
       window.removeEventListener('storage', this.onDocumentosEnlacesActualizados);
     }
     if (typeof document !== 'undefined') {
@@ -245,9 +255,16 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private cargarVideosDesdeServidor(): void {
-    const cached = this.leerCache<any[]>(this.CACHE_VIDEOS_KEY);
+    const cachedInicio = this.leerCache<any[]>(this.CACHE_VIDEOS_INICIO_KEY);
+    const cachedRedes = this.leerCache<any[]>(this.CACHE_VIDEOS_KEY);
+    const cached =
+      Array.isArray(cachedInicio) && cachedInicio.length > 0
+        ? cachedInicio
+        : cachedRedes;
+
     if (Array.isArray(cached) && cached.length > 0) {
-      this.videosSignal.set(cached.map((item, idx) => this.normalizarVideo(item, idx)));
+      const activos = cached.filter((item) => item?.activo !== false);
+      this.videosSignal.set(activos.map((item, idx) => this.normalizarVideo(item, idx)));
     }
 
     const svc: any = this.pubService;
@@ -267,10 +284,12 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         const data = Array.isArray(response) ? response : (response?.results || []);
         if (data.length === 0) return;
 
-        const normalizados = data.map((item: any, idx: number) =>
+        const activos = data.filter((item: any) => item?.activo !== false);
+        const normalizados = activos.map((item: any, idx: number) =>
           this.normalizarVideo(item, idx)
         );
-        this.guardarCache(this.CACHE_VIDEOS_KEY, data);
+        this.guardarCache(this.CACHE_VIDEOS_KEY, activos);
+        this.guardarCache(this.CACHE_VIDEOS_INICIO_KEY, activos);
         this.videosSignal.set(normalizados);
         this.cdr.detectChanges();
       });
@@ -279,6 +298,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   private normalizarVideo(raw: any, index: number): VideoRedSocial {
     const urlOriginal = (
       raw?.urlOriginal ||
+      raw?.url_original ||
       raw?.video_url ||
       raw?.url ||
       raw?.enlace ||
@@ -311,32 +331,37 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private detectarPlataforma(rawPlataforma: any, url: string): PlataformaVideo {
-    const p = (rawPlataforma || '').toString().toLowerCase();
+    const p = (rawPlataforma || '').toString().toLowerCase().trim();
     if (p === 'tiktok' || p === 'instagram' || p === 'facebook' || p === 'youtube') {
       return p;
     }
     const u = url.toLowerCase();
-    if (u.includes('tiktok.com')) return 'tiktok';
+    if (u.includes('tiktok.com') || u.includes('vm.tiktok.com')) return 'tiktok';
     if (u.includes('instagram.com')) return 'instagram';
     if (u.includes('facebook.com') || u.includes('fb.watch')) return 'facebook';
     return 'youtube';
+  }
+
+  private extraerIdYoutube(url: string): string | null {
+    const match = url.match(
+      /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i
+    );
+    return match?.[1] ?? null;
   }
 
   private construirEmbedSeguro(
     plataforma: PlataformaVideo,
     url: string
   ): SafeResourceUrl | null {
-    const limpia = url.trim();
+    const limpia = (url || '').trim();
     if (!/^https?:\/\//i.test(limpia)) return null;
 
     let embedUrl = '';
 
     if (plataforma === 'youtube') {
-      const match = limpia.match(
-        /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i
-      );
-      if (match?.[1]) {
-        embedUrl = `https://www.youtube.com/embed/${match[1]}`;
+      const ytId = this.extraerIdYoutube(limpia);
+      if (ytId) {
+        embedUrl = `https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0`;
       }
     } else if (plataforma === 'tiktok') {
       const match = limpia.match(/\/video\/(\d+)/i);
@@ -377,11 +402,13 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   }
 
   abrirVideo(video: VideoRedSocial): void {
+    const urlLimpia = (video.urlOriginal || '').trim();
+    const plataforma = this.detectarPlataforma(video.plataforma, urlLimpia);
     const enriquecido: VideoRedSocial = {
       ...video,
-      embedUrlSegura:
-        video.embedUrlSegura ??
-        this.construirEmbedSeguro(video.plataforma, video.urlOriginal)
+      urlOriginal: urlLimpia,
+      plataforma,
+      embedUrlSegura: this.construirEmbedSeguro(plataforma, urlLimpia)
     };
     this.videoSeleccionado.set(enriquecido);
   }
@@ -503,6 +530,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   onWindowFocus(): void {
     this.cargarEnlacesDocumentos();
     this.cargarInstalacionesDesdeServidor();
+    this.cargarVideosDesdeServidor();
   }
 
   private extraerUrlCruda(obj: any): string {

@@ -563,7 +563,9 @@
             *ngIf="actual.embedUrlSegura; else posterVideo"
             class="video-modal-iframe"
             [src]="actual.embedUrlSegura"
-            title="Reproductor de video"
+            [title]="'Reproductor de ' + actual.titulo"
+            frameborder="0"
+            referrerpolicy="strict-origin-when-cross-origin"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowfullscreen
           ></iframe>
@@ -573,6 +575,7 @@
               class="video-modal-poster"
               [src]="actual.miniaturaUrl || 'assets/Img/PRIMERA.jpg'"
               [alt]="actual.titulo"
+              (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
             >
           </ng-template>
         </div>
