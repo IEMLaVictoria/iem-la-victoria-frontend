@@ -27,7 +27,11 @@ describe('Admin', () => {
     eliminarCarrusel: () => of({}),
     crearInstalacion: () => of({}),
     actualizarInstalacion: () => of({}),
-    eliminarInstalacion: () => of({})
+    eliminarInstalacion: () => of({}),
+    obtenerVideosRedes: () => of([]),
+    crearVideoRed: () => of({}),
+    actualizarVideoRed: () => of({}),
+    eliminarVideoRed: () => of({})
   };
 
   const notificacionServiceMock = {
@@ -112,5 +116,34 @@ describe('Admin', () => {
 
     component.limpiarEnlaceDocumento('manual');
     expect(component.enlacesDocumentos.manual).toBe('');
+  });
+
+  it('should detect mismatched video URL and selected platform', () => {
+    component.formVideoInicio.plataforma = 'facebook';
+    component.formVideoInicio.url = 'https://www.youtube.com/watch?v=6kqhQUsdLCM';
+    expect(component.urlNoCoincideConPlataforma()).toBe(true);
+
+    component.formVideoInicio.plataforma = 'youtube';
+    expect(component.urlNoCoincideConPlataforma()).toBe(false);
+  });
+
+  it('should trim whitespace when saving a video de inicio', () => {
+    component.formVideoInicio = {
+      titulo: '  Video Prueba  ',
+      descripcion: '  Descripción  ',
+      url: '  https://www.youtube.com/watch?v=6kqhQUsdLCM  ',
+      plataforma: 'youtube',
+      miniatura: '',
+      orden: 0,
+      activo: true
+    };
+
+    component.guardarVideoInicio(new Event('submit'));
+
+    const raw = localStorage.getItem('iem_videos_inicio_v1');
+    expect(raw).not.toBeNull();
+    const guardados = JSON.parse(raw as string);
+    expect(guardados[0].url).toBe('https://www.youtube.com/watch?v=6kqhQUsdLCM');
+    expect(guardados[0].titulo).toBe('Video Prueba');
   });
 });

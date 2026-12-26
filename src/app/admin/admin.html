@@ -139,6 +139,7 @@
                 id="videoUrlPub"
                 class="form-control"
                 [(ngModel)]="publicacion.video_url"
+                (ngModelChange)="publicacion.video_url = ($event || '').trim()"
                 name="video_url"
                 placeholder="https://www.youtube.com/watch?v=... | tiktok.com/... | instagram.com/... | facebook.com/..."
               >
@@ -1066,11 +1067,34 @@
       <div class="row g-3 mb-3">
         <div class="col-md-7">
           <label for="vidInicioUrl" class="admin-label">URL del video *:</label>
-          <input id="vidInicioUrl" type="url" class="form-control" [(ngModel)]="formVideoInicio.url" name="vidInicioUrl" placeholder="https://www.youtube.com/watch?v=... | tiktok.com/... | instagram.com/... | facebook.com/..." required>
+          <input
+            id="vidInicioUrl"
+            type="url"
+            class="form-control"
+            [(ngModel)]="formVideoInicio.url"
+            (ngModelChange)="formVideoInicio.url = ($event || '').trim()"
+            name="vidInicioUrl"
+            placeholder="https://www.youtube.com/watch?v=... | tiktok.com/... | instagram.com/... | facebook.com/..."
+            required
+          >
+          <div class="form-text text-warning" *ngIf="formVideoInicio.url && formVideoInicio.plataforma === 'facebook' && !formVideoInicio.url.toLowerCase().includes('facebook.com') && !formVideoInicio.url.toLowerCase().includes('fb.watch')">
+            ⚠️ Esta URL no parece ser de Facebook. Si es de YouTube, cambia la red social a <strong>YouTube</strong>.
+          </div>
+          <div class="form-text text-warning" *ngIf="formVideoInicio.url && formVideoInicio.plataforma === 'youtube' && !formVideoInicio.url.toLowerCase().includes('youtube.com') && !formVideoInicio.url.toLowerCase().includes('youtu.be')">
+            ⚠️ Esta URL no parece ser de YouTube.
+          </div>
         </div>
         <div class="col-md-5">
           <label for="vidInicioMiniaturaFile" class="admin-label">Miniatura (opcional — JPG/PNG/WebP):</label>
           <input id="vidInicioMiniaturaFile" type="file" accept="image/*" class="form-control" (change)="onMiniaturaVideoInicioSeleccionada($event)">
+          <div class="mt-2 d-flex align-items-center gap-2" *ngIf="previewMiniaturaVideoInicio || formVideoInicio.miniatura">
+            <img
+              [src]="previewMiniaturaVideoInicio || obtenerUrlAbsoluta(formVideoInicio.miniatura)"
+              alt="Vista previa miniatura"
+              class="table-thumbnail shadow-sm"
+            >
+            <small class="text-muted">Vista previa de portada</small>
+          </div>
         </div>
       </div>
 
@@ -1092,6 +1116,9 @@
           ❌ Cancelar
         </button>
       </div>
+
+      <div class="alert alert-success mt-3 mb-0" *ngIf="mensajeVideoInicio">{{ mensajeVideoInicio }}</div>
+      <div class="alert alert-danger mt-3 mb-0" *ngIf="errorVideoInicio">{{ errorVideoInicio }}</div>
     </form>
 
     <h4 class="fw-bold mb-3 text-success">🎞️ Videos Configurados para Inicio ({{ videosInicioLista.length }})</h4>
@@ -1120,7 +1147,7 @@
             </td>
             <td>
               <strong class="table-title">{{ vid.titulo }}</strong>
-              <div class="small text-muted text-truncate" style="max-width: 420px;">{{ vid.url }}</div>
+              <div class="small text-muted text-truncate" style="max-width: 420px;" [title]="vid.url">{{ vid.url }}</div>
             </td>
             <td><span class="badge bg-primary text-uppercase">{{ vid.plataforma }}</span></td>
             <td>
@@ -1144,9 +1171,9 @@
 
 <!-- Modal de Confirmación: ¿Deseas guardar los cambios? -->
 <div class="admin-modal-backdrop" *ngIf="mostrarModalCambiosPendientes">
-  <div class="admin-modal-card" role="dialog" aria-modal="true">
+  <div class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="modalCambiosTitulo">
     <div class="admin-modal-icon">💾</div>
-    <h4 class="admin-modal-title">¿Deseas guardar los cambios?</h4>
+    <h4 id="modalCambiosTitulo" class="admin-modal-title">¿Deseas guardar los cambios?</h4>
     <p class="admin-modal-text">
       Realizaste modificaciones en esta sección. ¿Quieres guardarlas antes de continuar?
     </p>

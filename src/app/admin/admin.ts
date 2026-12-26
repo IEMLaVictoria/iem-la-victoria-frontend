@@ -112,7 +112,9 @@ export class Admin implements OnInit, OnDestroy {
   videosInicioLista: VideoInicioItem[] = [];
   editandoVideoInicioId: number | string | null = null;
   archivoMiniaturaVideoInicio: File | null = null;
-  private previewMiniaturaVideoInicio: string = '';
+  previewMiniaturaVideoInicio: string = '';
+  mensajeVideoInicio: string = '';
+  errorVideoInicio: string = '';
 
   formVideoInicio = {
     titulo: '',
@@ -363,6 +365,26 @@ export class Admin implements OnInit, OnDestroy {
   // =========================================================
   // VIDEOS DE INICIO (VIDEOS Y MOMENTOS DESTACADOS)
   // =========================================================
+  urlNoCoincideConPlataforma(): boolean {
+    const url = (this.formVideoInicio.url || '').trim().toLowerCase();
+    const plataforma = this.formVideoInicio.plataforma;
+    if (!url || !plataforma) return false;
+
+    if (plataforma === 'youtube') {
+      return !url.includes('youtube.com') && !url.includes('youtu.be');
+    }
+    if (plataforma === 'facebook') {
+      return !url.includes('facebook.com') && !url.includes('fb.watch');
+    }
+    if (plataforma === 'tiktok') {
+      return !url.includes('tiktok.com') && !url.includes('vm.tiktok.com');
+    }
+    if (plataforma === 'instagram') {
+      return !url.includes('instagram.com');
+    }
+    return false;
+  }
+
   cargarVideosInicio(): void {
     let cache: VideoInicioItem[] = [];
     if (typeof localStorage !== 'undefined') {
@@ -381,20 +403,23 @@ export class Admin implements OnInit, OnDestroy {
       svc.obtenerVideosRedes().subscribe({
         next: (lista: any[]) => {
           if (Array.isArray(lista) && lista.length > 0) {
-            const normalizados: VideoInicioItem[] = lista.map((v, i) => ({
-              id: v.id ?? `api-${i}`,
-              titulo: v.titulo || 'Video institucional',
-              descripcion: v.descripcion || '',
-              url: v.url || v.video_url || '',
-              plataforma: (
-                v.plataforma ||
-                this.detectarPlataformaVideo(v.url || v.video_url || '') ||
-                'youtube'
-              ) as Exclude<PlataformaVideo, ''>,
-              miniatura: v.miniatura ? this.obtenerUrlAbsoluta(v.miniatura) : '',
-              orden: v.orden ?? i,
-              activo: v.activo !== false
-            }));
+            const normalizados: VideoInicioItem[] = lista.map((v, i) => {
+              const urlLimpia = String(v.url || v.url_original || v.video_url || '').trim();
+              return {
+                id: v.id ?? `api-${i}`,
+                titulo: v.titulo || 'Video institucional',
+                descripcion: v.descripcion || '',
+                url: urlLimpia,
+                plataforma: (
+                  v.plataforma ||
+                  this.detectarPlataformaVideo(urlLimpia) ||
+                  'youtube'
+                ) as Exclude<PlataformaVideo, ''>,
+                miniatura: v.miniatura ? this.obtenerUrlAbsoluta(v.miniatura) : '',
+                orden: v.orden ?? i,
+                activo: v.activo !== false
+              };
+            });
             this.videosInicioLista = normalizados.sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
             this.guardarCacheVideosInicio(this.videosInicioLista);
             this.cdr.detectChanges();
@@ -419,8 +444,14 @@ export class Admin implements OnInit, OnDestroy {
     const input = event.target as HTMLInputElement | null;
     const file = input?.files?.[0] ?? null;
     this.archivoMiniaturaVideoInicio = file;
+    this.errorVideoInicio = '';
     if (!file) {
       this.previewMiniaturaVideoInicio = '';
+      return;
+    }
+    if (!file.type.startsWith('image/')) {
+      this.errorVideoInicio = 'Selecciona un archivo de imagen válido (JPG, PNG o WebP).';
+      if (input) input.value = '';
       return;
     }
     const reader = new FileReader();
@@ -433,10 +464,15 @@ export class Admin implements OnInit, OnDestroy {
 
   guardarVideoInicio(event: Event): void {
     event.preventDefault();
+    this.mensajeVideoInicio = '';
+    this.errorVideoInicio = '';
+
     const titulo = (this.formVideoInicio.titulo || '').trim();
     const url = (this.formVideoInicio.url || '').trim();
     if (!titulo || !url || !this.esEnlaceSeguro(url)) {
-      this.notificacion.aviso('Ingresa un título y una URL válida (https:// o http://).');
+      const msg = 'Ingresa un título y una URL válida (https:// o http://).';
+      this.errorVideoInicio = msg;
+      this.notificacion.aviso(msg);
       return;
     }
 
@@ -468,29 +504,53 @@ export class Admin implements OnInit, OnDestroy {
     this.guardarCacheVideosInicio(this.videosInicioLista);
 
     const svc: any = this.pubService;
-    const payload = {
+    const payload: any = {
       titulo,
       descripcion: itemLocal.descripcion,
       url,
+      url_original: url,
       plataforma,
       orden,
       activo: itemLocal.activo
     };
 
+    let cuerpoEnvio: any = payload;
+    if (this.archivoMiniaturaVideoInicio) {
+      const fd = new FormData();
+      fd.append('titulo', titulo);
+      fd.append('descripcion', itemLocal.descripcion);
+      fd.append('url', url);
+      fd.append('url_original', url);
+      fd.append('plataforma', plataforma);
+      fd.append('orden', String(orden));
+      fd.append('activo', itemLocal.activo ? 'true' : 'false');
+      fd.append('miniatura', this.archivoMiniaturaVideoInicio);
+      cuerpoEnvio = fd;
+    }
+
     const req$ =
       this.editandoVideoInicioId !== null && typeof svc.actualizarVideoRed === 'function'
-        ? svc.actualizarVideoRed(this.editandoVideoInicioId, payload)
+        ? svc.actualizarVideoRed(this.editandoVideoInicioId, cuerpoEnvio)
         : typeof svc.crearVideoRed === 'function'
-          ? svc.crearVideoRed(payload)
+          ? svc.crearVideoRed(cuerpoEnvio)
           : null;
 
     if (req$) {
       req$.subscribe({
-        next: () => this.notificacion.exito('Video de Inicio guardado.'),
-        error: () => this.notificacion.info('Video guardado en la vista de Inicio.')
+        next: () => {
+          this.mensajeVideoInicio = 'Video de Inicio guardado en el servidor.';
+          this.notificacion.exito(this.mensajeVideoInicio);
+          this.cargarVideosInicio();
+        },
+        error: (err: any) => {
+          console.error('Error al guardar video en API:', err);
+          this.errorVideoInicio = 'Se guardó en la caché local, pero el servidor rechazó o no respondió al guardado.';
+          this.notificacion.info('Video guardado en la vista de Inicio.');
+        }
       });
     } else {
-      this.notificacion.exito('Video de Inicio guardado.');
+      this.mensajeVideoInicio = 'Video de Inicio guardado.';
+      this.notificacion.exito(this.mensajeVideoInicio);
     }
 
     this.cancelarEdicionVideoInicio();
@@ -500,10 +560,12 @@ export class Admin implements OnInit, OnDestroy {
     this.editandoVideoInicioId = vid.id;
     this.archivoMiniaturaVideoInicio = null;
     this.previewMiniaturaVideoInicio = '';
+    this.mensajeVideoInicio = '';
+    this.errorVideoInicio = '';
     this.formVideoInicio = {
       titulo: vid.titulo,
       descripcion: vid.descripcion || '',
-      url: vid.url,
+      url: (vid.url || '').trim(),
       plataforma: vid.plataforma || 'youtube',
       miniatura: vid.miniatura || '',
       orden: vid.orden ?? 0,
@@ -523,7 +585,9 @@ export class Admin implements OnInit, OnDestroy {
     if (typeof svc.eliminarVideoRed === 'function') {
       svc.eliminarVideoRed(id).subscribe({ next: () => {}, error: () => {} });
     }
-    this.notificacion.exito('Video eliminado de Inicio.');
+    this.mensajeVideoInicio = 'Video eliminado de Inicio.';
+    this.errorVideoInicio = '';
+    this.notificacion.exito(this.mensajeVideoInicio);
   }
 
   cancelarEdicionVideoInicio(): void {
