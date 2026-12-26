@@ -41,6 +41,7 @@ export interface VideoRedSocial {
   fecha?: string;
   plataforma: PlataformaVideo;
   urlOriginal: string;
+  urlCanonica?: string;
   miniaturaUrl?: string;
   embedUrlSegura?: SafeResourceUrl | null;
   cuentaHandle?: string;
@@ -346,6 +347,12 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       'https://www.youtube.com/'
     ).toString().trim();
 
+    const urlCanonica = (
+      raw?.urlCanonica ||
+      raw?.url_canonica ||
+      ''
+    ).toString().trim();
+
     const plataforma = this.detectarPlataforma(raw?.plataforma, urlOriginal);
     const miniaturaRaw = (
       raw?.miniaturaUrl ||
@@ -367,6 +374,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     ).toString().trim();
 
     const comentariosDestacados = this.normalizarComentarios(raw);
+    const urlParaEmbed = urlCanonica || urlOriginal;
 
     return {
       id: raw?.id ?? `video-${index}`,
@@ -375,8 +383,9 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       fecha: (raw?.fecha || raw?.fecha_texto || '').toString().trim(),
       plataforma,
       urlOriginal,
+      urlCanonica: urlCanonica || undefined,
       miniaturaUrl,
-      embedUrlSegura: this.construirEmbedSeguro(plataforma, urlOriginal),
+      embedUrlSegura: this.construirEmbedSeguro(plataforma, urlParaEmbed),
       cuentaHandle,
       comentariosDestacados: comentariosDestacados.length > 0 ? comentariosDestacados : undefined
     };
@@ -421,12 +430,15 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         embedUrl = `https://www.tiktok.com/player/v1/${match[1]}`;
       }
     } else if (plataforma === 'facebook') {
-      const esUrlFbValida =
-        /facebook\.com\/(watch|reel|share\/[vr]|.*\/videos\/)/i.test(limpia) ||
-        /fb\.watch\//i.test(limpia);
-      if (esUrlFbValida) {
-        embedUrl = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(limpia)}&show_text=false&width=720`;
+      if (/facebook\.com\/share\/[vr]\//i.test(limpia) || /fb\.watch\//i.test(limpia)) {
+        return null;
       }
+      const esUrlFbEmbebible =
+        /facebook\.com\/(watch\/?\?v=\d+|[^/]+\/videos\/\d+)/i.test(limpia);
+      if (!esUrlFbEmbebible) {
+        return null;
+      }
+      embedUrl = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(limpia)}&show_text=false&width=720`;
     } else if (plataforma === 'instagram') {
       const match = limpia.match(/instagram\.com\/(?:reel|p|tv)\/([A-Za-z0-9_-]+)/i);
       if (match?.[1]) {
@@ -460,15 +472,12 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
 
   abrirVideo(video: VideoRedSocial): void {
     const urlLimpia = (video.urlOriginal || '').trim();
+    const urlParaEmbed = (video.urlCanonica || urlLimpia).trim();
     const plataforma = this.detectarPlataforma(video.plataforma, urlLimpia);
-    const mismaUrlYRed =
-      video.plataforma === plataforma && video.urlOriginal === urlLimpia;
-    const embedUrlSegura =
-      mismaUrlYRed && video.embedUrlSegura !== undefined
-        ? video.embedUrlSegura
-        : this.construirEmbedSeguro(plataforma, urlLimpia);
+    const embedUrlSegura = this.construirEmbedSeguro(plataforma, urlParaEmbed);
 
-    this.forzarVistaPrevia.set(false);
+    // Facebook suele bloquear plugins/video.php con "Vídeo no disponible" en sesiones/URLs restringidas
+    this.forzarVistaPrevia.set(plataforma === 'facebook' || !embedUrlSegura);
     this.videoSeleccionado.set({
       ...video,
       urlOriginal: urlLimpia,

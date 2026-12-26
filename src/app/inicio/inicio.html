@@ -571,12 +571,17 @@
           ></iframe>
 
           <ng-template #posterVideo>
-            <img
-              class="video-modal-poster"
-              [src]="actual.miniaturaUrl || 'assets/Img/PRIMERA.jpg'"
-              [alt]="actual.titulo"
-              (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
-            >
+            <div class="video-modal-poster-wrap">
+              <img
+                class="video-modal-poster"
+                [src]="actual.miniaturaUrl || 'assets/Img/PRIMERA.jpg'"
+                [alt]="actual.titulo"
+                (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
+              >
+              <p class="video-modal-aviso" *ngIf="actual.plataforma === 'facebook'">
+                Este enlace de Facebook no permite reproducción embebida directa; usa «Abrir en Facebook ↗».
+              </p>
+            </div>
           </ng-template>
         </div>
 

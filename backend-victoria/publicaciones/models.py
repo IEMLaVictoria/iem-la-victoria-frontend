@@ -1,9 +1,59 @@
 from io import BytesIO
 import os
+import re
+from urllib.parse import parse_qs, unquote, urlparse
 
 from django.core.files.base import ContentFile
 from django.db import models
 from PIL import Image, ImageOps
+
+try:
+    import requests
+except ImportError:  # pragma: no cover
+    requests = None
+
+_FB_SHARE_RE = re.compile(
+    r"^https?://(www\.|m\.)?(facebook\.com/share/[vr]/|fb\.watch/)",
+    re.I,
+)
+
+
+def _extraer_url_fb_desde_redirect(url: str) -> str:
+    if not url:
+        return ""
+    parsed = urlparse(url)
+    qs = parse_qs(parsed.query)
+    for key in ("u", "href", "next"):
+        if key in qs and qs[key]:
+            candidato = unquote(qs[key][0])
+            if "facebook.com" in candidato:
+                return candidato
+    return url
+
+
+def _resolver_url_facebook_canonica(url: str, timeout: float = 8.0) -> str:
+    url = (url or "").strip()
+    if not url or requests is None:
+        return ""
+
+    if not _FB_SHARE_RE.match(url):
+        return url
+
+    headers = {
+        "User-Agent": (
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+            "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+        )
+    }
+
+    try:
+        resp = requests.get(url, headers=headers, allow_redirects=True, timeout=timeout)
+        final_url = _extraer_url_fb_desde_redirect(resp.url or url)
+        if "/share/v/" in final_url or "/share/r/" in final_url or "login" in final_url:
+            return ""
+        return final_url
+    except Exception:
+        return ""
 
 
 def _normalizar_foto_talento(campo_imagen, max_lado=900):
@@ -260,6 +310,12 @@ class VideoRedSocial(models.Model):
     url_original = models.URLField(
         verbose_name="Enlace original del video",
     )
+    url_canonica = models.URLField(
+        max_length=500,
+        blank=True,
+        default='',
+        verbose_name="URL canónica resuelta (opcional)",
+    )
     miniatura = models.ImageField(
         upload_to='videos_redes/',
         blank=True,
@@ -280,6 +336,36 @@ class VideoRedSocial(models.Model):
         verbose_name = "Video de Red Social"
         verbose_name_plural = "Videos de Redes Sociales"
         ordering = ['orden', '-fecha_creacion', '-id']
+
+    def save(self, *args, **kwargs):
+        origen = (self.url_original or '').strip()
+        es_fb = (
+            self.plataforma == 'facebook'
+            or 'facebook.com' in origen.lower()
+            or 'fb.watch' in origen.lower()
+        )
+
+        if es_fb:
+            url_previa = ''
+            if self.pk:
+                prev = (
+                    VideoRedSocial.objects.filter(pk=self.pk)
+                    .values_list('url_original', 'url_canonica')
+                    .first()
+                )
+                if prev and prev[0] == origen:
+                    url_previa = prev[1] or ''
+
+            if not (self.url_canonica or '').strip() or url_previa != (self.url_canonica or '').strip():
+                resuelta = _resolver_url_facebook_canonica(origen)
+                if resuelta:
+                    self.url_canonica = resuelta
+                elif not url_previa:
+                    self.url_canonica = ''
+        else:
+            self.url_canonica = ''
+
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.titulo} ({self.get_plataforma_display()})"
