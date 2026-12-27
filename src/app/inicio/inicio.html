@@ -317,12 +317,12 @@
               [attr.aria-label]="'Ver video: ' + video.titulo"
             >
               <img
-                *ngIf="video.miniaturaUrl"
                 class="video-thumb"
-                [src]="video.miniaturaUrl"
+                [src]="video.miniaturaUrl || 'assets/Img/PRIMERA.jpg'"
                 [alt]="video.titulo"
                 loading="lazy"
                 decoding="async"
+                (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
               >
 
               <span class="video-red-badge" [attr.data-red]="video.plataforma">
@@ -573,10 +573,10 @@
           <ng-template #posterVideo>
             <div class="video-modal-fallback">
               <img
-                *ngIf="actual.miniaturaUrl"
                 class="video-modal-poster"
-                [src]="actual.miniaturaUrl"
+                [src]="actual.miniaturaUrl || 'assets/Img/PRIMERA.jpg'"
                 [alt]="actual.titulo"
+                (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
               >
               <p class="video-modal-aviso">
                 Facebook bloqueó la reproducción dentro de la ventana. Usa «Abrir en {{ etiquetaRed(actual.plataforma) }}» para verlo.

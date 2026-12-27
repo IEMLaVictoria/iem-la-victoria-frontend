@@ -437,7 +437,6 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         embedUrl = `https://www.tiktok.com/player/v1/${match[1]}`;
       }
     } else if (plataforma === 'facebook') {
-      // Evita el bloqueo de plugins/video.php en enlaces de compartición /share/v/...
       if (/facebook\.com\/share\//i.test(limpia)) {
         return null;
       }

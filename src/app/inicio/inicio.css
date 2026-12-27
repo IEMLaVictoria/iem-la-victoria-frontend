@@ -912,8 +912,10 @@
 .video-modal-iframe,
 .video-modal-poster-wrap,
 .video-modal-fallback {
+  box-sizing: border-box;
   width: 100%;
   height: 100%;
+  min-height: 0;
   border: 0;
   display: flex;
   flex-direction: column;
@@ -922,11 +924,13 @@
   gap: 14px;
   padding: 20px;
   background: #070d16;
+  overflow: hidden;
 }
 
 .video-modal-poster {
+  flex: 0 1 auto;
   max-width: 100%;
-  max-height: 75%;
+  max-height: calc(100% - 76px);
   width: auto;
   height: auto;
   object-fit: contain;
@@ -935,6 +939,7 @@
 }
 
 .video-modal-aviso {
+  flex: 0 0 auto;
   margin: 0;
   max-width: 440px;
   text-align: center;
@@ -1390,6 +1395,10 @@
     aspect-ratio: 16 / 9;
     max-height: 46vh;
     flex-shrink: 0;
+  }
+
+  .video-modal-poster {
+    max-height: calc(100% - 54px);
   }
 
   .video-modal-info {
