@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from .models import (
     CarruselPrincipal,
+    DocumentoInstitucional,
     ImagenPublicacion,
     Instalacion,
     Publicacion,
@@ -100,3 +101,20 @@ class VideoRedSocialSerializer(serializers.ModelSerializer):
             'fecha_creacion',
         ]
         read_only_fields = ['fecha_creacion']
+
+
+class DocumentoInstitucionalSerializer(serializers.ModelSerializer):
+    descripcion = serializers.CharField(required=False, allow_blank=True, default='')
+    url = serializers.CharField(required=False, allow_blank=True, default='')
+
+    class Meta:
+        model = DocumentoInstitucional
+        fields = [
+            'id',
+            'clave',
+            'titulo',
+            'descripcion',
+            'url',
+            'actualizado_en',
+        ]
+        read_only_fields = ['actualizado_en']
