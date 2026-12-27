@@ -47,6 +47,14 @@ export interface DocumentoInstitucional {
   textoBoton?: string;
 }
 
+interface DocumentoApiItem {
+  id?: number | string;
+  clave?: string;
+  titulo?: string;
+  descripcion?: string;
+  url?: string;
+}
+
 interface BannerInfo {
   badge: string;
   titulo: string;
@@ -93,6 +101,7 @@ export class Institucion implements OnInit, OnDestroy {
 
   private routeSub?: Subscription;
   private talentoSub?: Subscription;
+  private docsSub?: Subscription;
   private resizeObserver?: ResizeObserver;
   private organigramaStageEl?: HTMLElement;
 
@@ -287,6 +296,7 @@ export class Institucion implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.routeSub?.unsubscribe();
     this.talentoSub?.unsubscribe();
+    this.docsSub?.unsubscribe();
     this.resizeObserver?.disconnect();
     this.pausarHimno();
     if (typeof window !== 'undefined') {
@@ -328,24 +338,30 @@ export class Institucion implements OnInit, OnDestroy {
   }
 
   // =========================================================
-  // ENLACES DE DOCUMENTOS INSTITUCIONALES
+  // ENLACES DE DOCUMENTOS INSTITUCIONALES (API + CACHÉ LOCAL)
   // =========================================================
-  cargarEnlacesDocumentos(): void {
-    let mapa: Record<string, string> = {};
-    if (typeof localStorage !== 'undefined') {
-      try {
-        const raw = localStorage.getItem(this.CACHE_DOCUMENTOS_ENLACES_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            mapa = parsed as Record<string, string>;
-          }
-        }
-      } catch {
-        mapa = {};
-      }
+  private leerCacheDocumentos(): Record<string, string> {
+    if (typeof localStorage === 'undefined') return {};
+    try {
+      const raw = localStorage.getItem(this.CACHE_DOCUMENTOS_ENLACES_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? (parsed as Record<string, string>) : {};
+    } catch {
+      return {};
     }
+  }
 
+  private guardarCacheDocumentos(mapa: Record<string, string>): void {
+    if (typeof localStorage === 'undefined') return;
+    try {
+      localStorage.setItem(this.CACHE_DOCUMENTOS_ENLACES_KEY, JSON.stringify(mapa));
+    } catch {
+      // Ignora cuota llena o modo privado
+    }
+  }
+
+  private aplicarMapaDocumentos(mapa: Record<string, string>): void {
     this.documentosInstitucionales = this.documentosInstitucionales.map((doc) => {
       const cruda = typeof mapa[doc.id] === 'string' ? mapa[doc.id].trim() : '';
       return {
@@ -353,6 +369,48 @@ export class Institucion implements OnInit, OnDestroy {
         url: this.esEnlaceSeguro(cruda) ? cruda : ''
       };
     });
+  }
+
+  cargarEnlacesDocumentos(): void {
+    // 1. Mostrar inmediatamente lo que haya en caché local
+    const mapaCache = this.leerCacheDocumentos();
+    this.aplicarMapaDocumentos(mapaCache);
+    this.cdr.markForCheck();
+
+    // 2. Consultar el backend para sincronizar en todos los dispositivos
+    const apiDocsUrl = `${this.getApiBaseUrl()}/api/documentos-institucionales/`;
+    this.docsSub?.unsubscribe();
+    this.docsSub = this.http
+      .get<DocumentoApiItem[] | { results?: DocumentoApiItem[] }>(apiDocsUrl)
+      .pipe(
+        timeout(this.REQUEST_TIMEOUT_MS),
+        catchError((err) => {
+          console.warn('Documentos Institucionales: usando caché por red lenta o error:', err);
+          return of(null);
+        })
+      )
+      .subscribe({
+        next: (resp) => {
+          if (!resp) {
+            return;
+          }
+
+          const items = Array.isArray(resp) ? resp : (resp?.results ?? []);
+          const mapaServidor: Record<string, string> = {};
+
+          for (const item of items) {
+            const clave = String(item?.clave ?? '').trim().toLowerCase();
+            const url = String(item?.url ?? '').trim();
+            if (clave && this.esEnlaceSeguro(url)) {
+              mapaServidor[clave] = url;
+            }
+          }
+
+          this.aplicarMapaDocumentos(mapaServidor);
+          this.guardarCacheDocumentos(mapaServidor);
+          this.cdr.markForCheck();
+        }
+      });
   }
 
   obtenerEnlaceDocumento(id: DocumentoInstitucionalId): string {
