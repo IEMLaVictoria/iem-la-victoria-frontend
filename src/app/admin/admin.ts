@@ -362,6 +362,13 @@ export class Admin implements OnInit, OnDestroy {
     return `${baseUrl}/api/talento-humano/`;
   }
 
+  private getApiDocumentosUrl(): string {
+    const baseUrl = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+      ? 'http://127.0.0.1:8000'
+      : 'https://colegiolavictoria.pythonanywhere.com';
+    return `${baseUrl}/api/documentos-institucionales/`;
+  }
+
   // =========================================================
   // VIDEOS DE INICIO (VIDEOS Y MOMENTOS DESTACADOS)
   // =========================================================
@@ -657,6 +664,43 @@ export class Admin implements OnInit, OnDestroy {
     }
     this.sincronizarListaDocsEnlaces();
     this.snapshotEnlacesDocumentos = this.serializarEnlacesDocumentos();
+
+    this.http
+      .get<Array<{ clave?: string; url?: string }> | { results?: Array<{ clave?: string; url?: string }> }>(
+        this.getApiDocumentosUrl()
+      )
+      .subscribe({
+        next: (resp) => {
+          const items = Array.isArray(resp) ? resp : (resp?.results ?? []);
+          const mapaServidor: Record<string, string> = {};
+
+          for (const item of items) {
+            const clave = String(item?.clave ?? '').trim().toLowerCase();
+            const url = String(item?.url ?? '').trim();
+            if (clave) {
+              mapaServidor[clave] = url;
+            }
+          }
+
+          for (const id of ids) {
+            this.enlacesDocumentos[id] = typeof mapaServidor[id] === 'string' ? mapaServidor[id] : '';
+          }
+          this.sincronizarListaDocsEnlaces();
+          this.snapshotEnlacesDocumentos = this.serializarEnlacesDocumentos();
+
+          if (typeof localStorage !== 'undefined') {
+            try {
+              localStorage.setItem(this.cacheDocumentosEnlacesKey, JSON.stringify(mapaServidor));
+            } catch {
+              // Ignorar error de cuota
+            }
+          }
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          console.warn('No se pudieron cargar los documentos desde el servidor, usando caché local:', err);
+        }
+      });
   }
 
   limpiarEnlaceDocumento(id: DocumentoInstitucionalId): void {
@@ -700,13 +744,35 @@ export class Admin implements OnInit, OnDestroy {
         localStorage.setItem(this.cacheDocumentosEnlacesKey, JSON.stringify(limpio));
         window.dispatchEvent(new Event('iem_documentos_enlaces_actualizados'));
       } catch (e) {
-        console.warn('No se pudieron guardar los enlaces de documentos:', e);
+        console.warn('No se pudieron guardar los enlaces de documentos en caché:', e);
       }
     }
 
-    this.snapshotEnlacesDocumentos = this.serializarEnlacesDocumentos();
-    this.mensajeDocumentos = 'Enlaces de documentos guardados correctamente.';
-    this.notificacion.exito(this.mensajeDocumentos);
+    const payload = {
+      documentos: this.docsEnlacesAdmin.map((doc) => ({
+        clave: doc.id,
+        titulo: doc.titulo,
+        url: limpio[doc.id]
+      }))
+    };
+
+    this.http
+      .post(`${this.getApiDocumentosUrl()}guardar-lote/`, payload)
+      .subscribe({
+        next: () => {
+          this.snapshotEnlacesDocumentos = this.serializarEnlacesDocumentos();
+          this.mensajeDocumentos = 'Enlaces de documentos guardados en el servidor correctamente.';
+          this.notificacion.exito(this.mensajeDocumentos);
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          console.error('Error al guardar documentos en el servidor:', err);
+          this.errorDocumentos = 'Se guardó localmente, pero el servidor rechazó el guardado. Revisa tu conexión.';
+          this.notificacion.error('No se pudieron sincronizar los documentos con el servidor.');
+          this.cdr.detectChanges();
+        }
+      });
+
     return true;
   }
 
