@@ -107,8 +107,8 @@
       <div class="text-center mt-4">
         <a
           class="btn-ver-seccion"
-          [routerLink]="['/publicaciones']"
-          [queryParams]="{ tipo: 'noticia' }"
+          routerLink="/noticias"
+          
         >
           Todas las noticias →
         </a>
@@ -159,8 +159,8 @@
       <div class="text-center mt-4">
         <a
           class="btn-ver-seccion"
-          [routerLink]="['/publicaciones']"
-          [queryParams]="{ tipo: 'comunicado' }"
+          routerLink="/comunicados"
+          
         >
           Todos los comunicados →
         </a>
@@ -211,8 +211,8 @@
       <div class="text-center mt-4">
         <a
           class="btn-ver-seccion"
-          [routerLink]="['/publicaciones']"
-          [queryParams]="{ tipo: 'convocatoria' }"
+          routerLink="/convocatorias"
+          
         >
           Todas las convocatorias →
         </a>
@@ -263,8 +263,8 @@
       <div class="text-center mt-4">
         <a
           class="btn-ver-seccion"
-          [routerLink]="['/publicaciones']"
-          [queryParams]="{ tipo: 'celebracion' }"
+          routerLink="/celebraciones"
+          
         >
           Todas las celebraciones →
         </a>
@@ -387,7 +387,7 @@
       </ng-container>
 
       <div class="videos-footer-acciones">
-        <a class="btn-ver-mas-videos" [routerLink]="['/publicaciones']" [queryParams]="{ tipo: 'video' }">
+        <a class="btn-ver-mas-videos" routerLink="/videos">
           Ver todas las publicaciones y videos
         </a>
       </div>
