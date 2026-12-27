@@ -87,7 +87,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   totalLugares = 6;
   lugaresArray = [0, 1, 2, 3, 4, 5];
 
-  // --- LISTAS DINÁMICAS DESDE EL SERVIDOR ---
+  // --- LISTAS DINÁMICAS DESDE EL SERVIDOR (MÁX. 3 RECIENTES EN INICIO) ---
   noticias: any[] = [];
   comunicados: any[] = [];
   convocatorias: any[] = [];
@@ -867,24 +867,37 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     return `${baseUrl}${rutaNormalizada}`;
   }
 
+  private obtenerTimestampPublicacion(item: any): number {
+    const rawFecha = item?.fecha_creacion || item?.fecha || item?.created_at || '';
+    const parsed = rawFecha ? Date.parse(String(rawFecha)) : NaN;
+    if (!Number.isNaN(parsed)) return parsed;
+    const idNum = Number(item?.id);
+    return Number.isFinite(idNum) ? idNum : 0;
+  }
+
   private asignarPublicaciones(data: any[]): void {
-    const dataProcesada = data.map((item: any) => {
-      const copia = { ...item };
-      if (Array.isArray(copia.imagenes) && copia.imagenes.length > 0) {
-        copia.imagenes = [...copia.imagenes]
-          .sort((a: any, b: any) => (a.orden || 0) - (b.orden || 0))
-          .map((img: any) => ({
-            ...img,
-            imagen: this.obtenerUrlAbsoluta(this.extraerUrlCruda(img))
-          }));
-      }
-      const imgDirecta = this.extraerUrlCruda(copia);
-      if (imgDirecta) {
-        copia.imagen = this.obtenerUrlAbsoluta(imgDirecta);
-      }
-      copia._imagenPrincipalResuelta = undefined;
-      return copia;
-    });
+    const dataProcesada = data
+      .map((item: any) => {
+        const copia = { ...item };
+        if (Array.isArray(copia.imagenes) && copia.imagenes.length > 0) {
+          copia.imagenes = [...copia.imagenes]
+            .sort((a: any, b: any) => (a.orden || 0) - (b.orden || 0))
+            .map((img: any) => ({
+              ...img,
+              imagen: this.obtenerUrlAbsoluta(this.extraerUrlCruda(img))
+            }));
+        }
+        const imgDirecta = this.extraerUrlCruda(copia);
+        if (imgDirecta) {
+          copia.imagen = this.obtenerUrlAbsoluta(imgDirecta);
+        }
+        copia._imagenPrincipalResuelta = undefined;
+        return copia;
+      })
+      .sort(
+        (a: any, b: any) =>
+          this.obtenerTimestampPublicacion(b) - this.obtenerTimestampPublicacion(a)
+      );
 
     this.noticias = dataProcesada.filter((p: any) => Number(p.tipo) === 1).slice(0, 3);
     this.comunicados = dataProcesada.filter((p: any) => Number(p.tipo) === 2).slice(0, 3);

@@ -4,6 +4,35 @@ import { Inicio } from './inicio/inicio';
 export const routes: Routes = [
   { path: '', component: Inicio, title: 'Inicio | I.E.M. La Victoria' },
 
+  // Archivo ordenado de publicaciones y videos (src/app/orden/)
+  {
+    path: 'noticias',
+    title: 'Últimas Noticias | I.E.M. La Victoria',
+    loadComponent: () => import('./orden/noticias/noticias').then((m) => m.Noticias),
+  },
+  {
+    path: 'comunicados',
+    title: 'Comunicados Oficiales | I.E.M. La Victoria',
+    loadComponent: () => import('./orden/comunicados/comunicados').then((m) => m.Comunicados),
+  },
+  {
+    path: 'convocatorias',
+    title: 'Convocatorias e Invitaciones | I.E.M. La Victoria',
+    loadComponent: () =>
+      import('./orden/convocatorias/convocatorias').then((m) => m.Convocatorias),
+  },
+  {
+    path: 'celebraciones',
+    title: 'Celebraciones y Conmemoraciones | I.E.M. La Victoria',
+    loadComponent: () =>
+      import('./orden/celebraciones/celebraciones').then((m) => m.Celebraciones),
+  },
+  {
+    path: 'videos',
+    title: 'Videos y Momentos Destacados | I.E.M. La Victoria',
+    loadComponent: () => import('./orden/videos/videos').then((m) => m.Videos),
+  },
+
   // Institución
   { path: 'nuestra-institucion', redirectTo: 'institucion/identidad', pathMatch: 'full' },
   { path: 'institucion', redirectTo: 'institucion/identidad', pathMatch: 'full' },

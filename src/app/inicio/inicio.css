@@ -517,6 +517,37 @@
   outline-offset: 2px;
 }
 
+/* Botón inferior de archivo completo por sección */
+.btn-ver-seccion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 26px;
+  border-radius: 999px;
+  background: var(--azul-oscuro, #0b2a59);
+  color: #ffffff;
+  font-family: var(--font-sans, 'Poppins', sans-serif);
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(11, 42, 89, 0.22);
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-ver-seccion:hover {
+  background: var(--azul-institucional, #12448c);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(11, 42, 89, 0.3);
+}
+
+.btn-ver-seccion:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
 /* =========================================================
    TARJETAS TIPO BOLETÍN (COMUNICADOS OFICIALES)
    ========================================================= */
@@ -1540,6 +1571,7 @@
   .progress-snake,
   .btn-leer-mas,
   .btn-leer-mas::after,
+  .btn-ver-seccion,
   .prev,
   .next,
   .lugares-btn,
