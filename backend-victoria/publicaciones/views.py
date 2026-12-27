@@ -7,7 +7,6 @@ from rest_framework.response import Response
 
 from .models import (
     CarruselPrincipal,
-    DocumentoInstitucional,
     ImagenPublicacion,
     Instalacion,
     Publicacion,
@@ -16,7 +15,6 @@ from .models import (
 )
 from .serializers import (
     CarruselPrincipalSerializer,
-    DocumentoInstitucionalSerializer,
     InstalacionSerializer,
     PublicacionSerializer,
     TalentoHumanoSerializer,
@@ -319,46 +317,3 @@ class VideoRedSocialViewSet(viewsets.ModelViewSet):
     def update(self, request, *args, **kwargs):
         kwargs['partial'] = True
         return super().update(request, *args, **kwargs)
-
-
-class DocumentoInstitucionalViewSet(viewsets.ModelViewSet):
-    queryset = DocumentoInstitucional.objects.all().order_by('id')
-    serializer_class = DocumentoInstitucionalSerializer
-    parser_classes = [JSONParser, FormParser]
-    lookup_field = 'clave'
-
-    @action(detail=False, methods=['put', 'post'], url_path='guardar-lote')
-    def guardar_lote(self, request):
-        items = request.data if isinstance(request.data, list) else request.data.get('documentos', [])
-        if not isinstance(items, list):
-            return Response(
-                {'error': 'Envía una lista de documentos o un objeto con "documentos".'},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        claves_validas = dict(DocumentoInstitucional.CLAVE_CHOICES)
-        guardados = []
-
-        with transaction.atomic():
-            for entry in items:
-                if not isinstance(entry, dict):
-                    continue
-                clave = str(entry.get('clave') or entry.get('id') or '').strip().lower()
-                if clave not in claves_validas:
-                    continue
-
-                url = str(entry.get('url') or '').strip()
-                titulo = str(entry.get('titulo') or claves_validas[clave]).strip()
-                descripcion = str(entry.get('descripcion') or '').strip()
-
-                obj, _ = DocumentoInstitucional.objects.update_or_create(
-                    clave=clave,
-                    defaults={
-                        'titulo': titulo,
-                        'descripcion': descripcion,
-                        'url': url,
-                    },
-                )
-                guardados.append(self.get_serializer(obj).data)
-
-        return Response({'ok': True, 'documentos': guardados}, status=status.HTTP_200_OK)
