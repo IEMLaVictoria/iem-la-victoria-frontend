@@ -238,7 +238,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         plataforma: 'youtube',
         urlOriginal: 'https://www.youtube.com/',
         paginaUrl: 'https://www.youtube.com/@iemlavictoria',
-        miniaturaUrl: 'assets/Img/PRIMERA.jpg',
+        miniaturaUrl: '',
         cuentaHandle: '@iemlavictoria'
       },
       {
@@ -249,7 +249,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         plataforma: 'instagram',
         urlOriginal: 'https://www.instagram.com/',
         paginaUrl: 'https://www.instagram.com/iemlavictoria/',
-        miniaturaUrl: 'assets/Img/SEGUNDA.jpg',
+        miniaturaUrl: '',
         cuentaHandle: '@iemlavictoria'
       },
       {
@@ -260,7 +260,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         plataforma: 'tiktok',
         urlOriginal: 'https://www.tiktok.com/',
         paginaUrl: 'https://www.tiktok.com/@iemlavictoria',
-        miniaturaUrl: 'assets/Img/TERCERA.jpg',
+        miniaturaUrl: '',
         cuentaHandle: '@iemlavictoria'
       },
       {
@@ -271,7 +271,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         plataforma: 'facebook',
         urlOriginal: 'https://www.facebook.com/',
         paginaUrl: 'https://www.facebook.com/iemlavictoria',
-        miniaturaUrl: 'assets/Img/CUARTA.jpg',
+        miniaturaUrl: '',
         cuentaHandle: '@iemlavictoria'
       }
     ];
@@ -350,9 +350,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       ''
     ).toString().trim();
 
-    const miniaturaUrl = miniaturaRaw
-      ? this.obtenerUrlAbsoluta(miniaturaRaw)
-      : 'assets/Img/PRIMERA.jpg';
+    const miniaturaUrl = miniaturaRaw ? this.obtenerUrlAbsoluta(miniaturaRaw) : '';
 
     const cuentaHandle = (
       raw?.cuentaHandle ||
@@ -417,15 +415,11 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         embedUrl = `https://www.tiktok.com/player/v1/${match[1]}`;
       }
     } else if (plataforma === 'facebook') {
-      if (/facebook\.com\/share\/[vr]\//i.test(limpia) || /fb\.watch\//i.test(limpia)) {
-        return null;
-      }
-      const esUrlFbEmbebible =
-        /facebook\.com\/(watch\/?\?v=\d+|reel\/\d+|[^/]+\/videos\/\d+)/i.test(limpia);
-      if (!esUrlFbEmbebible) {
-        return null;
-      }
-      embedUrl = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(limpia)}&show_text=false&width=720`;
+      const normalizada = limpia.replace(
+        /^https?:\/\/(m\.|web\.)?facebook\.com/i,
+        'https://www.facebook.com'
+      );
+      embedUrl = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(normalizada)}&show_text=false&width=720`;
     } else if (plataforma === 'instagram') {
       const match = limpia.match(/instagram\.com\/(?:reel|p|tv)\/([A-Za-z0-9_-]+)/i);
       if (match?.[1]) {

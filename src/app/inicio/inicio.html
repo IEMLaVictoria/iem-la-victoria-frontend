@@ -317,12 +317,12 @@
               [attr.aria-label]="'Ver video: ' + video.titulo"
             >
               <img
+                *ngIf="video.miniaturaUrl"
                 class="video-thumb"
-                [src]="video.miniaturaUrl || 'assets/Img/PRIMERA.jpg'"
+                [src]="video.miniaturaUrl"
                 [alt]="video.titulo"
                 loading="lazy"
                 decoding="async"
-                (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
               >
 
               <span class="video-red-badge" [attr.data-red]="video.plataforma">
@@ -565,18 +565,22 @@
             [src]="actual.embedUrlSegura"
             [title]="'Reproductor de ' + actual.titulo"
             frameborder="0"
-            referrerpolicy="strict-origin-when-cross-origin"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowfullscreen
           ></iframe>
 
           <ng-template #posterVideo>
-            <img
-              class="video-modal-poster"
-              [src]="actual.miniaturaUrl || 'assets/Img/PRIMERA.jpg'"
-              [alt]="actual.titulo"
-              (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
-            >
+            <div class="video-modal-fallback">
+              <img
+                *ngIf="actual.miniaturaUrl"
+                class="video-modal-poster"
+                [src]="actual.miniaturaUrl"
+                [alt]="actual.titulo"
+              >
+              <p class="video-modal-aviso">
+                No se pudo cargar el reproductor integrado. Usa «Abrir en {{ etiquetaRed(actual.plataforma) }}» para verlo.
+              </p>
+            </div>
           </ng-template>
         </div>
 
