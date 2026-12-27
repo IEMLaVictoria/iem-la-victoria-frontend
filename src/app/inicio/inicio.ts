@@ -57,6 +57,9 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   private readonly ngZone = inject(NgZone);
   private readonly cdr = inject(ChangeDetectorRef);
 
+  private readonly FACEBOOK_OFICIAL_URL =
+    'https://www.facebook.com/institucioneducativamunicipallavictoria';
+
   private readonly CACHE_CARRUSEL_KEY = 'iem_carrusel_cache_v1';
   private readonly CACHE_PUBS_KEY = 'iem_publicaciones_cache_v1';
   private readonly CACHE_DOCUMENTOS_ENLACES_KEY = 'iem_documentos_enlaces_v1';
@@ -273,7 +276,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         fecha: 'Facebook',
         plataforma: 'facebook',
         urlOriginal: 'https://www.facebook.com/',
-        paginaUrl: 'https://www.facebook.com/iemlavictoria',
+        paginaUrl: this.FACEBOOK_OFICIAL_URL,
         miniaturaUrl: '',
         cuentaHandle: '@iemlavictoria'
       }
@@ -473,15 +476,9 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   }
 
   obtenerUrlPaginaRed(plataforma?: string): string {
-    const actual = this.videoSeleccionado();
-    const customUrl = (actual?.paginaUrl || '').trim();
-    if (/^https?:\/\//i.test(customUrl)) {
-      return customUrl;
-    }
-
-    switch ((plataforma || actual?.plataforma || '').toLowerCase()) {
+    switch ((plataforma || this.videoSeleccionado()?.plataforma || '').toLowerCase()) {
       case 'facebook':
-        return 'https://www.facebook.com/iemlavictoria';
+        return this.FACEBOOK_OFICIAL_URL;
       case 'instagram':
         return 'https://www.instagram.com/iemlavictoria/';
       case 'tiktok':
@@ -489,7 +486,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       case 'youtube':
         return 'https://www.youtube.com/@iemlavictoria';
       default:
-        return 'https://www.facebook.com/iemlavictoria';
+        return this.FACEBOOK_OFICIAL_URL;
     }
   }
 
