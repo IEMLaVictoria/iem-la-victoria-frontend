@@ -560,13 +560,14 @@
 
         <div class="video-modal-media">
           <iframe
-            *ngIf="actual.embedUrlSegura; else posterVideo"
+            *ngIf="actual.embedUrlSegura && !embedConError(); else posterVideo"
             class="video-modal-iframe"
             [src]="actual.embedUrlSegura"
             [title]="'Reproductor de ' + actual.titulo"
             frameborder="0"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowfullscreen
+            (error)="onEmbedError()"
           ></iframe>
 
           <ng-template #posterVideo>
@@ -578,7 +579,7 @@
                 [alt]="actual.titulo"
               >
               <p class="video-modal-aviso">
-                No se pudo cargar el reproductor integrado. Usa «Abrir en {{ etiquetaRed(actual.plataforma) }}» para verlo.
+                Facebook bloqueó la reproducción dentro de la ventana. Usa «Abrir en {{ etiquetaRed(actual.plataforma) }}» para verlo.
               </p>
             </div>
           </ng-template>

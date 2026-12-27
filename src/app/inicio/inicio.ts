@@ -62,6 +62,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   private readonly CACHE_DOCUMENTOS_ENLACES_KEY = 'iem_documentos_enlaces_v1';
   private readonly CACHE_VIDEOS_KEY = 'iem_videos_redes_cache_v1';
   private readonly CACHE_VIDEOS_INICIO_KEY = 'iem_videos_inicio_v1';
+  private readonly CACHE_VIDEO_POSTERS_KEY = 'iem_video_posters_v1';
   private readonly REQUEST_TIMEOUT_MS = 15000;
   private readonly TICK_MS = 100;
   private readonly PASO_PROGRESO = 2; // 100 / 2 * 100ms = 5s por slide
@@ -93,6 +94,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   private readonly videosSignal = signal<VideoRedSocial[]>(this.obtenerVideosIniciales());
   readonly redActiva = signal<FiltroPlataformaVideo>('todos');
   readonly videoSeleccionado = signal<VideoRedSocial | null>(null);
+  readonly embedConError = signal(false);
 
   readonly videosFiltrados = computed(() => {
     const filtro = this.redActiva();
@@ -140,7 +142,8 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       this.onDocumentosEnlacesActualizados();
     } else if (
       event.key === this.CACHE_VIDEOS_KEY ||
-      event.key === this.CACHE_VIDEOS_INICIO_KEY
+      event.key === this.CACHE_VIDEOS_INICIO_KEY ||
+      event.key === this.CACHE_VIDEO_POSTERS_KEY
     ) {
       this.onVideosActualizados();
     }
@@ -318,7 +321,24 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       });
   }
 
+  private obtenerPosterGuardado(id: string | number, urlOriginal: string): string {
+    const mapa = this.leerCache<Record<string, string>>(this.CACHE_VIDEO_POSTERS_KEY);
+    if (!mapa || typeof mapa !== 'object') return '';
+    return mapa[String(id)] || mapa[urlOriginal] || '';
+  }
+
+  private guardarPosterVideo(video: VideoRedSocial, posterUrl: string): void {
+    if (!posterUrl) return;
+    const mapa = this.leerCache<Record<string, string>>(this.CACHE_VIDEO_POSTERS_KEY) ?? {};
+    mapa[String(video.id)] = posterUrl;
+    if (video.urlOriginal) {
+      mapa[video.urlOriginal] = posterUrl;
+    }
+    this.guardarCache(this.CACHE_VIDEO_POSTERS_KEY, mapa);
+  }
+
   private normalizarVideo(raw: any, index: number): VideoRedSocial {
+    const id = raw?.id ?? `video-${index}`;
     const urlOriginal = (
       raw?.urlOriginal ||
       raw?.url_original ||
@@ -350,7 +370,9 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       ''
     ).toString().trim();
 
-    const miniaturaUrl = miniaturaRaw ? this.obtenerUrlAbsoluta(miniaturaRaw) : '';
+    const miniaturaUrl = miniaturaRaw
+      ? this.obtenerUrlAbsoluta(miniaturaRaw)
+      : this.obtenerPosterGuardado(id, urlOriginal);
 
     const cuentaHandle = (
       raw?.cuentaHandle ||
@@ -362,7 +384,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     const urlParaEmbed = urlCanonica || urlOriginal;
 
     return {
-      id: raw?.id ?? `video-${index}`,
+      id,
       titulo: (raw?.titulo || 'Video institucional').toString().trim(),
       descripcion: (raw?.descripcion || '').toString().trim(),
       fecha: (raw?.fecha || raw?.fecha_texto || '').toString().trim(),
@@ -415,6 +437,10 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         embedUrl = `https://www.tiktok.com/player/v1/${match[1]}`;
       }
     } else if (plataforma === 'facebook') {
+      // Evita el bloqueo de plugins/video.php en enlaces de compartición /share/v/...
+      if (/facebook\.com\/share\//i.test(limpia)) {
+        return null;
+      }
       const normalizada = limpia.replace(
         /^https?:\/\/(m\.|web\.)?facebook\.com/i,
         'https://www.facebook.com'
@@ -477,16 +503,28 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     const urlParaEmbed = (video.urlCanonica || urlLimpia).trim();
     const plataforma = this.detectarPlataforma(video.plataforma, urlLimpia);
     const embedUrlSegura = this.construirEmbedSeguro(plataforma, urlParaEmbed);
+    const miniaturaUrl = video.miniaturaUrl || this.obtenerPosterGuardado(video.id, urlLimpia);
+
+    this.embedConError.set(false);
+    if (miniaturaUrl) {
+      this.guardarPosterVideo(video, miniaturaUrl);
+    }
 
     this.videoSeleccionado.set({
       ...video,
       urlOriginal: urlLimpia,
       plataforma,
+      miniaturaUrl,
       embedUrlSegura
     });
   }
 
+  onEmbedError(): void {
+    this.embedConError.set(true);
+  }
+
   cerrarModal(): void {
+    this.embedConError.set(false);
     this.videoSeleccionado.set(null);
   }
 
