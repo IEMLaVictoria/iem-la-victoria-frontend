@@ -88,11 +88,20 @@ export class Institucion implements OnInit, OnDestroy {
   private readonly API_BASE_URL = 'https://colegiolavictoria.pythonanywhere.com';
   private readonly ORGANIGRAMA_ANCHO_BASE = 1220;
   private readonly ORGANIGRAMA_ALTO_BASE = 898;
+  private readonly ZOOM_MIN = 0.5;
+  private readonly ZOOM_MAX = 2.2;
 
   private routeSub?: Subscription;
   private talentoSub?: Subscription;
   private resizeObserver?: ResizeObserver;
   private organigramaStageEl?: HTMLElement;
+
+  // Estado para paneo (arrastrar con mouse/táctil)
+  private panPointerId: number | null = null;
+  private panStartX = 0;
+  private panStartY = 0;
+  private panScrollLeft = 0;
+  private panScrollTop = 0;
 
   @ViewChild('organigramaRef') organigramaRef?: ElementRef<HTMLElement>;
   @ViewChild('audioHimno') audioHimnoRef?: ElementRef<HTMLAudioElement>;
@@ -110,6 +119,10 @@ export class Institucion implements OnInit, OnDestroy {
   imagenBannerError = false;
   estaPantallaCompleta = false;
   pantallaCompletaFallback = false;
+
+  // Zoom y arrastre del organigrama
+  zoomOrganigrama = 1;
+  arrastrandoOrganigrama = false;
 
   listaTalento: IntegranteTalento[] = [];
   cargandoTalento = false;
@@ -258,6 +271,7 @@ export class Institucion implements OnInit, OnDestroy {
         }
 
         if (this.seccionActiva === 'gobierno-escolar') {
+          this.zoomOrganigrama = 1;
           this.programarEscalaOrganigrama();
         }
 
@@ -305,6 +319,14 @@ export class Institucion implements OnInit, OnDestroy {
     return persona?.id ?? persona?.nombre ?? index;
   }
 
+  trackByDocId(_index: number, doc: DocumentoInstitucional): DocumentoInstitucionalId {
+    return doc.id;
+  }
+
+  get zoomOrganigramaPorcentaje(): number {
+    return Math.round(this.zoomOrganigrama * 100);
+  }
+
   // =========================================================
   // ENLACES DE DOCUMENTOS INSTITUCIONALES
   // =========================================================
@@ -347,6 +369,65 @@ export class Institucion implements OnInit, OnDestroy {
         el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }, 80);
+  }
+
+  // =========================================================
+  // ORGANIGRAMA: ESCALA, ZOOM Y ARRASTRE
+  // =========================================================
+  ajustarZoomOrganigrama(delta: number): void {
+    const siguiente = Math.min(
+      this.ZOOM_MAX,
+      Math.max(this.ZOOM_MIN, Number((this.zoomOrganigrama + delta).toFixed(2)))
+    );
+    this.zoomOrganigrama = siguiente;
+    this.actualizarEscalaOrganigrama();
+    this.cdr.markForCheck();
+  }
+
+  resetearZoomOrganigrama(): void {
+    this.zoomOrganigrama = 1;
+    if (this.organigramaStageEl) {
+      this.organigramaStageEl.scrollLeft = 0;
+      this.organigramaStageEl.scrollTop = 0;
+    }
+    this.actualizarEscalaOrganigrama();
+    this.cdr.markForCheck();
+  }
+
+  onOrganigramaPointerDown(event: PointerEvent): void {
+    const stage = this.organigramaStageEl;
+    if (!stage) return;
+
+    const puedeArrastrar =
+      this.zoomOrganigrama > 1 || this.estaPantallaCompleta || this.pantallaCompletaFallback;
+    if (!puedeArrastrar) return;
+
+    this.arrastrandoOrganigrama = true;
+    this.panPointerId = event.pointerId;
+    this.panStartX = event.clientX;
+    this.panStartY = event.clientY;
+    this.panScrollLeft = stage.scrollLeft;
+    this.panScrollTop = stage.scrollTop;
+
+    stage.setPointerCapture?.(event.pointerId);
+  }
+
+  onOrganigramaPointerMove(event: PointerEvent): void {
+    if (!this.arrastrandoOrganigrama || !this.organigramaStageEl) return;
+    if (this.panPointerId !== null && event.pointerId !== this.panPointerId) return;
+
+    const dx = event.clientX - this.panStartX;
+    const dy = event.clientY - this.panStartY;
+
+    this.organigramaStageEl.scrollLeft = this.panScrollLeft - dx;
+    this.organigramaStageEl.scrollTop = this.panScrollTop - dy;
+  }
+
+  onOrganigramaPointerUp(event: PointerEvent): void {
+    if (!this.arrastrandoOrganigrama) return;
+    this.arrastrandoOrganigrama = false;
+    this.panPointerId = null;
+    this.organigramaStageEl?.releasePointerCapture?.(event.pointerId);
   }
 
   private conectarObserverOrganigrama(): void {
@@ -397,7 +478,8 @@ export class Institucion implements OnInit, OnDestroy {
 
     const esFull = this.estaPantallaCompleta || this.pantallaCompletaFallback;
     if (esFull) {
-      sheet.style.setProperty('--org-scale', '1');
+      const escalaFull = Math.min(this.ZOOM_MAX, Math.max(this.ZOOM_MIN, this.zoomOrganigrama));
+      sheet.style.setProperty('--org-scale', escalaFull.toFixed(4));
       sheet.style.marginBottom = '0px';
       stage.style.height = 'auto';
       return;
@@ -405,10 +487,11 @@ export class Institucion implements OnInit, OnDestroy {
 
     const anchoDisponible =
       stage.clientWidth || stage.parentElement?.clientWidth || this.ORGANIGRAMA_ANCHO_BASE;
-    const escala = Math.min(
+    const escalaBase = Math.min(
       1,
       Math.max(0.22, (anchoDisponible - 8) / this.ORGANIGRAMA_ANCHO_BASE)
     );
+    const escala = Math.min(this.ZOOM_MAX, Math.max(0.22, escalaBase * this.zoomOrganigrama));
 
     sheet.style.setProperty('--org-scale', escala.toFixed(4));
 
@@ -419,6 +502,9 @@ export class Institucion implements OnInit, OnDestroy {
     stage.style.height = `${altoEscalado}px`;
   }
 
+  // =========================================================
+  // AUDIO DEL HIMNO
+  // =========================================================
   toggleReproducirHimno(): void {
     const audio = this.audioHimnoRef?.nativeElement;
     if (!audio) {
