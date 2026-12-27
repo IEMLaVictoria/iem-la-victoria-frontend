@@ -1,1 +1,68 @@
-<p>comunicados works!</p>
+<section class="archivo-hero">
+  <div class="container">
+    <span class="archivo-eyebrow">I.E.M. LA VICTORIA</span>
+    <h1 class="archivo-titulo">Comunicados Oficiales</h1>
+    <p class="archivo-subtitulo">
+      Repositorio público de circulares y comunicaciones emitidas por la institución.
+    </p>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="archivo-filtros">
+    <input
+      type="text"
+      class="archivo-buscador"
+      placeholder="🔍 Buscar comunicado por número o tema..."
+      [ngModel]="busqueda()"
+      (ngModelChange)="busqueda.set($event)"
+    >
+    <select
+      class="archivo-select"
+      aria-label="Filtrar comunicados por año"
+      [ngModel]="anioSeleccionado()"
+      (ngModelChange)="anioSeleccionado.set($event)"
+    >
+      <option value="todos">Todos los años</option>
+      <option *ngFor="let anio of aniosDisponibles()" [value]="anio">{{ anio }}</option>
+    </select>
+  </div>
+
+  <div *ngIf="cargando() && comunicadosFiltrados().length === 0" class="text-center py-5 text-muted">
+    Cargando comunicados...
+  </div>
+
+  <div *ngIf="!cargando() && comunicadosFiltrados().length === 0" class="text-center py-5 text-muted">
+    No se encontraron comunicados con los filtros seleccionados.
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-4 d-flex" *ngFor="let item of comunicadosFiltrados()">
+      <article class="archivo-card w-100 d-flex flex-column">
+        <div class="archivo-img-wrap">
+          <img
+            [src]="item._img"
+            [alt]="item.titulo || 'Comunicado oficial I.E.M. La Victoria'"
+            loading="lazy"
+            decoding="async"
+            (error)="onImgFallback($event)"
+          >
+        </div>
+        <div class="archivo-card-body d-flex flex-column flex-grow-1">
+          <span class="archivo-fecha" *ngIf="item.fecha || item.fecha_creacion">
+            📅 {{ item.fecha || item.fecha_creacion | date:"d 'de' MMMM 'de' y" }}
+          </span>
+          <h3 class="archivo-card-titulo">{{ item.titulo }}</h3>
+          <p class="archivo-card-texto">{{ item.descripcion }}</p>
+        </div>
+        <div class="archivo-card-footer mt-auto">
+          <a [routerLink]="['/detalle', item.id]" class="archivo-btn-detalle">Ver comunicado →</a>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="text-center mt-5">
+    <a routerLink="/" class="archivo-btn-volver">← Volver al inicio</a>
+  </div>
+</section>
