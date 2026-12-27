@@ -895,7 +895,7 @@
 .org-azul { background: #cdeaff; border-color: #0369a1; }
 
 /* ==========================================================
-3. TALENTO HUMANO (DIRECTORIO DE TARJETAS CON EFECTOS)
+3. TALENTO HUMANO (ENCUADRE COMPLETO + EFECTO RAYOS/DESTELLO)
    ========================================================== */
 .th-grid-directorio {
   display: grid;
@@ -919,53 +919,92 @@
 
 .th-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 14px 30px rgba(11, 42, 89, 0.13);
-  border-color: rgba(18, 68, 140, 0.28);
+  box-shadow: 0 14px 30px rgba(11, 42, 89, 0.14);
+  border-color: rgba(27, 107, 56, 0.42);
 }
 
 .th-thumb {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 3;
-  background: #f1f5f9;
+  padding: 12px;
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%);
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
 }
 
+/* Rayos / destello diagonal al pasar el cursor */
+.th-thumb::after {
+  content: '';
+  position: absolute;
+  top: -35%;
+  left: -130%;
+  width: 72%;
+  height: 170%;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.08) 38%,
+    rgba(255, 255, 255, 0.72) 50%,
+    rgba(255, 255, 255, 0.14) 62%,
+    transparent 80%
+  );
+  transform: skewX(-18deg);
+  pointer-events: none;
+  z-index: 2;
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+  opacity: 0;
+}
+
+.th-card:hover .th-thumb::after {
+  left: 155%;
+  opacity: 1;
+}
+
 .th-foto {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top center;
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 10px;
   display: block;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
 }
 
 .th-card:hover .th-foto {
-  transform: scale(1.045);
+  transform: scale(1.03);
+  filter: drop-shadow(0 6px 14px rgba(11, 42, 89, 0.14));
 }
 
 .th-foto-badge {
   position: absolute;
-  left: 10px;
-  bottom: 10px;
-  max-width: calc(100% - 20px);
-  padding: 4px 10px;
+  left: 14px;
+  bottom: 14px;
+  z-index: 3;
+  max-width: calc(100% - 28px);
+  padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(11, 42, 89, 0.86);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: var(--verde-principal, #1b6b38);
   color: #ffffff;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 0 4px 10px rgba(11, 42, 89, 0.22);
-  transition: background-color 0.25s ease;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+  transition: background-color 0.25s ease, transform 0.25s ease;
 }
 
 .th-card:hover .th-foto-badge {
-  background: var(--verde-principal, #1b6b38);
+  background: var(--azul-oscuro, #0b2a59);
+  transform: translateY(-1px);
 }
 
 .th-details {
@@ -1079,6 +1118,14 @@
 @keyframes thShimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .th-thumb::after,
+  .th-foto,
+  .th-card {
+    transition: none;
+  }
 }
 
 /* ==========================================================
