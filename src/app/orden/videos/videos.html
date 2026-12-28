@@ -1,50 +1,58 @@
-<section class="archivo-hero">
-  <div class="container">
-    <span class="archivo-eyebrow">VIDA ESCOLAR EN REDES</span>
-    <h1 class="archivo-titulo">Videos y Momentos Destacados</h1>
-    <p class="archivo-subtitulo">
-      Todos los reels, crónicas y transmisiones de TikTok, Instagram, Facebook y YouTube.
-    </p>
-  </div>
-</section>
+<div class="archivo-shell">
+  <section class="archivo-hero">
+    <div class="container">
+      <span class="archivo-eyebrow">VIDA ESCOLAR EN REDES</span>
+      <h1 class="archivo-titulo">Videos y Momentos Destacados</h1>
+      <p class="archivo-subtitulo">
+        Todos los reels, crónicas y transmisiones de TikTok, Instagram, Facebook y YouTube.
+      </p>
+    </div>
+  </section>
 
-<section class="container py-5">
-  <div class="d-flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Filtrar videos por red social">
-    <button
-      type="button"
-      role="tab"
-      class="btn btn-sm rounded-pill"
-      [class.btn-primary]="redActiva() === red"
-      [class.btn-outline-secondary]="redActiva() !== red"
-      [attr.aria-selected]="redActiva() === red"
-      *ngFor="let red of ['todos', 'tiktok', 'instagram', 'facebook', 'youtube']"
-      (click)="redActiva.set(red)"
-    >
-      {{ red === 'todos' ? 'Todos' : (red | titlecase) }}
-    </button>
-  </div>
+  <section class="archivo-main">
+    <div class="archivo-redes-bar" role="tablist" aria-label="Filtrar videos por red social">
+      <button
+        type="button"
+        role="tab"
+        class="btn btn-sm rounded-pill"
+        [class.btn-primary]="redActiva() === red"
+        [class.btn-outline-secondary]="redActiva() !== red"
+        [attr.aria-selected]="redActiva() === red"
+        *ngFor="let red of ['todos', 'tiktok', 'instagram', 'facebook', 'youtube']"
+        (click)="redActiva.set(red)"
+      >
+        {{ red === 'todos' ? 'Todos' : (red | titlecase) }}
+      </button>
+    </div>
 
-  <div *ngIf="videosFiltrados().length === 0" class="text-center py-5 text-muted">
-    No hay videos disponibles para esta red social.
-  </div>
+    <div *ngIf="videosFiltrados().length === 0" class="text-center py-5 text-muted">
+      No hay videos disponibles para esta red social.
+    </div>
 
-  <div class="row g-4">
-    <div class="col-md-6 col-lg-4 d-flex" *ngFor="let video of videosFiltrados()">
-      <article class="archivo-card w-100 d-flex flex-column">
-        <div class="archivo-img-wrap">
+    <div class="videos-grid">
+      <article class="archivo-card archivo-card--video d-flex flex-column" *ngFor="let video of videosFiltrados()">
+        <div class="archivo-img-wrap" [class.archivo-img-wrap--vacia]="!video._thumb || video._sinThumb">
           <img
-            [src]="video.miniaturaUrl || video.miniatura_url || video.imagen || 'assets/Img/PRIMERA.jpg'"
+            *ngIf="video._thumb && !video._sinThumb"
+            [src]="video._thumb"
             [alt]="video.titulo || 'Video institucional'"
             loading="lazy"
             decoding="async"
-            (error)="onImgFallback($event)"
+            (error)="onImgError($event, video)"
           >
+          <div *ngIf="!video._thumb || video._sinThumb" class="video-placeholder">
+            <span class="video-play-ring" aria-hidden="true">▶</span>
+            <span class="video-placeholder-txt">Vista previa del video en {{ video._plataforma | titlecase }}</span>
+          </div>
+          <span class="video-play-badge" aria-hidden="true">▶</span>
         </div>
+
         <div class="archivo-card-body d-flex flex-column flex-grow-1">
-          <span class="archivo-fecha text-uppercase">{{ video.plataforma || 'VIDEO' }}</span>
+          <span class="archivo-fecha text-uppercase">{{ video._plataforma }}</span>
           <h3 class="archivo-card-titulo">{{ video.titulo }}</h3>
           <p class="archivo-card-texto">{{ video.descripcion }}</p>
         </div>
+
         <div class="archivo-card-footer mt-auto">
           <a
             [href]="video.urlOriginal || video.url_original || video.url || '#'"
@@ -57,9 +65,9 @@
         </div>
       </article>
     </div>
-  </div>
 
-  <div class="text-center mt-5">
-    <a routerLink="/" class="archivo-btn-volver">← Volver al inicio</a>
-  </div>
-</section>
+    <div class="text-center mt-5">
+      <a routerLink="/" class="archivo-btn-volver">← Volver al inicio</a>
+    </div>
+  </section>
+</div>
