@@ -269,13 +269,13 @@
   </section>
 
   <!-- =========================================================
-        VIDEOS Y REDES SOCIALES (3 VIDEOS A LA IZQUIERDA + TEXTO AL LADO)
+        VIDEOS Y REDES SOCIALES (3 VIDEOS SIN CARÁTULA + PANEL LATERAL)
         ========================================================= -->
   <section class="section py-5 bg-transparent seccion-videos-inicio" id="videos-redes" aria-labelledby="titulo-videos-inicio">
     <div class="container">
       <div class="videos-editorial-layout">
 
-        <!-- Columna izquierda: 3 videos visibles en carrusel lateral -->
+        <!-- Columna izquierda: 3 tarjetas limpias sin imagen de carátula -->
         <div class="videos-pista-wrap">
           <button
             type="button"
@@ -290,9 +290,9 @@
           <ng-container *ngIf="videosFiltrados() as listaVideos">
             <div class="videos-franja videos-franja--tres" role="list" *ngIf="listaVideos.length > 0">
               <article
-                class="video-tile"
+                class="video-tile video-tile--sin-caratula"
                 *ngFor="let video of (listaVideos | slice: offsetVideos : offsetVideos + 3); trackBy: trackByVideoId"
-                [class.is-horizontal]="video.plataforma === 'youtube' || video.plataforma === 'facebook'"
+                [attr.data-red]="video.plataforma"
                 role="listitem"
               >
                 <button
@@ -301,24 +301,21 @@
                   (click)="abrirVideo(video)"
                   [attr.aria-label]="'Ver video: ' + video.titulo"
                 >
-                  <img
-                    class="video-thumb"
-                    [src]="video.miniaturaUrl || 'assets/Img/PRIMERA.jpg'"
-                    [alt]="video.titulo"
-                    loading="lazy"
-                    decoding="async"
-                    (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
-                  >
+                  <div class="video-tile-top">
+                    <span class="video-red-badge video-red-badge--inline" [attr.data-red]="video.plataforma">
+                      {{ etiquetaRed(video.plataforma) }}
+                    </span>
+                    <span class="video-cuenta-tag" *ngIf="video.cuentaHandle">
+                      {{ video.cuentaHandle }}
+                    </span>
+                  </div>
 
-                  <span class="video-red-badge" [attr.data-red]="video.plataforma">
-                    {{ etiquetaRed(video.plataforma) }}
-                  </span>
-
-                  <span class="video-play-overlay" aria-hidden="true">
+                  <div class="video-play-center" aria-hidden="true">
                     <span class="video-play-circulo">▶</span>
-                  </span>
+                    <span class="video-play-label">Reproducir</span>
+                  </div>
 
-                  <div class="video-caption">
+                  <div class="video-caption video-caption--limpio">
                     <p class="video-caption-titulo">{{ video.titulo }}</p>
                     <span class="video-caption-fecha" *ngIf="video.fecha">{{ video.fecha }}</span>
                   </div>
