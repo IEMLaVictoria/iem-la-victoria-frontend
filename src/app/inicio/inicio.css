@@ -628,10 +628,10 @@
   align-items: flex-start;
   justify-content: space-between;
   flex-wrap: nowrap;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
   margin-bottom: 0;
-  padding: 24px 26px;
+  padding: 22px 24px;
   border-radius: 18px;
   background: #ffffff;
   border: 1px solid var(--borde-suave, rgba(11, 42, 89, 0.12));
@@ -668,24 +668,30 @@
 }
 
 .videos-subtitulo {
-  margin-bottom: 4px;
-  font-size: 0.92rem;
+  margin-bottom: 2px;
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
 
-.videos-filtros {
+.videos-filtros,
+.videos-filtros--compactos {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
 }
 
-.filtro-btn {
+.filtro-btn,
+.videos-filtros--compactos .filtro-btn {
   border: 1px solid rgba(11, 42, 89, 0.16);
   background: #ffffff;
   color: var(--azul-oscuro, #0b2a59);
   font-family: var(--font-sans, 'Poppins', sans-serif);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 600;
-  padding: 7px 14px;
+  line-height: 1.2;
+  padding: 6px 12px;
   border-radius: 999px;
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
@@ -1511,6 +1517,7 @@
   }
 
   .videos-filtros,
+  .videos-filtros--compactos,
   .videos-footer-acciones {
     justify-content: center;
   }
