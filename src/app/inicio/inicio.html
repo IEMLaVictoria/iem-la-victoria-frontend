@@ -339,68 +339,15 @@
           </button>
         </div>
 
-        <!-- Columna derecha: encabezado editorial, filtros y CTA -->
+        <!-- Columna derecha: encabezado editorial y CTA -->
         <aside class="videos-header videos-header--lateral">
           <span class="videos-eyebrow">Vida escolar en redes</span>
           <h2 id="titulo-videos-inicio" class="section-title fw-bold videos-titulo">
             VIDEOS Y MOMENTOS DESTACADOS
           </h2>
           <p class="section-subtitle text-muted videos-subtitulo">
-            Reels, crónicas y transmisiones de nuestra comunidad educativa.
+            Conoce todos los últimos videos de nuestra Institución Educativa Municipal La Victoria.
           </p>
-
-          <div class="videos-filtros videos-filtros--compactos" role="tablist" aria-label="Filtrar videos por red social">
-            <button
-              type="button"
-              role="tab"
-              class="filtro-btn"
-              [class.is-active]="redActiva() === 'todos'"
-              [attr.aria-selected]="redActiva() === 'todos'"
-              (click)="seleccionarRed('todos')"
-            >
-              Todos
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="filtro-btn"
-              [class.is-active]="redActiva() === 'tiktok'"
-              [attr.aria-selected]="redActiva() === 'tiktok'"
-              (click)="seleccionarRed('tiktok')"
-            >
-              TikTok
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="filtro-btn"
-              [class.is-active]="redActiva() === 'instagram'"
-              [attr.aria-selected]="redActiva() === 'instagram'"
-              (click)="seleccionarRed('instagram')"
-            >
-              Instagram
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="filtro-btn"
-              [class.is-active]="redActiva() === 'facebook'"
-              [attr.aria-selected]="redActiva() === 'facebook'"
-              (click)="seleccionarRed('facebook')"
-            >
-              Facebook
-            </button>
-            <button
-              type="button"
-              role="tab"
-              class="filtro-btn"
-              [class.is-active]="redActiva() === 'youtube'"
-              [attr.aria-selected]="redActiva() === 'youtube'"
-              (click)="seleccionarRed('youtube')"
-            >
-              YouTube
-            </button>
-          </div>
 
           <div class="videos-footer-acciones">
             <a class="btn-ver-mas-videos btn-ver-todos-videos" routerLink="/videos">

@@ -626,12 +626,12 @@
 .videos-header--lateral {
   flex-direction: column;
   align-items: flex-start;
-  justify-content: space-between;
+  justify-content: center;
   flex-wrap: nowrap;
-  gap: 10px;
+  gap: 14px;
   min-width: 0;
   margin-bottom: 0;
-  padding: 22px 24px;
+  padding: 24px 26px;
   border-radius: 18px;
   background: #ffffff;
   border: 1px solid var(--borde-suave, rgba(11, 42, 89, 0.12));
@@ -668,46 +668,9 @@
 }
 
 .videos-subtitulo {
-  margin-bottom: 2px;
-  font-size: 0.9rem;
-  line-height: 1.5;
-}
-
-.videos-filtros,
-.videos-filtros--compactos {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-}
-
-.filtro-btn,
-.videos-filtros--compactos .filtro-btn {
-  border: 1px solid rgba(11, 42, 89, 0.16);
-  background: #ffffff;
-  color: var(--azul-oscuro, #0b2a59);
-  font-family: var(--font-sans, 'Poppins', sans-serif);
-  font-size: 0.78rem;
-  font-weight: 600;
-  line-height: 1.2;
-  padding: 6px 12px;
-  border-radius: 999px;
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.18s ease;
-}
-
-.filtro-btn:hover {
-  border-color: var(--verde-principal, #1b6b38);
-  color: var(--verde-principal, #1b6b38);
-  transform: translateY(-1px);
-}
-
-.filtro-btn.is-active {
-  background: linear-gradient(90deg, var(--azul-institucional, #12448c), var(--verde-principal, #1b6b38));
-  color: #ffffff;
-  border-color: transparent;
-  box-shadow: 0 6px 14px rgba(11, 42, 89, 0.18);
+  margin-bottom: 4px;
+  font-size: 0.94rem;
+  line-height: 1.55;
 }
 
 .videos-franja,
@@ -956,7 +919,7 @@
 }
 
 .videos-footer-acciones {
-  margin-top: 8px;
+  margin-top: 4px;
   display: flex;
   justify-content: flex-start;
   width: 100%;
@@ -1516,8 +1479,6 @@
     margin-right: auto;
   }
 
-  .videos-filtros,
-  .videos-filtros--compactos,
   .videos-footer-acciones {
     justify-content: center;
   }
