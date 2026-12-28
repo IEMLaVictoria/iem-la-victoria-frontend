@@ -1,8 +1,38 @@
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { catchError, of, timeout } from 'rxjs';
 import { PublicacionesService } from '../../services/publicaciones.service';
+
+export interface VideoItem {
+  id?: number | string;
+  titulo?: string;
+  descripcion?: string;
+  plataforma?: string;
+  url?: string;
+  urlOriginal?: string;
+  url_original?: string;
+  embedUrl?: string;
+  embed_url?: string;
+  miniaturaUrl?: string;
+  miniatura_url?: string;
+  thumbnail?: string;
+  poster?: string;
+  imagen?: string;
+  archivo_video?: string;
+  video_url?: string;
+  activo?: boolean;
+  orden?: number;
+  posicion?: number;
+  fecha_creacion?: string;
+  fecha?: string;
+  _plataforma?: string;
+  _thumb?: string;
+  _embedSrc?: SafeResourceUrl | null;
+  _directVideoUrl?: string;
+  _sinThumb?: boolean;
+}
 
 @Component({
   selector: 'app-videos',
@@ -13,9 +43,11 @@ import { PublicacionesService } from '../../services/publicaciones.service';
 })
 export class Videos implements OnInit {
   private readonly pubService = inject(PublicacionesService);
+  private readonly sanitizer = inject(DomSanitizer);
 
   readonly redActiva = signal('todos');
-  private readonly listaBase = signal<any[]>([]);
+  readonly videoAbierto = signal<VideoItem | null>(null);
+  private readonly listaBase = signal<VideoItem[]>([]);
 
   readonly videosFiltrados = computed(() => {
     const red = this.redActiva();
@@ -24,16 +56,36 @@ export class Videos implements OnInit {
         ? this.listaBase()
         : this.listaBase().filter((v) => this.normalizarPlataforma(v?.plataforma) === red);
 
-    return base.map((v) => ({
-      ...v,
-      _plataforma: this.normalizarPlataforma(v?.plataforma),
-      _thumb: this.resolverMiniaturaVideo(v),
-      _sinThumb: false,
-    }));
+    return base.map((v) => this.enriquecerVideo(v));
   });
 
   ngOnInit(): void {
     this.cargarVideos();
+  }
+
+  abrirReproductor(video: VideoItem): void {
+    this.videoAbierto.set(this.enriquecerVideo(video));
+  }
+
+  cerrarReproductor(): void {
+    this.videoAbierto.set(null);
+  }
+
+  private enriquecerVideo(v: VideoItem): VideoItem {
+    const plataforma = this.normalizarPlataforma(v?.plataforma);
+    const rawUrl = String(v?.urlOriginal || v?.url_original || v?.url || '').trim();
+    const directVideo = String(v?.archivo_video || v?.video_url || '').trim();
+    const embedRaw = this.resolverEmbedUrl(v, rawUrl, plataforma);
+    const thumb = this.resolverMiniaturaVideo(v, rawUrl);
+
+    return {
+      ...v,
+      _plataforma: plataforma,
+      _thumb: thumb,
+      _directVideoUrl: this.esVideoDirecto(directVideo || rawUrl) ? (directVideo || rawUrl) : '',
+      _embedSrc: embedRaw ? this.sanitizer.bypassSecurityTrustResourceUrl(embedRaw) : null,
+      _sinThumb: Boolean(v?._sinThumb),
+    };
   }
 
   private cargarVideos(): void {
@@ -44,7 +96,10 @@ export class Videos implements OnInit {
           if (!raw) continue;
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) {
-            this.listaBase.set(this.ordenarVideos(parsed.filter((v: any) => v?.activo !== false)));
+            const limpiados = parsed
+              .filter((v: VideoItem) => v?.activo !== false)
+              .map((v: VideoItem) => this.sanearVideo(v));
+            this.listaBase.set(this.ordenarVideos(limpiados));
             break;
           }
         } catch {
@@ -64,7 +119,11 @@ export class Videos implements OnInit {
         .subscribe((res: any) => {
           if (!res) return;
           const data = Array.isArray(res) ? res : (res?.results ?? []);
-          const activos = this.ordenarVideos(data.filter((v: any) => v?.activo !== false));
+          const activos = this.ordenarVideos(
+            data
+              .filter((v: VideoItem) => v?.activo !== false)
+              .map((v: VideoItem) => this.sanearVideo(v)),
+          );
           this.listaBase.set(activos);
           if (typeof localStorage !== 'undefined') {
             try {
@@ -77,7 +136,20 @@ export class Videos implements OnInit {
     }
   }
 
-  private ordenarVideos(items: any[]): any[] {
+  private sanearVideo(v: VideoItem): VideoItem {
+    const esDefecto = (val: unknown) => String(val || '').includes('PRIMERA.jpg');
+    return {
+      ...v,
+      miniaturaUrl: esDefecto(v?.miniaturaUrl) ? '' : v?.miniaturaUrl,
+      miniatura_url: esDefecto(v?.miniatura_url) ? '' : v?.miniatura_url,
+      thumbnail: esDefecto(v?.thumbnail) ? '' : v?.thumbnail,
+      poster: esDefecto(v?.poster) ? '' : v?.poster,
+      imagen: esDefecto(v?.imagen) ? '' : v?.imagen,
+      _sinThumb: false,
+    };
+  }
+
+  private ordenarVideos(items: VideoItem[]): VideoItem[] {
     return [...items].sort((a, b) => {
       const ordenA = Number(a?.orden ?? a?.posicion ?? 9999);
       const ordenB = Number(b?.orden ?? b?.posicion ?? 9999);
@@ -98,7 +170,32 @@ export class Videos implements OnInit {
     return val || 'video';
   }
 
-  private resolverMiniaturaVideo(video: any): string {
+  private esVideoDirecto(url: string): boolean {
+    return /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
+  }
+
+  private resolverEmbedUrl(video: VideoItem, url: string, plataforma: string): string {
+    const explicito = String(video?.embedUrl || video?.embed_url || '').trim();
+    if (explicito) return explicito;
+
+    const ytMatch = url.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/);
+    if (ytMatch?.[1]) {
+      return `https://www.youtube.com/embed/${ytMatch[1]}`;
+    }
+
+    if (plataforma === 'facebook' && url) {
+      return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&width=560`;
+    }
+
+    const ttMatch = url.match(/tiktok\.com\/@[^/]+\/video\/(\d+)/);
+    if (ttMatch?.[1]) {
+      return `https://www.tiktok.com/embed/v2/${ttMatch[1]}`;
+    }
+
+    return '';
+  }
+
+  private resolverMiniaturaVideo(video: VideoItem, url: string): string {
     const directa =
       video?.miniaturaUrl ||
       video?.miniatura_url ||
@@ -110,15 +207,15 @@ export class Videos implements OnInit {
       return String(directa);
     }
 
-    const url = String(video?.urlOriginal || video?.url_original || video?.url || '');
     const ytMatch = url.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/);
     if (ytMatch?.[1]) {
       return `https://img.youtube.com/vi/${ytMatch[1]}/hqdefault.jpg`;
     }
+
     return '';
   }
 
-  onImgError(event: Event, video: any): void {
+  onImgError(event: Event, video: VideoItem): void {
     const img = event.target as HTMLImageElement | null;
     if (video) {
       video._sinThumb = true;

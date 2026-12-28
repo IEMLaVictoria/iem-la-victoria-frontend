@@ -1,6 +1,6 @@
 /* =========================================================
    VIDEOS Y MOMENTOS DESTACADOS — I.E.M. LA VICTORIA
-   Repositorio editorial renovado con contraste garantizado
+   Cuadrícula tipo comunicados + reproductor modal integrado
    ========================================================= */
 
 :host {
@@ -33,16 +33,11 @@
   position: relative;
   overflow: hidden;
   border-radius: 22px;
-  padding: 38px 42px;
-  margin-bottom: 28px;
-  background: linear-gradient(
-    125deg,
-    #0b2a59 0%,
-    #12448c 52%,
-    #1b6b38 100%
-  );
+  padding: 36px 40px;
+  margin-bottom: 24px;
+  background: linear-gradient(125deg, #0b2a59 0%, #12448c 54%, #1b6b38 100%);
   color: #ffffff !important;
-  box-shadow: 0 16px 36px rgba(11, 42, 89, 0.18);
+  box-shadow: 0 14px 32px rgba(11, 42, 89, 0.16);
   border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
@@ -64,28 +59,27 @@
 .archivo-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 13px;
+  padding: 4px 12px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.16) !important;
-  border: 1px solid rgba(255, 255, 255, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.32);
   color: #eff6ff !important;
   font-family: var(--font-sans, 'Poppins', sans-serif);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .archivo-titulo {
   font-family: var(--font-display, 'Fraunces', Georgia, serif);
-  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  font-size: clamp(1.9rem, 3.2vw, 2.65rem);
   font-weight: 700;
   line-height: 1.14;
   letter-spacing: -0.02em;
   color: #ffffff !important;
-  margin: 0 0 10px;
+  margin: 0 0 8px;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
 }
 
@@ -98,7 +92,7 @@
   max-width: 720px;
 }
 
-/* Contenedor principal de filtros y grilla */
+/* Contenedor principal */
 .archivo-main {
   background: #ffffff;
   border-radius: 20px;
@@ -107,7 +101,7 @@
   padding: 28px;
 }
 
-/* Barra de filtros por red social */
+/* Filtros por red social */
 .archivo-redes-bar,
 .archivo-main > .d-flex.flex-wrap.gap-2.mb-4 {
   display: flex;
@@ -121,7 +115,7 @@
 }
 
 .btn-primary.rounded-pill {
-  background: linear-gradient(90deg, #0b2a59 0%, #12448c 55%, #1b6b38 100%);
+  background: linear-gradient(90deg, #0b2a59 0%, #12448c 60%, #1b6b38 100%);
   border-color: transparent;
   color: #ffffff;
   font-weight: 600;
@@ -142,47 +136,47 @@
   border-color: #12448c;
 }
 
-/* Grilla horizontal ordenada de videos */
+/* Cuadrícula horizontal 3 columnas tipo Comunicados */
 .videos-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
+  gap: 24px;
   align-items: stretch;
 }
 
-/* Tarjetas de video */
-.archivo-card {
-  position: relative;
+.comunicado-card {
+  display: flex;
+  flex-direction: column;
   background: #ffffff;
   border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid rgba(11, 42, 89, 0.11);
+  border: 1px solid #e2e8f0;
   border-top: 4px solid #12448c;
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+  overflow: hidden;
+  transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
 }
 
-.archivo-card:hover {
+.comunicado-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 14px 30px rgba(11, 42, 89, 0.12);
+  border-color: #cbd5e1;
   border-top-color: #1b6b38;
 }
 
-.archivo-img-wrap {
+.comunicado-media {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  height: auto;
-  overflow: hidden;
+  aspect-ratio: 16 / 10;
   background: #0f172a;
   border-bottom: 1px solid #e2e8f0;
+  overflow: hidden;
 }
 
-.archivo-img-wrap--vacia {
-  background: linear-gradient(135deg, #0b2a59 0%, #1b6b38 100%);
+.comunicado-media--vacia {
+  background: linear-gradient(135deg, #0b2a59 0%, #12448c 55%, #1b6b38 100%);
 }
 
-.archivo-img-wrap img {
+.comunicado-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -191,11 +185,11 @@
   transition: transform 0.35s ease;
 }
 
-.archivo-card:hover .archivo-img-wrap img {
+.comunicado-card:hover .comunicado-media img {
   transform: scale(1.04);
 }
 
-.video-placeholder {
+.comunicado-placeholder {
   width: 100%;
   height: 100%;
   display: flex;
@@ -204,71 +198,82 @@
   justify-content: center;
   gap: 8px;
   padding: 16px;
-  color: #f8fafc;
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   text-align: center;
-  font-size: 0.85rem;
-  font-weight: 600;
 }
 
-.video-play-ring {
-  width: 50px;
-  height: 50px;
+.comunicado-play-circle {
+  width: 52px;
+  height: 52px;
   border-radius: 999px;
   display: grid;
   place-items: center;
   background: rgba(255, 255, 255, 0.2);
-  border: 2px solid rgba(255, 255, 255, 0.7);
-  font-size: 1.15rem;
+  border: 2px solid rgba(255, 255, 255, 0.75);
 }
 
-.video-play-badge {
+.comunicado-play-overlay {
   position: absolute;
-  right: 12px;
+  left: 12px;
   bottom: 12px;
-  width: 38px;
-  height: 38px;
+  border: 0;
   border-radius: 999px;
-  display: grid;
-  place-items: center;
-  background: rgba(11, 42, 89, 0.84);
+  padding: 6px 14px;
+  background: rgba(11, 42, 89, 0.92);
   color: #ffffff;
-  font-size: 0.9rem;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  pointer-events: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.18s ease;
 }
 
-.archivo-card-body {
-  padding: 20px 22px 12px;
+.comunicado-play-overlay:hover {
+  background: #1b6b38;
+  transform: translateY(-1px);
 }
 
-.archivo-fecha {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 11px;
-  border-radius: 999px;
-  background: #eef4fb;
-  border: 1px solid rgba(18, 68, 140, 0.22);
-  color: #0b2a59;
-  font-size: 0.74rem;
+.comunicado-body {
+  padding: 20px 22px 14px;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+
+.comunicado-tag {
+  align-self: flex-start;
+  font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #12448c;
+  background: #eef4fb;
+  border: 1px solid rgba(18, 68, 140, 0.2);
+  padding: 3px 10px;
+  border-radius: 6px;
   margin-bottom: 10px;
 }
 
-.archivo-card-titulo {
+.comunicado-titulo {
   font-family: var(--font-display, 'Fraunces', Georgia, serif);
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 700;
-  line-height: 1.3;
-  color: #0b2a59;
+  color: #0f172a;
+  line-height: 1.32;
   margin: 0 0 8px;
 }
 
-.archivo-card-texto {
+.comunicado-fecha {
+  font-size: 0.82rem;
+  color: #64748b;
+  margin: 0 0 10px;
+}
+
+.comunicado-texto {
   font-size: 0.9rem;
-  line-height: 1.58;
   color: #475569;
+  line-height: 1.55;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   line-clamp: 3;
@@ -277,34 +282,40 @@
   margin: 0;
 }
 
-.archivo-card-footer {
-  padding: 8px 22px 22px;
-}
-
-.archivo-btn-detalle {
-  display: inline-flex;
+.comunicado-footer {
+  padding: 0 22px 20px;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  width: 100%;
-  padding: 11px 16px;
-  border-radius: 10px;
-  background: linear-gradient(90deg, #0b2a59 0%, #12448c 55%, #1b6b38 100%);
-  color: #ffffff !important;
-  font-size: 0.9rem;
-  font-weight: 600;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.comunicado-accion {
+  border: 0;
+  background: transparent;
+  color: #12448c;
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 0;
+  cursor: pointer;
   text-decoration: none;
-  box-shadow: 0 6px 14px rgba(11, 42, 89, 0.16);
-  transition: filter 0.2s ease, transform 0.18s ease;
 }
 
-.archivo-btn-detalle:hover {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
+.comunicado-accion:hover {
+  color: #1b6b38;
+  text-decoration: underline;
 }
 
-.archivo-btn-detalle:focus-visible {
-  outline: 3px solid #93c5fd;
-  outline-offset: 2px;
+.comunicado-enlace-externo {
+  font-size: 0.8rem;
+  color: #64748b;
+  text-decoration: none;
+}
+
+.comunicado-enlace-externo:hover {
+  color: #0b2a59;
+  text-decoration: underline;
 }
 
 .archivo-btn-volver {
@@ -327,6 +338,88 @@
   color: #ffffff;
 }
 
+/* Modal reproductor integrado */
+.video-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background: rgba(15, 23, 42, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.video-modal-panel {
+  width: min(920px, 100%);
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.video-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.video-modal-titulo {
+  margin: 4px 0 0;
+  font-size: 1.2rem;
+  color: #0f172a;
+}
+
+.video-modal-close {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.video-modal-stage {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0b192c;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.video-modal-stage video,
+.video-modal-stage iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.video-modal-fallback {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #f8fafc;
+  padding: 20px;
+  text-align: center;
+}
+
+.video-modal-desc {
+  margin: 14px 0 0;
+  color: #475569;
+  font-size: 0.92rem;
+}
+
+.comunicado-accion:focus-visible,
+.comunicado-play-overlay:focus-visible,
+.video-modal-close:focus-visible,
 .archivo-btn-volver:focus-visible {
   outline: 3px solid #93c5fd;
   outline-offset: 2px;
@@ -339,26 +432,21 @@
 }
 
 @media (max-width: 767.98px) {
-  .archivo-hero {
-    padding: 28px 22px;
-    border-radius: 18px;
-  }
-
-  .archivo-main {
-    padding: 18px;
-    border-radius: 16px;
-  }
-
   .videos-grid {
     grid-template-columns: 1fr;
+  }
+
+  .archivo-hero,
+  .archivo-main {
+    padding: 20px;
+    border-radius: 16px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .archivo-card,
-  .archivo-img-wrap img,
-  .video-placeholder,
-  .archivo-btn-detalle,
+  .comunicado-card,
+  .comunicado-media img,
+  .comunicado-play-overlay,
   .archivo-btn-volver {
     transition: none;
     transform: none;

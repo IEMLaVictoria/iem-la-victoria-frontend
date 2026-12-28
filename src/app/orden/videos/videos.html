@@ -4,7 +4,7 @@
       <span class="archivo-eyebrow">VIDA ESCOLAR EN REDES</span>
       <h1 class="archivo-titulo">Videos y Momentos Destacados</h1>
       <p class="archivo-subtitulo">
-        Todos los reels, crónicas y transmisiones de TikTok, Instagram, Facebook y YouTube.
+        Reproduce reels, crónicas y transmisiones de TikTok, Instagram, Facebook y YouTube sin salir del portal.
       </p>
     </div>
   </section>
@@ -30,8 +30,8 @@
     </div>
 
     <div class="videos-grid">
-      <article class="archivo-card archivo-card--video d-flex flex-column" *ngFor="let video of videosFiltrados()">
-        <div class="archivo-img-wrap" [class.archivo-img-wrap--vacia]="!video._thumb || video._sinThumb">
+      <article class="comunicado-card" *ngFor="let video of videosFiltrados()">
+        <div class="comunicado-media" [class.comunicado-media--vacia]="!video._thumb || video._sinThumb">
           <img
             *ngIf="video._thumb && !video._sinThumb"
             [src]="video._thumb"
@@ -40,27 +40,46 @@
             decoding="async"
             (error)="onImgError($event, video)"
           >
-          <div *ngIf="!video._thumb || video._sinThumb" class="video-placeholder">
-            <span class="video-play-ring" aria-hidden="true">▶</span>
-            <span class="video-placeholder-txt">Vista previa del video en {{ video._plataforma | titlecase }}</span>
+          <div *ngIf="!video._thumb || video._sinThumb" class="comunicado-placeholder">
+            <span class="comunicado-play-circle" aria-hidden="true">▶</span>
+            <span>{{ video._plataforma | titlecase }}</span>
           </div>
-          <span class="video-play-badge" aria-hidden="true">▶</span>
+
+          <button
+            type="button"
+            class="comunicado-play-overlay"
+            (click)="abrirReproductor(video)"
+            [attr.aria-label]="'Reproducir ' + (video.titulo || 'video')"
+          >
+            ▶ Reproducir aquí
+          </button>
         </div>
 
-        <div class="archivo-card-body d-flex flex-column flex-grow-1">
-          <span class="archivo-fecha text-uppercase">{{ video._plataforma }}</span>
-          <h3 class="archivo-card-titulo">{{ video.titulo }}</h3>
-          <p class="archivo-card-texto">{{ video.descripcion }}</p>
+        <div class="comunicado-body">
+          <span class="comunicado-tag">{{ video._plataforma }}</span>
+          <h3 class="comunicado-titulo">{{ video.titulo || 'Video institucional' }}</h3>
+          <p class="comunicado-fecha" *ngIf="video.fecha_creacion || video.fecha">
+            {{ (video.fecha_creacion || video.fecha) | date: 'd \'de\' MMMM \'de\' y' }}
+          </p>
+          <p class="comunicado-texto">{{ video.descripcion }}</p>
         </div>
 
-        <div class="archivo-card-footer mt-auto">
+        <div class="comunicado-footer">
+          <button
+            type="button"
+            class="comunicado-accion"
+            (click)="abrirReproductor(video)"
+          >
+            Ver video aquí →
+          </button>
           <a
-            [href]="video.urlOriginal || video.url_original || video.url || '#'"
+            *ngIf="video.urlOriginal || video.url_original || video.url"
+            [href]="video.urlOriginal || video.url_original || video.url"
             target="_blank"
             rel="noopener noreferrer"
-            class="archivo-btn-detalle"
+            class="comunicado-enlace-externo"
           >
-            Ver video ↗
+            Abrir en {{ video._plataforma }} ↗
           </a>
         </div>
       </article>
@@ -70,4 +89,64 @@
       <a routerLink="/" class="archivo-btn-volver">← Volver al inicio</a>
     </div>
   </section>
+</div>
+
+<!-- Reproductor integrado en el portal -->
+<div
+  class="video-modal-backdrop"
+  *ngIf="videoAbierto() as actual"
+  (click)="cerrarReproductor()"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="actual.titulo || 'Reproductor de video'"
+>
+  <div class="video-modal-panel" (click)="$event.stopPropagation()">
+    <div class="video-modal-header">
+      <div>
+        <span class="comunicado-tag">{{ actual._plataforma }}</span>
+        <h2 class="video-modal-titulo">{{ actual.titulo || 'Video institucional' }}</h2>
+      </div>
+      <button
+        type="button"
+        class="video-modal-close"
+        (click)="cerrarReproductor()"
+        aria-label="Cerrar reproductor"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="video-modal-stage">
+      <video
+        *ngIf="actual._directVideoUrl; else embedStage"
+        [src]="actual._directVideoUrl"
+        controls
+        autoplay
+        playsinline
+      ></video>
+
+      <ng-template #embedStage>
+        <iframe
+          *ngIf="actual._embedSrc"
+          [src]="actual._embedSrc"
+          title="Reproductor de video"
+          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+          allowfullscreen
+        ></iframe>
+        <div *ngIf="!actual._embedSrc" class="video-modal-fallback">
+          <p>Este enlace no permite incrustarse directamente en el navegador.</p>
+          <a
+            [href]="actual.urlOriginal || actual.url_original || actual.url"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="comunicado-accion"
+          >
+            Abrir en {{ actual._plataforma }} ↗
+          </a>
+        </div>
+      </ng-template>
+    </div>
+
+    <p class="video-modal-desc" *ngIf="actual.descripcion">{{ actual.descripcion }}</p>
+  </div>
 </div>
