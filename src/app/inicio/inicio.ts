@@ -284,6 +284,23 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     ];
   }
 
+  obtenerCaratulaVideo(video: VideoRedSocial): string | null {
+    if (!video || video.plataforma !== 'youtube') {
+      return null;
+    }
+
+    const miniatura = (video.miniaturaUrl || '').trim();
+    if (miniatura) {
+      return this.obtenerUrlAbsoluta(miniatura);
+    }
+
+    const ytId =
+      this.extraerIdYoutube(video.urlCanonica || '') ||
+      this.extraerIdYoutube(video.urlOriginal || '');
+
+    return ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : null;
+  }
+
   private cargarVideosDesdeServidor(): void {
     const cachedInicio = this.leerCache<any[]>(this.CACHE_VIDEOS_INICIO_KEY);
     const cachedRedes = this.leerCache<any[]>(this.CACHE_VIDEOS_KEY);
@@ -399,9 +416,17 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       ''
     ).toString().trim();
 
-    const miniaturaUrl = miniaturaRaw
+    let miniaturaUrl = miniaturaRaw
       ? this.obtenerUrlAbsoluta(miniaturaRaw)
       : this.obtenerPosterGuardado(id, urlOriginal);
+
+    if (plataforma === 'youtube' && !miniaturaUrl) {
+      const ytId =
+        this.extraerIdYoutube(urlCanonica) || this.extraerIdYoutube(urlOriginal);
+      if (ytId) {
+        miniaturaUrl = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
+      }
+    }
 
     const cuentaHandle = (
       raw?.cuentaHandle ||
@@ -526,7 +551,10 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     const urlParaEmbed = (video.urlCanonica || urlLimpia).trim();
     const plataforma = this.detectarPlataforma(video.plataforma, urlLimpia);
     const embedUrlSegura = this.construirEmbedSeguro(plataforma, urlParaEmbed);
-    const miniaturaUrl = video.miniaturaUrl || this.obtenerPosterGuardado(video.id, urlLimpia);
+    const miniaturaUrl =
+      this.obtenerCaratulaVideo({ ...video, plataforma, urlOriginal: urlLimpia }) ||
+      video.miniaturaUrl ||
+      this.obtenerPosterGuardado(video.id, urlLimpia);
 
     this.embedConError.set(false);
     if (miniaturaUrl) {

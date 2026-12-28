@@ -269,13 +269,13 @@
   </section>
 
   <!-- =========================================================
-        VIDEOS Y REDES SOCIALES (3 VIDEOS SIN CARÁTULA + PANEL LATERAL)
+        VIDEOS Y REDES SOCIALES (CARÁTULA EN YOUTUBE + PANEL LATERAL)
         ========================================================= -->
   <section class="section py-5 bg-transparent seccion-videos-inicio" id="videos-redes" aria-labelledby="titulo-videos-inicio">
     <div class="container">
       <div class="videos-editorial-layout">
 
-        <!-- Columna izquierda: 3 tarjetas limpias sin imagen de carátula -->
+        <!-- Columna izquierda: 3 tarjetas (con carátula cuando sea YouTube) -->
         <div class="videos-pista-wrap">
           <button
             type="button"
@@ -290,11 +290,23 @@
           <ng-container *ngIf="videosFiltrados() as listaVideos">
             <div class="videos-franja videos-franja--tres" role="list" *ngIf="listaVideos.length > 0">
               <article
-                class="video-tile video-tile--sin-caratula"
+                class="video-tile"
+                [class.video-tile--sin-caratula]="!obtenerCaratulaVideo(video)"
+                [class.video-tile--con-caratula]="!!obtenerCaratulaVideo(video)"
                 *ngFor="let video of (listaVideos | slice: offsetVideos : offsetVideos + 3); trackBy: trackByVideoId"
                 [attr.data-red]="video.plataforma"
                 role="listitem"
               >
+                <img
+                  *ngIf="obtenerCaratulaVideo(video) as thumb"
+                  class="video-tile-cover"
+                  [src]="thumb"
+                  [alt]="'Carátula de ' + video.titulo"
+                  loading="lazy"
+                  decoding="async"
+                  (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
+                >
+
                 <button
                   type="button"
                   class="video-tile-btn"
