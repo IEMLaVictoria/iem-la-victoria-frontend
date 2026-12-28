@@ -42,7 +42,8 @@
           >
           <div *ngIf="!video._thumb || video._sinThumb" class="comunicado-placeholder">
             <span class="comunicado-play-circle" aria-hidden="true">▶</span>
-            <span>{{ video._plataforma | titlecase }}</span>
+            <span class="comunicado-placeholder-red">{{ video._plataforma | titlecase }}</span>
+            <span class="comunicado-placeholder-nota">Sin carátula en origen</span>
           </div>
 
           <button
@@ -91,7 +92,7 @@
   </section>
 </div>
 
-<!-- Reproductor integrado en el portal -->
+<!-- Reproductor integrado con diseño editorial -->
 <div
   class="video-modal-backdrop"
   *ngIf="videoAbierto() as actual"
@@ -102,9 +103,12 @@
 >
   <div class="video-modal-panel" (click)="$event.stopPropagation()">
     <div class="video-modal-header">
-      <div>
+      <div class="video-modal-meta">
         <span class="comunicado-tag">{{ actual._plataforma }}</span>
         <h2 class="video-modal-titulo">{{ actual.titulo || 'Video institucional' }}</h2>
+        <p class="video-modal-fecha" *ngIf="actual.fecha_creacion || actual.fecha">
+          {{ (actual.fecha_creacion || actual.fecha) | date: 'd \'de\' MMMM \'de\' y' }}
+        </p>
       </div>
       <button
         type="button"
@@ -147,6 +151,9 @@
       </ng-template>
     </div>
 
-    <p class="video-modal-desc" *ngIf="actual.descripcion">{{ actual.descripcion }}</p>
+    <div class="video-modal-desc-box" *ngIf="actual.descripcion">
+      <span class="video-modal-desc-label">Descripción de la publicación</span>
+      <p class="video-modal-desc">{{ actual.descripcion }}</p>
+    </div>
   </div>
 </div>

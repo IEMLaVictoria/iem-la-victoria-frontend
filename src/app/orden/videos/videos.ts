@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal, computed } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal, computed, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -41,7 +41,7 @@ export interface VideoItem {
   templateUrl: './videos.html',
   styleUrls: ['./videos.css'],
 })
-export class Videos implements OnInit {
+export class Videos implements OnInit, OnDestroy {
   private readonly pubService = inject(PublicacionesService);
   private readonly sanitizer = inject(DomSanitizer);
 
@@ -63,12 +63,33 @@ export class Videos implements OnInit {
     this.cargarVideos();
   }
 
+  ngOnDestroy(): void {
+    this.restaurarScrollBody();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.videoAbierto()) {
+      this.cerrarReproductor();
+    }
+  }
+
   abrirReproductor(video: VideoItem): void {
     this.videoAbierto.set(this.enriquecerVideo(video));
+    if (typeof document !== 'undefined') {
+      document.body.style.overflow = 'hidden';
+    }
   }
 
   cerrarReproductor(): void {
     this.videoAbierto.set(null);
+    this.restaurarScrollBody();
+  }
+
+  private restaurarScrollBody(): void {
+    if (typeof document !== 'undefined') {
+      document.body.style.overflow = '';
+    }
   }
 
   private enriquecerVideo(v: VideoItem): VideoItem {
@@ -184,7 +205,7 @@ export class Videos implements OnInit {
     }
 
     if (plataforma === 'facebook' && url) {
-      return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&width=560`;
+      return `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(url)}&show_text=false&width=720`;
     }
 
     const ttMatch = url.match(/tiktok\.com\/@[^/]+\/video\/(\d+)/);
