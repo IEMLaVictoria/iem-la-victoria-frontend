@@ -32,6 +32,7 @@ export interface VideoItem {
   _embedSrc?: SafeResourceUrl | null;
   _directVideoUrl?: string;
   _sinThumb?: boolean;
+  _parrafos?: string[];
 }
 
 @Component({
@@ -106,7 +107,31 @@ export class Videos implements OnInit, OnDestroy {
       _directVideoUrl: this.esVideoDirecto(directVideo || rawUrl) ? (directVideo || rawUrl) : '',
       _embedSrc: embedRaw ? this.sanitizer.bypassSecurityTrustResourceUrl(embedRaw) : null,
       _sinThumb: Boolean(v?._sinThumb),
+      _parrafos: this.formatearParrafos(String(v?.descripcion || '')),
     };
+  }
+
+  private formatearParrafos(raw: string): string[] {
+    const limpio = String(raw || '').replace(/\r\n/g, '\n').trim();
+    if (!limpio) return [];
+
+    const porSaltos = limpio
+      .split(/\n+/)
+      .map((linea) => linea.trim())
+      .filter(Boolean);
+
+    if (porSaltos.length > 1) {
+      return porSaltos;
+    }
+
+    return limpio
+      .replace(/\s+(Celebramos este logro)/g, '\n$1')
+      .replace(/\s+(¡Vuelen alto)/g, '\n$1')
+      .replace(/\s+(💚\s*¡Felicitaciones)/g, '\n$1')
+      .replace(/\s+(IEM La Victoria\s+Formación)/g, '\n$1')
+      .split('\n')
+      .map((p) => p.trim())
+      .filter(Boolean);
   }
 
   private cargarVideos(): void {

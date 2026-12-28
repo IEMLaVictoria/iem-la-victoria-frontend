@@ -143,9 +143,13 @@
       </ng-template>
     </div>
 
-    <div class="video-modal-desc-box" *ngIf="actual.descripcion">
+    <div class="video-modal-desc-box" *ngIf="actual._parrafos?.length">
       <span class="video-modal-desc-label">Descripción de la publicación</span>
-      <p class="video-modal-desc">{{ actual.descripcion }}</p>
+      <div class="video-modal-desc-list">
+        <p class="video-modal-desc" *ngFor="let parrafo of actual._parrafos">
+          {{ parrafo }}
+        </p>
+      </div>
     </div>
   </div>
 </div>
