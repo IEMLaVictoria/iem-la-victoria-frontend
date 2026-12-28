@@ -108,7 +108,6 @@
         <a
           class="btn-ver-seccion"
           routerLink="/noticias"
-          
         >
           Todas las noticias →
         </a>
@@ -160,7 +159,6 @@
         <a
           class="btn-ver-seccion"
           routerLink="/comunicados"
-          
         >
           Todos los comunicados →
         </a>
@@ -212,7 +210,6 @@
         <a
           class="btn-ver-seccion"
           routerLink="/convocatorias"
-          
         >
           Todas las convocatorias →
         </a>
@@ -264,7 +261,6 @@
         <a
           class="btn-ver-seccion"
           routerLink="/celebraciones"
-          
         >
           Todas las celebraciones →
         </a>
@@ -273,12 +269,81 @@
   </section>
 
   <!-- =========================================================
-        VIDEOS Y REDES SOCIALES (FRANJA COMPACTA EN INICIO)
+        VIDEOS Y REDES SOCIALES (3 VIDEOS A LA IZQUIERDA + TEXTO AL LADO)
         ========================================================= -->
   <section class="section py-5 bg-transparent seccion-videos-inicio" id="videos-redes" aria-labelledby="titulo-videos-inicio">
     <div class="container">
-      <div class="videos-header">
-        <div>
+      <div class="videos-editorial-layout">
+
+        <!-- Columna izquierda: 3 videos visibles en carrusel lateral -->
+        <div class="videos-pista-wrap">
+          <button
+            type="button"
+            class="videos-nav-btn videos-nav-prev"
+            (click)="moverVideos(-1)"
+            aria-label="Videos anteriores"
+            *ngIf="videosFiltrados().length > 3"
+          >
+            ❮
+          </button>
+
+          <ng-container *ngIf="videosFiltrados() as listaVideos">
+            <div class="videos-franja videos-franja--tres" role="list" *ngIf="listaVideos.length > 0">
+              <article
+                class="video-tile"
+                *ngFor="let video of (listaVideos | slice: offsetVideos : offsetVideos + 3); trackBy: trackByVideoId"
+                [class.is-horizontal]="video.plataforma === 'youtube' || video.plataforma === 'facebook'"
+                role="listitem"
+              >
+                <button
+                  type="button"
+                  class="video-tile-btn"
+                  (click)="abrirVideo(video)"
+                  [attr.aria-label]="'Ver video: ' + video.titulo"
+                >
+                  <img
+                    class="video-thumb"
+                    [src]="video.miniaturaUrl || 'assets/Img/PRIMERA.jpg'"
+                    [alt]="video.titulo"
+                    loading="lazy"
+                    decoding="async"
+                    (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
+                  >
+
+                  <span class="video-red-badge" [attr.data-red]="video.plataforma">
+                    {{ etiquetaRed(video.plataforma) }}
+                  </span>
+
+                  <span class="video-play-overlay" aria-hidden="true">
+                    <span class="video-play-circulo">▶</span>
+                  </span>
+
+                  <div class="video-caption">
+                    <p class="video-caption-titulo">{{ video.titulo }}</p>
+                    <span class="video-caption-fecha" *ngIf="video.fecha">{{ video.fecha }}</span>
+                  </div>
+                </button>
+              </article>
+            </div>
+
+            <div class="videos-vacio" *ngIf="listaVideos.length === 0">
+              <p class="mb-0">No hay videos publicados en esta red por el momento.</p>
+            </div>
+          </ng-container>
+
+          <button
+            type="button"
+            class="videos-nav-btn videos-nav-next"
+            (click)="moverVideos(1)"
+            aria-label="Siguientes videos"
+            *ngIf="videosFiltrados().length > 3"
+          >
+            ❯
+          </button>
+        </div>
+
+        <!-- Columna derecha: encabezado editorial, filtros y CTA -->
+        <aside class="videos-header videos-header--lateral">
           <span class="videos-eyebrow">Vida escolar en redes</span>
           <h2 id="titulo-videos-inicio" class="section-title fw-bold videos-titulo">
             VIDEOS Y MOMENTOS DESTACADOS
@@ -286,110 +351,67 @@
           <p class="section-subtitle text-muted videos-subtitulo">
             Reels, crónicas y transmisiones de TikTok, Instagram, Facebook y YouTube.
           </p>
-        </div>
 
-        <div class="videos-filtros" role="tablist" aria-label="Filtrar videos por red social">
-          <button
-            type="button"
-            role="tab"
-            class="filtro-btn"
-            [class.is-active]="redActiva() === 'todos'"
-            [attr.aria-selected]="redActiva() === 'todos'"
-            (click)="seleccionarRed('todos')"
-          >
-            Todos
-          </button>
-          <button
-            type="button"
-            role="tab"
-            class="filtro-btn"
-            [class.is-active]="redActiva() === 'tiktok'"
-            [attr.aria-selected]="redActiva() === 'tiktok'"
-            (click)="seleccionarRed('tiktok')"
-          >
-            TikTok
-          </button>
-          <button
-            type="button"
-            role="tab"
-            class="filtro-btn"
-            [class.is-active]="redActiva() === 'instagram'"
-            [attr.aria-selected]="redActiva() === 'instagram'"
-            (click)="seleccionarRed('instagram')"
-          >
-            Instagram
-          </button>
-          <button
-            type="button"
-            role="tab"
-            class="filtro-btn"
-            [class.is-active]="redActiva() === 'facebook'"
-            [attr.aria-selected]="redActiva() === 'facebook'"
-            (click)="seleccionarRed('facebook')"
-          >
-            Facebook
-          </button>
-          <button
-            type="button"
-            role="tab"
-            class="filtro-btn"
-            [class.is-active]="redActiva() === 'youtube'"
-            [attr.aria-selected]="redActiva() === 'youtube'"
-            (click)="seleccionarRed('youtube')"
-          >
-            YouTube
-          </button>
-        </div>
-      </div>
-
-      <ng-container *ngIf="videosFiltrados() as listaVideos">
-        <div class="videos-franja" role="list" *ngIf="listaVideos.length > 0">
-          <article
-            class="video-tile"
-            *ngFor="let video of listaVideos; trackBy: trackByVideoId"
-            [class.is-horizontal]="video.plataforma === 'youtube' || video.plataforma === 'facebook'"
-            role="listitem"
-          >
+          <div class="videos-filtros" role="tablist" aria-label="Filtrar videos por red social">
             <button
               type="button"
-              class="video-tile-btn"
-              (click)="abrirVideo(video)"
-              [attr.aria-label]="'Ver video: ' + video.titulo"
+              role="tab"
+              class="filtro-btn"
+              [class.is-active]="redActiva() === 'todos'"
+              [attr.aria-selected]="redActiva() === 'todos'"
+              (click)="seleccionarRed('todos')"
             >
-              <img
-                class="video-thumb"
-                [src]="video.miniaturaUrl || 'assets/Img/PRIMERA.jpg'"
-                [alt]="video.titulo"
-                loading="lazy"
-                decoding="async"
-                (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
-              >
-
-              <span class="video-red-badge" [attr.data-red]="video.plataforma">
-                {{ etiquetaRed(video.plataforma) }}
-              </span>
-
-              <span class="video-play-overlay" aria-hidden="true">
-                <span class="video-play-circulo">▶</span>
-              </span>
-
-              <div class="video-caption">
-                <p class="video-caption-titulo">{{ video.titulo }}</p>
-                <span class="video-caption-fecha" *ngIf="video.fecha">{{ video.fecha }}</span>
-              </div>
+              Todos
             </button>
-          </article>
-        </div>
+            <button
+              type="button"
+              role="tab"
+              class="filtro-btn"
+              [class.is-active]="redActiva() === 'tiktok'"
+              [attr.aria-selected]="redActiva() === 'tiktok'"
+              (click)="seleccionarRed('tiktok')"
+            >
+              TikTok
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="filtro-btn"
+              [class.is-active]="redActiva() === 'instagram'"
+              [attr.aria-selected]="redActiva() === 'instagram'"
+              (click)="seleccionarRed('instagram')"
+            >
+              Instagram
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="filtro-btn"
+              [class.is-active]="redActiva() === 'facebook'"
+              [attr.aria-selected]="redActiva() === 'facebook'"
+              (click)="seleccionarRed('facebook')"
+            >
+              Facebook
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="filtro-btn"
+              [class.is-active]="redActiva() === 'youtube'"
+              [attr.aria-selected]="redActiva() === 'youtube'"
+              (click)="seleccionarRed('youtube')"
+            >
+              YouTube
+            </button>
+          </div>
 
-        <div class="videos-vacio" *ngIf="listaVideos.length === 0">
-          <p class="mb-0">No hay videos publicados en esta red por el momento.</p>
-        </div>
-      </ng-container>
+          <div class="videos-footer-acciones">
+            <a class="btn-ver-mas-videos btn-ver-todos-videos" routerLink="/videos">
+              Ver todos los videos →
+            </a>
+          </div>
+        </aside>
 
-      <div class="videos-footer-acciones">
-        <a class="btn-ver-mas-videos" routerLink="/videos">
-          Ver todas las publicaciones y videos
-        </a>
       </div>
     </div>
   </section>

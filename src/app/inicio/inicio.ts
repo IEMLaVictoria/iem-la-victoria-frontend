@@ -98,6 +98,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   readonly redActiva = signal<FiltroPlataformaVideo>('todos');
   readonly videoSeleccionado = signal<VideoRedSocial | null>(null);
   readonly embedConError = signal(false);
+  offsetVideos = 0;
 
   readonly videosFiltrados = computed(() => {
     const filtro = this.redActiva();
@@ -294,6 +295,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     if (Array.isArray(cached) && cached.length > 0) {
       const activos = cached.filter((item) => item?.activo !== false);
       this.videosSignal.set(activos.map((item, idx) => this.normalizarVideo(item, idx)));
+      this.ajustarOffsetVideos();
     }
 
     const svc: any = this.pubService;
@@ -320,8 +322,32 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         this.guardarCache(this.CACHE_VIDEOS_KEY, activos);
         this.guardarCache(this.CACHE_VIDEOS_INICIO_KEY, activos);
         this.videosSignal.set(normalizados);
+        this.ajustarOffsetVideos();
         this.cdr.detectChanges();
       });
+  }
+
+  private ajustarOffsetVideos(): void {
+    const total = this.videosFiltrados().length;
+    if (total <= 3) {
+      this.offsetVideos = 0;
+      return;
+    }
+    const maxOffset = total - 3;
+    if (this.offsetVideos > maxOffset) {
+      this.offsetVideos = maxOffset;
+    }
+  }
+
+  moverVideos(delta: number): void {
+    const total = this.videosFiltrados().length;
+    if (total <= 3) {
+      this.offsetVideos = 0;
+      return;
+    }
+    const maxOffset = total - 3;
+    this.offsetVideos = (this.offsetVideos + delta + (maxOffset + 1)) % (maxOffset + 1);
+    this.cdr.markForCheck();
   }
 
   private obtenerPosterGuardado(id: string | number, urlOriginal: string): string {
@@ -459,6 +485,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   }
 
   seleccionarRed(red: FiltroPlataformaVideo): void {
+    this.offsetVideos = 0;
     this.redActiva.set(red);
   }
 
