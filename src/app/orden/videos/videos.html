@@ -4,7 +4,7 @@
       <span class="archivo-eyebrow">VIDA ESCOLAR EN REDES</span>
       <h1 class="archivo-titulo">Videos y Momentos Destacados</h1>
       <p class="archivo-subtitulo">
-        Reproduce reels, crónicas y transmisiones de TikTok, Instagram, Facebook y YouTube sin salir del portal.
+        Reproduce reels, crónicas y transmisiones de Facebook y YouTube sin salir del portal.
       </p>
     </div>
   </section>
@@ -18,7 +18,7 @@
         [class.btn-primary]="redActiva() === red"
         [class.btn-outline-secondary]="redActiva() !== red"
         [attr.aria-selected]="redActiva() === red"
-        *ngFor="let red of ['todos', 'tiktok', 'instagram', 'facebook', 'youtube']"
+        *ngFor="let red of ['todos', 'facebook', 'youtube']"
         (click)="redActiva.set(red)"
       >
         {{ red === 'todos' ? 'Todos' : (red | titlecase) }}
@@ -31,7 +31,16 @@
 
     <div class="videos-grid">
       <article class="comunicado-card" *ngFor="let video of videosFiltrados()">
-        <div class="comunicado-media" [class.comunicado-media--vacia]="!video._thumb || video._sinThumb">
+        <div
+          class="comunicado-media comunicado-media--clicable"
+          [class.comunicado-media--vacia]="!video._thumb || video._sinThumb"
+          role="button"
+          tabindex="0"
+          (click)="abrirReproductor(video)"
+          (keydown.enter)="abrirReproductor(video)"
+          (keydown.space)="$event.preventDefault(); abrirReproductor(video)"
+          [attr.aria-label]="'Reproducir ' + (video.titulo || 'video')"
+        >
           <img
             *ngIf="video._thumb && !video._sinThumb"
             [src]="video._thumb"
@@ -42,18 +51,7 @@
           >
           <div *ngIf="!video._thumb || video._sinThumb" class="comunicado-placeholder">
             <span class="comunicado-play-circle" aria-hidden="true">▶</span>
-            <span class="comunicado-placeholder-red">{{ video._plataforma | titlecase }}</span>
-            <span class="comunicado-placeholder-nota">Sin carátula en origen</span>
           </div>
-
-          <button
-            type="button"
-            class="comunicado-play-overlay"
-            (click)="abrirReproductor(video)"
-            [attr.aria-label]="'Reproducir ' + (video.titulo || 'video')"
-          >
-            ▶ Reproducir aquí
-          </button>
         </div>
 
         <div class="comunicado-body">
@@ -66,13 +64,6 @@
         </div>
 
         <div class="comunicado-footer">
-          <button
-            type="button"
-            class="comunicado-accion"
-            (click)="abrirReproductor(video)"
-          >
-            Ver video aquí →
-          </button>
           <a
             *ngIf="video.urlOriginal || video.url_original || video.url"
             [href]="video.urlOriginal || video.url_original || video.url"
@@ -80,7 +71,7 @@
             rel="noopener noreferrer"
             class="comunicado-enlace-externo"
           >
-            Abrir en {{ video._plataforma }} ↗
+            Ver en {{ video._plataforma | titlecase }} ↗
           </a>
         </div>
       </article>
@@ -140,12 +131,13 @@
         <div *ngIf="!actual._embedSrc" class="video-modal-fallback">
           <p>Este enlace no permite incrustarse directamente en el navegador.</p>
           <a
+            *ngIf="actual.urlOriginal || actual.url_original || actual.url"
             [href]="actual.urlOriginal || actual.url_original || actual.url"
             target="_blank"
             rel="noopener noreferrer"
-            class="comunicado-accion"
+            class="comunicado-enlace-externo"
           >
-            Abrir en {{ actual._plataforma }} ↗
+            Ver en {{ actual._plataforma | titlecase }} ↗
           </a>
         </div>
       </ng-template>
