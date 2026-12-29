@@ -104,7 +104,7 @@
         </div>
       </div>
 
-      <div class="text-center mt-4">
+      <div class="seccion-cta-footer">
         <a
           class="btn-ver-seccion"
           routerLink="/noticias"
@@ -155,7 +155,7 @@
         </div>
       </div>
 
-      <div class="text-center mt-4">
+      <div class="seccion-cta-footer">
         <a
           class="btn-ver-seccion"
           routerLink="/comunicados"
@@ -206,7 +206,7 @@
         </div>
       </div>
 
-      <div class="text-center mt-4">
+      <div class="seccion-cta-footer">
         <a
           class="btn-ver-seccion"
           routerLink="/convocatorias"
@@ -257,7 +257,7 @@
         </div>
       </div>
 
-      <div class="text-center mt-4">
+      <div class="seccion-cta-footer">
         <a
           class="btn-ver-seccion"
           routerLink="/celebraciones"
@@ -288,7 +288,12 @@
           </button>
 
           <ng-container *ngIf="videosFiltrados() as listaVideos">
-            <div class="videos-franja videos-franja--tres" role="list" *ngIf="listaVideos.length > 0">
+            <div
+              class="videos-franja videos-franja--tres"
+              [class.videos-franja--pocos]="listaVideos.length <= 2"
+              role="list"
+              *ngIf="listaVideos.length > 0"
+            >
               <article
                 class="video-tile"
                 [class.video-tile--sin-caratula]="!obtenerCaratulaVideo(video)"
