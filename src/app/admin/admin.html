@@ -103,54 +103,6 @@
           <textarea id="descPub" class="form-control" rows="2" [(ngModel)]="publicacion.descripcion" name="descripcion" placeholder="Resumen breve y llamativo que aparecerá en la página principal..." required></textarea>
         </div>
 
-        <!-- OPCIONAL: Video de Redes Sociales (Plataforma + URL) -->
-        <div class="mb-4 p-3 rounded border bg-light">
-          <div class="d-flex align-items-center gap-2 mb-3">
-            <span class="fs-5">🎬</span>
-            <div>
-              <h6 class="mb-0 fw-bold text-dark">Video de Red Social (Opcional)</h6>
-              <small class="text-muted">Si no necesitas video aquí, déjalo vacío y sube solo imágenes. Para agregar videos dedicados a Inicio, usa la pestaña <strong>Videos y Momentos Destacados</strong>.</small>
-            </div>
-          </div>
-
-          <div class="row g-3">
-            <!-- Selector de Plataforma -->
-            <div class="col-md-4">
-              <label for="videoPlataformaPub" class="admin-label">Red Social / Plataforma:</label>
-              <select
-                id="videoPlataformaPub"
-                class="form-select"
-                [(ngModel)]="publicacion.video_plataforma"
-                name="video_plataforma"
-              >
-                <option value="">-- Ninguna / Detectar automático --</option>
-                <option value="youtube">▶️ YouTube</option>
-                <option value="tiktok">🎵 TikTok</option>
-                <option value="instagram">📸 Instagram</option>
-                <option value="facebook">📘 Facebook</option>
-              </select>
-            </div>
-
-            <!-- URL del Video -->
-            <div class="col-md-8">
-              <label for="videoUrlPub" class="admin-label">Enlace (URL) del Video:</label>
-              <input
-                type="url"
-                id="videoUrlPub"
-                class="form-control"
-                [(ngModel)]="publicacion.video_url"
-                (ngModelChange)="publicacion.video_url = ($event || '').trim()"
-                name="video_url"
-                placeholder="https://www.youtube.com/watch?v=... | tiktok.com/... | instagram.com/... | facebook.com/..."
-              >
-            </div>
-          </div>
-
-          <div class="form-text mt-2 text-muted small">
-            💡 Si adjuntas imágenes abajo, la <strong>#1 Portada</strong> se usará automáticamente como miniatura del video.
-          </div>
-        </div>
-
         <!-- Adjuntar Múltiples Imágenes y Contenedor Profesional con Drag & Drop -->
         <div class="mb-4">
           <label for="imgFilePub" class="admin-label">Adjuntar Imágenes (Carrusel):</label>
@@ -308,9 +260,6 @@
                   <strong class="table-title">{{ pub.titulo }}</strong>
                   <span *ngIf="pub.mostrarEnInicioAnuncio || pub.mostrar_en_inicio_anuncio" class="badge bg-success">
                     📢 Anuncio Inicio
-                  </span>
-                  <span *ngIf="pub.video_url || pub.videoUrl || pub.url_video" class="badge bg-primary">
-                    🎬 Video {{ pub.video_plataforma || pub.videoPlataforma ? '(' + (pub.video_plataforma || pub.videoPlataforma) + ')' : '' }}
                   </span>
                 </div>
                 <p class="table-desc text-muted mb-0">{{ pub.descripcion }}</p>
