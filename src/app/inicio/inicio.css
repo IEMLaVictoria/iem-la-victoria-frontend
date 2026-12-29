@@ -1150,20 +1150,21 @@
 
 .video-modal-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
-  padding-right: 42px;
+  padding-right: 44px;
   padding-bottom: 12px;
   border-bottom: 1px solid #e6ecf2;
   flex-shrink: 0;
 }
 
 .video-modal-cuenta {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
+  flex: 1 1 auto;
 }
 
 .video-modal-avatar {
@@ -1182,25 +1183,24 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 
 .video-modal-institucion {
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 700;
   color: var(--azul-oscuro, #0b2a59);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .video-modal-handle {
   font-size: 0.78rem;
   font-weight: 600;
   color: #64748b;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .video-modal-cerrar {
