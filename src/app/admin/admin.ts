@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, NgZone, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener, ChangeDetectorRef, NgZone, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -85,6 +85,10 @@ export class Admin implements OnInit, OnDestroy {
   // Modal de confirmación ante cambios sin guardar
   mostrarModalCambiosPendientes: boolean = false;
   private accionPendienteTrasConfirmar: (() => void) | null = null;
+
+  // Flags de cambios sin guardar por sección
+  cambiosPublicacionSinGuardar: boolean = false;
+  cambiosVideosInicioSinGuardar: boolean = false;
 
   // Objeto para los datos del formulario de publicación
   publicacion = {
@@ -219,10 +223,37 @@ export class Admin implements OnInit, OnDestroy {
     }
   }
 
+  @HostListener('window:beforeunload', ['$event'])
+  onBeforeUnload(event: BeforeUnloadEvent) {
+    if (this.hayCambiosPendientes()) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+  }
+
   // =========================================================
   // CONTROL DE CAMBIOS PENDIENTES AL SALIR O CAMBIAR DE SECCIÓN
   // =========================================================
+  marcarCambiosPendientes() {
+    if (this.modoGestion === 'publicacion') {
+      this.cambiosPublicacionSinGuardar = true;
+    } else if (this.modoGestion === 'carrusel') {
+      this.cambiosSinGuardar = true;
+      this.cambiosGuardadosExito = false;
+    } else if (this.modoGestion === 'instalaciones') {
+      this.cambiosInstalacionesSinGuardar = true;
+    } else if (this.modoGestion === 'talento') {
+      this.cambiosTalentoSinGuardar = true;
+    } else if (this.modoGestion === 'videos') {
+      this.cambiosVideosInicioSinGuardar = true;
+    }
+    this.cdr.detectChanges();
+  }
+
   private hayCambiosPendientes(): boolean {
+    if (this.modoGestion === 'publicacion') {
+      return this.cambiosPublicacionSinGuardar || this.galeriaItems.length > 0;
+    }
     if (this.modoGestion === 'carrusel') {
       return (this.cambiosSinGuardar || this.galeriaCarruselItems.length > 0) && !this.guardandoOrden;
     }
@@ -234,6 +265,9 @@ export class Admin implements OnInit, OnDestroy {
     }
     if (this.modoGestion === 'documentos') {
       return this.hayCambiosDocumentosSinGuardar();
+    }
+    if (this.modoGestion === 'videos') {
+      return this.cambiosVideosInicioSinGuardar || Boolean(this.archivoMiniaturaVideoInicio);
     }
     return false;
   }
@@ -251,6 +285,12 @@ export class Admin implements OnInit, OnDestroy {
     const accion = this.accionPendienteTrasConfirmar;
     this.mostrarModalCambiosPendientes = false;
     this.accionPendienteTrasConfirmar = null;
+
+    if (this.modoGestion === 'publicacion' && (this.cambiosPublicacionSinGuardar || this.galeriaItems.length > 0)) {
+      this.guardarPublicacion(new Event('submit'));
+      if (accion) accion();
+      return;
+    }
 
     if (this.modoGestion === 'carrusel' && (this.cambiosSinGuardar || this.galeriaCarruselItems.length > 0)) {
       this.guardarCambiosOrden(() => {
@@ -273,6 +313,10 @@ export class Admin implements OnInit, OnDestroy {
       }
     }
 
+    if (this.modoGestion === 'videos' && (this.cambiosVideosInicioSinGuardar || this.archivoMiniaturaVideoInicio)) {
+      this.guardarVideoInicio(new Event('submit'));
+    }
+
     if (accion) {
       accion();
     }
@@ -283,7 +327,10 @@ export class Admin implements OnInit, OnDestroy {
     this.mostrarModalCambiosPendientes = false;
     this.accionPendienteTrasConfirmar = null;
 
-    if (this.modoGestion === 'carrusel') {
+    if (this.modoGestion === 'publicacion') {
+      this.cambiosPublicacionSinGuardar = false;
+      this.cancelarEdicion();
+    } else if (this.modoGestion === 'carrusel') {
       this.cambiosSinGuardar = false;
       this.galeriaCarruselItems = [];
       this.cargarCarrusel();
@@ -297,6 +344,9 @@ export class Admin implements OnInit, OnDestroy {
       this.cargarTalento();
     } else if (this.modoGestion === 'documentos') {
       this.cargarEnlacesDocumentos();
+    } else if (this.modoGestion === 'videos') {
+      this.cambiosVideosInicioSinGuardar = false;
+      this.cancelarEdicionVideoInicio();
     }
 
     if (accion) {
@@ -404,6 +454,7 @@ export class Admin implements OnInit, OnDestroy {
       }
     }
     this.videosInicioLista = [...cache].sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
+    this.cambiosVideosInicioSinGuardar = false;
 
     const svc: any = this.pubService;
     if (typeof svc.obtenerVideosRedes === 'function') {
@@ -461,6 +512,7 @@ export class Admin implements OnInit, OnDestroy {
       if (input) input.value = '';
       return;
     }
+    this.cambiosVideosInicioSinGuardar = true;
     const reader = new FileReader();
     reader.onload = (e: any) => {
       this.previewMiniaturaVideoInicio = e?.target?.result || '';
@@ -509,6 +561,7 @@ export class Admin implements OnInit, OnDestroy {
 
     this.videosInicioLista = actualizados.sort((a, b) => (a.orden ?? 0) - (b.orden ?? 0));
     this.guardarCacheVideosInicio(this.videosInicioLista);
+    this.cambiosVideosInicioSinGuardar = false;
 
     const svc: any = this.pubService;
     const payload: any = {
@@ -569,6 +622,7 @@ export class Admin implements OnInit, OnDestroy {
     this.previewMiniaturaVideoInicio = '';
     this.mensajeVideoInicio = '';
     this.errorVideoInicio = '';
+    this.cambiosVideosInicioSinGuardar = false;
     this.formVideoInicio = {
       titulo: vid.titulo,
       descripcion: vid.descripcion || '',
@@ -601,6 +655,7 @@ export class Admin implements OnInit, OnDestroy {
     this.editandoVideoInicioId = null;
     this.archivoMiniaturaVideoInicio = null;
     this.previewMiniaturaVideoInicio = '';
+    this.cambiosVideosInicioSinGuardar = false;
     this.formVideoInicio = {
       titulo: '',
       descripcion: '',
@@ -796,10 +851,12 @@ export class Admin implements OnInit, OnDestroy {
       plataforma: '',
       orden: this.publicacion.videos.length
     });
+    this.cambiosPublicacionSinGuardar = true;
   }
 
   eliminarVideoPublicacion(index: number): void {
     this.publicacion.videos.splice(index, 1);
+    this.cambiosPublicacionSinGuardar = true;
   }
 
   private normalizarPublicacion(pub: any) {
@@ -901,6 +958,7 @@ export class Admin implements OnInit, OnDestroy {
   onFileSelected(event: any) {
     const files: FileList = event?.target?.files;
     if (files && files.length > 0) {
+      this.cambiosPublicacionSinGuardar = true;
       for (let i = 0; i < files.length; i++) {
         const archivo = files[i];
         const reader = new FileReader();
@@ -918,6 +976,7 @@ export class Admin implements OnInit, OnDestroy {
 
   eliminarImagen(index: number) {
     this.galeriaItems.splice(index, 1);
+    this.cambiosPublicacionSinGuardar = true;
   }
 
   moverImagen(index: number, direccion: number) {
@@ -926,6 +985,7 @@ export class Admin implements OnInit, OnDestroy {
       const temp = this.galeriaItems[index];
       this.galeriaItems[index] = this.galeriaItems[nuevoIndex];
       this.galeriaItems[nuevoIndex] = temp;
+      this.cambiosPublicacionSinGuardar = true;
     }
   }
 
@@ -941,6 +1001,7 @@ export class Admin implements OnInit, OnDestroy {
     if (this.indiceArrastrado !== null && this.indiceArrastrado !== indexDestino) {
       const itemMovido = this.galeriaItems.splice(this.indiceArrastrado, 1)[0];
       this.galeriaItems.splice(indexDestino, 0, itemMovido);
+      this.cambiosPublicacionSinGuardar = true;
     }
     this.indiceArrastrado = null;
   }
@@ -1003,6 +1064,7 @@ export class Admin implements OnInit, OnDestroy {
         next: () => {
           this.notificacion.exito('¡Publicación actualizada con éxito, nueva portada y galería guardadas!');
           this.editandoId = null;
+          this.cambiosPublicacionSinGuardar = false;
           this.limpiarFormulario();
           this.cargarPublicaciones();
         },
@@ -1015,6 +1077,7 @@ export class Admin implements OnInit, OnDestroy {
       this.pubService.crearPublicacion(formData).subscribe({
         next: () => {
           this.notificacion.exito('¡Publicación creada con éxito y guardada en la base de datos!');
+          this.cambiosPublicacionSinGuardar = false;
           this.limpiarFormulario();
           this.cargarPublicaciones();
         },
@@ -1030,6 +1093,7 @@ export class Admin implements OnInit, OnDestroy {
     const normalizada = this.normalizarPublicacion(pub);
     this.modoGestion = 'publicacion';
     this.editandoId = normalizada.id;
+    this.cambiosPublicacionSinGuardar = false;
     this.publicacion = {
       tipo: String(normalizada.tipo),
       titulo: normalizada.titulo,
@@ -1063,6 +1127,7 @@ export class Admin implements OnInit, OnDestroy {
 
   cancelarEdicion() {
     this.editandoId = null;
+    this.cambiosPublicacionSinGuardar = false;
     this.limpiarFormulario();
   }
 
@@ -1079,6 +1144,7 @@ export class Admin implements OnInit, OnDestroy {
       ordenAnuncio: 0
     };
     this.galeriaItems = [];
+    this.cambiosPublicacionSinGuardar = false;
   }
 
   eliminarPublicacion(id: number) {
@@ -1474,6 +1540,7 @@ export class Admin implements OnInit, OnDestroy {
   onImagenInstalacionSeleccionada(event: any) {
     const files: FileList = event?.target?.files;
     if (files && files.length > 0) {
+      this.cambiosInstalacionesSinGuardar = true;
       for (let i = 0; i < files.length; i++) {
         const archivo = files[i];
         const reader = new FileReader();
@@ -1493,6 +1560,7 @@ export class Admin implements OnInit, OnDestroy {
 
   eliminarImagenInstalacion(index: number) {
     this.galeriaInstalacionesItems.splice(index, 1);
+    this.cambiosInstalacionesSinGuardar = true;
   }
 
   moverImagenInstalacion(index: number, direccion: number) {
@@ -1501,6 +1569,7 @@ export class Admin implements OnInit, OnDestroy {
       const temp = this.galeriaInstalacionesItems[index];
       this.galeriaInstalacionesItems[index] = this.galeriaInstalacionesItems[nuevoIndex];
       this.galeriaInstalacionesItems[nuevoIndex] = temp;
+      this.cambiosInstalacionesSinGuardar = true;
     }
   }
 
@@ -1526,6 +1595,7 @@ export class Admin implements OnInit, OnDestroy {
     if (this.indiceArrastradoInstalacion !== null && this.indiceArrastradoInstalacion !== indexDestino) {
       const itemMovido = this.galeriaInstalacionesItems.splice(this.indiceArrastradoInstalacion, 1)[0];
       this.galeriaInstalacionesItems.splice(indexDestino, 0, itemMovido);
+      this.cambiosInstalacionesSinGuardar = true;
     }
     this.indiceArrastradoInstalacion = null;
     this.indiceSobreInstalacion = null;
@@ -1661,6 +1731,7 @@ export class Admin implements OnInit, OnDestroy {
 
     this.tituloInstalacion = '';
     this.galeriaInstalacionesItems = [];
+    this.cambiosInstalacionesSinGuardar = false;
 
     const svc: any = this.pubService;
     if (typeof svc.crearInstalacion === 'function') {
@@ -1686,6 +1757,7 @@ export class Admin implements OnInit, OnDestroy {
     this.guardarCacheInstalaciones(filtradas);
     this.listaInstalaciones = filtradas;
     this.notificarInstalacionesActualizadas(filtradas);
+    this.cambiosInstalacionesSinGuardar = true;
 
     const svc: any = this.pubService;
     if (typeof svc.eliminarInstalacion === 'function') {
