@@ -609,18 +609,19 @@
 }
 
 /* =========================================================
-   VIDEOS Y REDES SOCIALES (CARÁTULA EN YOUTUBE + PANEL LATERAL)
+   VIDEOS Y REDES SOCIALES (CONTENEDOR + TÍTULO CENTRADO)
    ========================================================= */
 .seccion-videos-inicio {
   padding-top: 3.5rem;
   padding-bottom: 3.5rem;
 }
 
-.videos-editorial-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.85fr) minmax(290px, 0.95fr);
-  gap: 28px;
-  align-items: center;
+.videos-contenedor-box {
+  background: linear-gradient(180deg, #ffffff 0%, #f4f8fc 100%);
+  border: 1px solid rgba(11, 42, 89, 0.12);
+  border-radius: 24px;
+  padding: 34px 28px 30px;
+  box-shadow: 0 14px 34px rgba(11, 42, 89, 0.08);
 }
 
 .videos-pista-wrap {
@@ -640,29 +641,26 @@
   margin-bottom: 24px;
 }
 
-.videos-header--lateral {
+.videos-header--centrado {
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
   flex-wrap: nowrap;
-  gap: 14px;
-  min-width: 0;
-  margin-bottom: 0;
-  padding: 28px;
-  border-radius: 20px;
-  background: linear-gradient(180deg, #ffffff 0%, #f4f8fc 100%);
-  border: 1px solid rgba(11, 42, 89, 0.12);
-  box-shadow: 0 12px 28px rgba(11, 42, 89, 0.08);
+  gap: 10px;
+  text-align: center;
+  margin-bottom: 26px;
 }
 
-.videos-header .section-title,
-.videos-header .section-subtitle {
-  text-align: left;
-  margin-left: 0;
+.videos-header--centrado .section-title,
+.videos-header--centrado .section-subtitle {
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
 }
 
-.videos-header .section-title::after {
-  margin-left: 0;
+.videos-header--centrado .section-title::after {
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .videos-eyebrow {
@@ -986,6 +984,11 @@
   width: 100%;
 }
 
+.videos-footer-acciones--centrado {
+  margin-top: 26px;
+  justify-content: center;
+}
+
 .btn-ver-mas-videos,
 .btn-ver-todos-videos {
   display: inline-flex;
@@ -1164,13 +1167,14 @@
 }
 
 .video-modal-avatar {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   object-fit: contain;
   background: #ffffff;
-  border: 1px solid #dbe4ee;
-  padding: 2px;
+  border: 1.5px solid rgba(11, 42, 89, 0.18);
+  padding: 3px;
+  box-shadow: 0 4px 10px rgba(11, 42, 89, 0.1);
   flex-shrink: 0;
 }
 
@@ -1568,30 +1572,8 @@
    ADAPTABILIDAD PARA MÓVILES Y PANTALLAS PEQUEÑAS
    ========================================================= */
 @media (max-width: 1120px) {
-  .videos-editorial-layout {
-    grid-template-columns: 1fr;
-    gap: 22px;
-  }
-
-  .videos-header--lateral {
-    align-items: center;
-    text-align: center;
-  }
-
-  .videos-header--lateral .section-title,
-  .videos-header--lateral .section-subtitle {
-    text-align: center;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .videos-header--lateral .section-title::after {
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .videos-footer-acciones {
-    justify-content: center;
+  .videos-contenedor-box {
+    padding: 28px 20px 26px;
   }
 
   .videos-franja,
@@ -1655,6 +1637,11 @@
   .logo-escudo {
     width: 72px;
     height: 72px;
+  }
+
+  .videos-contenedor-box {
+    padding: 24px 16px 22px;
+    border-radius: 18px;
   }
 
   #mision-vision-calidad {

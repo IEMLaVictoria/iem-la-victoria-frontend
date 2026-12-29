@@ -269,13 +269,24 @@
   </section>
 
   <!-- =========================================================
-        VIDEOS Y REDES SOCIALES (CARÁTULA EN YOUTUBE + PANEL LATERAL)
+        VIDEOS Y REDES SOCIALES (CONTENEDOR + TÍTULO CENTRADO)
         ========================================================= -->
   <section class="section py-5 bg-transparent seccion-videos-inicio" id="videos-redes" aria-labelledby="titulo-videos-inicio">
     <div class="container">
-      <div class="videos-editorial-layout">
+      <div class="videos-contenedor-box">
 
-        <!-- Columna izquierda: 3 tarjetas (con carátula cuando sea YouTube) -->
+        <!-- Encabezado centrado arriba -->
+        <header class="videos-header videos-header--centrado text-center">
+          <span class="videos-eyebrow">Vida escolar en redes</span>
+          <h2 id="titulo-videos-inicio" class="section-title fw-bold videos-titulo">
+            VIDEOS Y MOMENTOS DESTACADOS
+          </h2>
+          <p class="section-subtitle text-muted videos-subtitulo">
+            Conoce todos los últimos videos de nuestra Institución Educativa Municipal La Victoria.
+          </p>
+        </header>
+
+        <!-- Franja de videos -->
         <div class="videos-pista-wrap">
           <button
             type="button"
@@ -356,22 +367,12 @@
           </button>
         </div>
 
-        <!-- Columna derecha: encabezado editorial y CTA -->
-        <aside class="videos-header videos-header--lateral">
-          <span class="videos-eyebrow">Vida escolar en redes</span>
-          <h2 id="titulo-videos-inicio" class="section-title fw-bold videos-titulo">
-            VIDEOS Y MOMENTOS DESTACADOS
-          </h2>
-          <p class="section-subtitle text-muted videos-subtitulo">
-            Conoce todos los últimos videos de nuestra Institución Educativa Municipal La Victoria.
-          </p>
-
-          <div class="videos-footer-acciones">
-            <a class="btn-ver-mas-videos btn-ver-todos-videos" routerLink="/videos">
-              Ver todos los videos →
-            </a>
-          </div>
-        </aside>
+        <!-- Botón centrado debajo del contenedor -->
+        <div class="videos-footer-acciones videos-footer-acciones--centrado">
+          <a class="btn-ver-mas-videos btn-ver-todos-videos" routerLink="/videos">
+            Ver todos los videos →
+          </a>
+        </div>
 
       </div>
     </div>
@@ -617,11 +618,11 @@
           <div class="video-modal-header">
             <div class="video-modal-cuenta">
               <img
-                src="assets/Escudo/Escudovictoria.ico"
-                alt="Institución Educativa Municipal La Victoria"
+                src="assets/Escudo/escudo-victoria.png"
+                alt="Escudo de la Institución Educativa Municipal La Victoria"
                 class="video-modal-avatar"
                 decoding="async"
-                (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
+                (error)="onImgFallback($event, 'assets/Escudo/Escudovictoria.ico')"
               >
               <div class="video-modal-cuenta-textos">
                 <strong class="video-modal-institucion">
