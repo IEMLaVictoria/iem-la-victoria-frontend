@@ -79,7 +79,14 @@
           <div class="col-md-6 mb-4">
             <label for="tipoPub" class="admin-label">Seleccione la Sección:</label>
             <div class="input-with-icon">
-              <select id="tipoPub" class="form-select" [(ngModel)]="publicacion.tipo" name="tipo" required>
+              <select
+                id="tipoPub"
+                class="form-select"
+                [(ngModel)]="publicacion.tipo"
+                (ngModelChange)="marcarCambiosPendientes()"
+                name="tipo"
+                required
+              >
                 <option value="1">📰 Últimas Noticias</option>
                 <option value="2">📜 Comunicados Oficiales</option>
                 <option value="3">📣 Convocatorias e Invitaciones</option>
@@ -92,7 +99,16 @@
           <div class="col-md-6 mb-4">
             <label for="tituloPub" class="admin-label">Título de la Publicación:</label>
             <div class="input-with-icon">
-              <input type="text" id="tituloPub" class="form-control" [(ngModel)]="publicacion.titulo" name="titulo" placeholder="Ej. Gran inauguración de los juegos..." required>
+              <input
+                type="text"
+                id="tituloPub"
+                class="form-control"
+                [(ngModel)]="publicacion.titulo"
+                (ngModelChange)="marcarCambiosPendientes()"
+                name="titulo"
+                placeholder="Ej. Gran inauguración de los juegos..."
+                required
+              >
             </div>
           </div>
         </div>
@@ -100,7 +116,16 @@
         <!-- Descripción Corta -->
         <div class="mb-4">
           <label for="descPub" class="admin-label">Descripción Corta (Vista previa en tarjeta):</label>
-          <textarea id="descPub" class="form-control" rows="2" [(ngModel)]="publicacion.descripcion" name="descripcion" placeholder="Resumen breve y llamativo que aparecerá en la página principal..." required></textarea>
+          <textarea
+            id="descPub"
+            class="form-control"
+            rows="2"
+            [(ngModel)]="publicacion.descripcion"
+            (ngModelChange)="marcarCambiosPendientes()"
+            name="descripcion"
+            placeholder="Resumen breve y llamativo que aparecerá en la página principal..."
+            required
+          ></textarea>
         </div>
 
         <!-- Adjuntar Múltiples Imágenes y Contenedor Profesional con Drag & Drop -->
@@ -172,7 +197,15 @@
         <!-- Contenido Completo -->
         <div class="mb-4">
           <label for="contenidoPub" class="admin-label">Contenido Completo (Detalle extendido):</label>
-          <textarea id="contenidoPub" class="form-control" rows="5" [(ngModel)]="publicacion.contenido" name="contenido" placeholder="Escribe aquí toda la información detallada, fechas, directrices o comunicados extensos..."></textarea>
+          <textarea
+            id="contenidoPub"
+            class="form-control"
+            rows="5"
+            [(ngModel)]="publicacion.contenido"
+            (ngModelChange)="marcarCambiosPendientes()"
+            name="contenido"
+            placeholder="Escribe aquí toda la información detallada, fechas, directrices o comunicados extensos..."
+          ></textarea>
         </div>
 
         <!-- Opción: Mostrar esta publicación como anuncio emergente al abrir Inicio -->
@@ -183,6 +216,7 @@
               class="form-check-input"
               id="anuncioInicioPub"
               [(ngModel)]="publicacion.mostrarEnInicioAnuncio"
+              (ngModelChange)="marcarCambiosPendientes()"
               name="mostrarEnInicioAnuncio"
             >
             <label class="form-check-label fw-semibold" for="anuncioInicioPub">
@@ -201,6 +235,7 @@
               class="form-control form-control-sm"
               min="0"
               [(ngModel)]="publicacion.ordenAnuncio"
+              (ngModelChange)="marcarCambiosPendientes()"
               name="ordenAnuncio"
             >
           </div>
@@ -328,7 +363,7 @@
         <input type="text"
                class="form-control"
                [(ngModel)]="tituloCarrusel"
-               (ngModelChange)="marcarCambios()"
+               (ngModelChange)="marcarCambios(); marcarCambiosPendientes()"
                name="tituloCarrusel"
                placeholder="Escribe un título o déjalo vacío para mostrar solo las imágenes...">
 
@@ -490,7 +525,15 @@
     <form (submit)="guardarInstalaciones($event)" class="mb-5 pb-4 border-bottom">
       <div class="mb-4">
         <label for="tituloInst" class="admin-label">Título por defecto para nuevas fotos (Opcional):</label>
-        <input type="text" id="tituloInst" class="form-control" [(ngModel)]="tituloInstalacion" name="tituloInstalacion" placeholder="Ej. ZONA DEPORTIVA SEDE PRIMARIA...">
+        <input
+          type="text"
+          id="tituloInst"
+          class="form-control"
+          [(ngModel)]="tituloInstalacion"
+          (ngModelChange)="marcarCambiosPendientes()"
+          name="tituloInstalacion"
+          placeholder="Ej. ZONA DEPORTIVA SEDE PRIMARIA..."
+        >
       </div>
 
       <div class="mb-4">
@@ -538,6 +581,7 @@
                 <input type="text"
                        class="form-control form-control-sm"
                        [(ngModel)]="item.titulo"
+                       (ngModelChange)="marcarCambiosPendientes()"
                        [ngModelOptions]="{standalone: true}"
                        placeholder="Ej. ZONA DEPORTIVA SEDE PRIMARIA">
               </div>
@@ -615,7 +659,7 @@
                    class="form-control form-control-sm mb-2"
                    [(ngModel)]="inst.titulo"
                    [ngModelOptions]="{standalone: true}"
-                   (ngModelChange)="marcarCambiosInstalaciones()"
+                   (ngModelChange)="marcarCambiosInstalaciones(); marcarCambiosPendientes()"
                    placeholder="Ej. ZONA DEPORTIVA SEDE PRIMARIA">
 
             <div class="d-flex align-items-center justify-content-between gap-2">
@@ -685,7 +729,7 @@
             id="admThNombre"
             class="form-control"
             [(ngModel)]="formTalento.nombre"
-            (ngModelChange)="marcarCambiosTalento()"
+            (ngModelChange)="marcarCambiosTalento(); marcarCambiosPendientes()"
             name="thNombre"
             placeholder="Ej. Dayra Natalia Josa López"
             required
@@ -699,7 +743,7 @@
             id="admThCargo"
             class="form-control"
             [(ngModel)]="formTalento.cargo"
-            (ngModelChange)="marcarCambiosTalento()"
+            (ngModelChange)="marcarCambiosTalento(); marcarCambiosPendientes()"
             name="thCargo"
             placeholder="Ej. Docente de Lenguaje bachillerato"
             required
@@ -712,7 +756,7 @@
             id="admThGenero"
             class="form-select"
             [(ngModel)]="formTalento.genero_avatar"
-            (ngModelChange)="marcarCambiosTalento()"
+            (ngModelChange)="marcarCambiosTalento(); marcarCambiosPendientes()"
             name="thGeneroAvatar"
             required
           >
@@ -729,7 +773,7 @@
             id="admThEnlace"
             class="form-control"
             [(ngModel)]="formTalento.enlace"
-            (ngModelChange)="marcarCambiosTalento()"
+            (ngModelChange)="marcarCambiosTalento(); marcarCambiosPendientes()"
             name="thEnlace"
             placeholder="https://..."
           >
@@ -768,7 +812,7 @@
           class="form-control"
           rows="3"
           [(ngModel)]="formTalento.descripcion"
-          (ngModelChange)="marcarCambiosTalento()"
+          (ngModelChange)="marcarCambiosTalento(); marcarCambiosPendientes()"
           name="thDescripcion"
           placeholder="Ej. Licenciatura en Lengua Castellana y Literatura, Maestrante en educación universitaria, Docente de Lenguaje bachillerato"
         ></textarea>
@@ -790,7 +834,7 @@
             class="form-check-input"
             id="admThActivo"
             [(ngModel)]="formTalento.activo"
-            (ngModelChange)="marcarCambiosTalento()"
+            (ngModelChange)="marcarCambiosTalento(); marcarCambiosPendientes()"
             name="thActivo"
           >
           <span>Mostrar en la página pública de Talento Humano</span>
@@ -939,6 +983,7 @@
             class="form-control admin-doc-input"
             placeholder="https://drive.google.com/..."
             [(ngModel)]="enlacesDocumentos[doc.id]"
+            (ngModelChange)="marcarCambiosPendientes()"
             [name]="'doc_' + doc.id"
           >
           <a
@@ -996,11 +1041,27 @@
       <div class="row g-3 mb-3">
         <div class="col-md-6">
           <label for="vidInicioTitulo" class="admin-label">Título del video *:</label>
-          <input id="vidInicioTitulo" type="text" class="form-control" [(ngModel)]="formVideoInicio.titulo" name="vidInicioTitulo" placeholder="Ej. Presentación Institucional I.E.M. La Victoria" required>
+          <input
+            id="vidInicioTitulo"
+            type="text"
+            class="form-control"
+            [(ngModel)]="formVideoInicio.titulo"
+            (ngModelChange)="marcarCambiosPendientes()"
+            name="vidInicioTitulo"
+            placeholder="Ej. Presentación Institucional I.E.M. La Victoria"
+            required
+          >
         </div>
         <div class="col-md-3">
           <label for="vidInicioPlataforma" class="admin-label">Red social *:</label>
-          <select id="vidInicioPlataforma" class="form-select" [(ngModel)]="formVideoInicio.plataforma" name="vidInicioPlataforma" required>
+          <select
+            id="vidInicioPlataforma"
+            class="form-select"
+            [(ngModel)]="formVideoInicio.plataforma"
+            (ngModelChange)="marcarCambiosPendientes()"
+            name="vidInicioPlataforma"
+            required
+          >
             <option value="youtube">▶️ YouTube</option>
             <option value="tiktok">🎵 TikTok</option>
             <option value="instagram">📸 Instagram</option>
@@ -1009,7 +1070,15 @@
         </div>
         <div class="col-md-3">
           <label for="vidInicioOrden" class="admin-label">Orden:</label>
-          <input id="vidInicioOrden" type="number" min="0" class="form-control" [(ngModel)]="formVideoInicio.orden" name="vidInicioOrden">
+          <input
+            id="vidInicioOrden"
+            type="number"
+            min="0"
+            class="form-control"
+            [(ngModel)]="formVideoInicio.orden"
+            (ngModelChange)="marcarCambiosPendientes()"
+            name="vidInicioOrden"
+          >
         </div>
       </div>
 
@@ -1021,7 +1090,7 @@
             type="url"
             class="form-control"
             [(ngModel)]="formVideoInicio.url"
-            (ngModelChange)="formVideoInicio.url = ($event || '').trim()"
+            (ngModelChange)="formVideoInicio.url = ($event || '').trim(); marcarCambiosPendientes()"
             name="vidInicioUrl"
             placeholder="https://www.youtube.com/watch?v=... | tiktok.com/... | instagram.com/... | facebook.com/..."
             required
@@ -1049,11 +1118,26 @@
 
       <div class="mb-3">
         <label for="vidInicioDesc" class="admin-label">Descripción breve (opcional):</label>
-        <input id="vidInicioDesc" type="text" class="form-control" [(ngModel)]="formVideoInicio.descripcion" name="vidInicioDesc" placeholder="Ej. Reels, crónicas y transmisiones de la comunidad victoriana">
+        <input
+          id="vidInicioDesc"
+          type="text"
+          class="form-control"
+          [(ngModel)]="formVideoInicio.descripcion"
+          (ngModelChange)="marcarCambiosPendientes()"
+          name="vidInicioDesc"
+          placeholder="Ej. Reels, crónicas y transmisiones de la comunidad victoriana"
+        >
       </div>
 
       <div class="form-check form-switch mb-4">
-        <input id="vidInicioActivo" type="checkbox" class="form-check-input" [(ngModel)]="formVideoInicio.activo" name="vidInicioActivo">
+        <input
+          id="vidInicioActivo"
+          type="checkbox"
+          class="form-check-input"
+          [(ngModel)]="formVideoInicio.activo"
+          (ngModelChange)="marcarCambiosPendientes()"
+          name="vidInicioActivo"
+        >
         <label class="form-check-label fw-semibold" for="vidInicioActivo">Mostrar en la página de Inicio</label>
       </div>
 
