@@ -66,6 +66,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     'Institución Educativa Municipal La Victoria';
 
   private readonly CACHE_CARRUSEL_KEY = 'iem_carrusel_cache_v1';
+  private readonly CACHE_INSTALACIONES_KEY = 'iem_instalaciones_cache';
   private readonly CACHE_PUBS_KEY = 'iem_publicaciones_cache_v1';
   private readonly CACHE_DOCUMENTOS_ENLACES_KEY = 'iem_documentos_enlaces_v1';
   private readonly CACHE_VIDEOS_KEY = 'iem_videos_redes_cache_v1';
@@ -80,6 +81,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   private scrollRetryTimer?: ReturnType<typeof setTimeout>;
   private autoplayTimer?: ReturnType<typeof setInterval>;
   private autoplayLugaresTimer?: ReturnType<typeof setInterval>;
+  private listenersRegistrados = false;
 
   // --- CARRUSEL PRINCIPAL DINÁMICO ---
   slidesCarrusel: any[] = [];
@@ -125,6 +127,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     const customEvent = event as CustomEvent<any[]>;
     const detalle = customEvent?.detail;
     if (Array.isArray(detalle) && detalle.length > 0) {
+      this.guardarCache(this.CACHE_INSTALACIONES_KEY, detalle);
       this.aplicarInstalaciones(detalle);
     } else {
       this.cargarInstalacionesDesdeServidor();
@@ -155,6 +158,8 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       event.key === this.CACHE_VIDEO_POSTERS_KEY
     ) {
       this.onVideosActualizados();
+    } else if (event.key === this.CACHE_INSTALACIONES_KEY) {
+      this.cargarInstalacionesDesdeServidor();
     }
   };
 
@@ -174,31 +179,35 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     this.cargarEnlacesDocumentos();
     this.cargarVideosDesdeServidor();
 
-    if (typeof window !== 'undefined') {
-      window.addEventListener('instalacionesActualizadas', this.onInstalacionesActualizadas);
-      window.addEventListener(
-        'iem_documentos_enlaces_actualizados',
-        this.onDocumentosEnlacesActualizados
-      );
-      window.addEventListener('iem_videos_inicio_actualizados', this.onVideosActualizados);
-      window.addEventListener('storage', this.onStorageSync);
-    }
-    if (typeof document !== 'undefined') {
-      document.addEventListener('visibilitychange', this.onVisibilityChange);
+    if (!this.listenersRegistrados) {
+      if (typeof window !== 'undefined') {
+        window.addEventListener('instalacionesActualizadas', this.onInstalacionesActualizadas);
+        window.addEventListener(
+          'iem_documentos_enlaces_actualizados',
+          this.onDocumentosEnlacesActualizados
+        );
+        window.addEventListener('iem_videos_inicio_actualizados', this.onVideosActualizados);
+        window.addEventListener('storage', this.onStorageSync);
+      }
+      if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', this.onVisibilityChange);
+      }
+      this.listenersRegistrados = true;
     }
 
-    this.iniciarAutoplayLugares();
     this.cargarCarruselDesdeServidor();
     this.cargarInstalacionesDesdeServidor();
     this.cargarDatosDesdeServidor();
   }
 
   ngAfterViewInit(): void {
+    this.fragmentSub?.unsubscribe();
     this.fragmentSub = this.route.fragment.subscribe((fragment) => {
       if (!fragment) return;
       this.scrollToFragmentConReintento(fragment);
     });
 
+    this.navSub?.unsubscribe();
     this.navSub = this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe(() => {
@@ -215,17 +224,20 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     if (this.scrollRetryTimer) {
       clearTimeout(this.scrollRetryTimer);
     }
-    if (typeof window !== 'undefined') {
-      window.removeEventListener('instalacionesActualizadas', this.onInstalacionesActualizadas);
-      window.removeEventListener(
-        'iem_documentos_enlaces_actualizados',
-        this.onDocumentosEnlacesActualizados
-      );
-      window.removeEventListener('iem_videos_inicio_actualizados', this.onVideosActualizados);
-      window.removeEventListener('storage', this.onStorageSync);
-    }
-    if (typeof document !== 'undefined') {
-      document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    if (this.listenersRegistrados) {
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('instalacionesActualizadas', this.onInstalacionesActualizadas);
+        window.removeEventListener(
+          'iem_documentos_enlaces_actualizados',
+          this.onDocumentosEnlacesActualizados
+        );
+        window.removeEventListener('iem_videos_inicio_actualizados', this.onVideosActualizados);
+        window.removeEventListener('storage', this.onStorageSync);
+      }
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', this.onVisibilityChange);
+      }
+      this.listenersRegistrados = false;
     }
     this.detenerAutoplays();
   }
@@ -312,11 +324,10 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       return bloques.map((b) => b.trim()).filter(Boolean);
     }
 
-    const lineas = normalizado
+    return normalizado
       .split('\n')
       .map((l) => l.trim())
       .filter(Boolean);
-    return lineas;
   }
 
   obtenerUrlSeguirVideo(video: VideoRedSocial): string {
@@ -335,7 +346,6 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       return null;
     }
 
-    // Prioriza siempre el ID del enlace actual para evitar carátulas viejas en caché/BD
     const ytId =
       this.extraerIdYoutube(video.urlCanonica || '') ||
       this.extraerIdYoutube(video.urlOriginal || '');
@@ -528,7 +538,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
 
   private extraerIdYoutube(url: string): string | null {
     const match = url.match(
-      /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i
+      /(?:youtube\.com\/(?:watch\?.*?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i
     );
     return match?.[1] ?? null;
   }
@@ -590,7 +600,19 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   }
 
   obtenerUrlPaginaRed(plataforma?: string): string {
-    switch ((plataforma || this.videoSeleccionado()?.plataforma || '').toLowerCase()) {
+    const seleccionada = this.videoSeleccionado();
+    const target = (plataforma || seleccionada?.plataforma || '').toLowerCase().trim();
+
+    if (
+      seleccionada &&
+      seleccionada.plataforma === target &&
+      seleccionada.paginaUrl &&
+      /^https?:\/\//i.test(seleccionada.paginaUrl.trim())
+    ) {
+      return seleccionada.paginaUrl.trim();
+    }
+
+    switch (target) {
       case 'facebook':
         return this.FACEBOOK_OFICIAL_URL;
       case 'instagram':
@@ -859,7 +881,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     const cacheMap = new Map<string, string>();
     let cacheLista: any[] = [];
 
-    const localGuardado = this.leerCache<any[]>('iem_instalaciones_cache');
+    const localGuardado = this.leerCache<any[]>(this.CACHE_INSTALACIONES_KEY);
     if (Array.isArray(localGuardado) && localGuardado.length > 0) {
       cacheLista = localGuardado;
       localGuardado.forEach((item: any, idx: number) => {
@@ -907,6 +929,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
               };
             });
 
+            this.guardarCache(this.CACHE_INSTALACIONES_KEY, enriquecida);
             this.aplicarInstalaciones(enriquecida);
           } else if (cacheLista.length > 0) {
             this.aplicarInstalaciones(cacheLista);
@@ -937,6 +960,8 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     if (this.indiceLugar >= this.totalLugares) {
       this.indiceLugar = 0;
     }
+
+    this.iniciarAutoplayLugares();
     this.cdr.detectChanges();
   }
 
@@ -1075,6 +1100,9 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       this.progresoPrincipal = 0;
       return;
     }
+    if (typeof document !== 'undefined' && document.hidden) {
+      return;
+    }
 
     this.ngZone.runOutsideAngular(() => {
       this.autoplayTimer = setInterval(() => {
@@ -1130,6 +1158,13 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       clearInterval(this.autoplayLugaresTimer);
       this.autoplayLugaresTimer = undefined;
     }
+    if (this.totalLugares <= 1) {
+      return;
+    }
+    if (typeof document !== 'undefined' && document.hidden) {
+      return;
+    }
+
     this.ngZone.runOutsideAngular(() => {
       this.autoplayLugaresTimer = setInterval(() => {
         this.ngZone.run(() => {
