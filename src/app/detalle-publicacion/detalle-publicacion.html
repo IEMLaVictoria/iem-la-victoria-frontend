@@ -59,89 +59,21 @@
         </div>
       </header>
 
-      <!-- Imagen principal / Carrusel -->
+      <!-- Carátula / Portada única (imagen #1) -->
       <div
         class="articulo-media"
         *ngIf="!imagenError && imagenesNormalizadas.length > 0"
       >
         <figure class="imagen-contenedor-marco">
-
-          <!-- Carrusel múltiple -->
-          <div
-            *ngIf="imagenesNormalizadas.length > 1"
-            id="carruselPublicacion"
-            class="carousel slide"
-            data-bs-ride="false"
-          >
-            <div class="carousel-indicators">
-              <button
-                *ngFor="let src of imagenesNormalizadas; let i = index"
-                type="button"
-                data-bs-target="#carruselPublicacion"
-                [attr.data-bs-slide-to]="i"
-                [class.active]="i === 0"
-                [attr.aria-current]="i === 0 ? 'true' : 'false'"
-                [attr.aria-label]="'Diapositiva ' + (i + 1)"
-              ></button>
-            </div>
-
-            <div class="carousel-inner">
-              <div
-                *ngFor="let src of imagenesNormalizadas; let i = index"
-                class="carousel-item"
-                [class.active]="i === 0"
-              >
-                <button
-                  type="button"
-                  class="imagen-zoom-trigger"
-                  (click)="abrirLightbox(i)"
-                  [attr.aria-label]="'Ampliar fotografía ' + (i + 1) + ' a pantalla completa'"
-                >
-                  <img
-                    [src]="src"
-                    [alt]="publicacion.titulo + ' - imagen ' + (i + 1)"
-                    class="imagen-destacada-optima"
-                    [attr.loading]="i === 0 ? 'eager' : 'lazy'"
-                    [attr.fetchpriority]="i === 0 ? 'high' : null"
-                    decoding="async"
-                    (error)="onImagenError()"
-                  >
-                  <span class="badge-zoom-hint">🔍 Ver completa</span>
-                </button>
-              </div>
-            </div>
-
-            <button
-              class="carousel-control-prev"
-              type="button"
-              data-bs-target="#carruselPublicacion"
-              data-bs-slide="prev"
-            >
-              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-              <span class="visually-hidden">Anterior</span>
-            </button>
-            <button
-              class="carousel-control-next"
-              type="button"
-              data-bs-target="#carruselPublicacion"
-              data-bs-slide="next"
-            >
-              <span class="carousel-control-next-icon" aria-hidden="true"></span>
-              <span class="visually-hidden">Siguiente</span>
-            </button>
-          </div>
-
-          <!-- 1 imagen -->
           <button
-            *ngIf="imagenesNormalizadas.length === 1"
             type="button"
             class="imagen-zoom-trigger"
             (click)="abrirLightbox(0)"
-            [attr.aria-label]="'Ampliar fotografía a pantalla completa'"
+            [attr.aria-label]="'Ampliar carátula de ' + publicacion.titulo + ' a pantalla completa'"
           >
             <img
               [src]="imagenesNormalizadas[0]"
-              [alt]="publicacion.titulo"
+              [alt]="publicacion.titulo + ' - carátula'"
               class="imagen-destacada-optima"
               loading="eager"
               fetchpriority="high"
@@ -153,7 +85,7 @@
         </figure>
 
         <p class="imagen-pie">
-          Publicación oficial · Institución Educativa Municipal La Victoria · Haz clic en la imagen para ampliar
+          Portada oficial · Institución Educativa Municipal La Victoria · Haz clic en la imagen para ampliar
         </p>
       </div>
 
@@ -171,17 +103,17 @@
           </div>
         </div>
 
-        <!-- Galería fotográfica -->
+        <!-- Galería fotográfica (solo imágenes adicionales a la carátula) -->
         <section
           class="galeria-seccion"
-          *ngIf="imagenesNormalizadas.length > 0"
+          *ngIf="imagenesNormalizadas.length > 1"
           aria-label="Galería fotográfica"
         >
           <div class="galeria-header">
             <h2 class="galeria-titulo">Galería fotográfica</h2>
             <span class="galeria-contador">
-              {{ imagenesNormalizadas.length }}
-              {{ imagenesNormalizadas.length === 1 ? 'fotografía' : 'fotografías' }}
+              {{ imagenesNormalizadas.length - 1 }}
+              {{ (imagenesNormalizadas.length - 1) === 1 ? 'fotografía adicional' : 'fotografías adicionales' }}
             </span>
           </div>
 
@@ -189,14 +121,14 @@
             <button
               type="button"
               class="galeria-item"
-              *ngFor="let src of imagenesNormalizadas; let i = index"
-              (click)="abrirLightbox(i)"
-              [attr.aria-label]="'Abrir fotografía ' + (i + 1) + ' en pantalla completa'"
+              *ngFor="let src of imagenesNormalizadas.slice(1); let i = index"
+              (click)="abrirLightbox(i + 1)"
+              [attr.aria-label]="'Abrir fotografía ' + (i + 2) + ' en pantalla completa'"
             >
               <div class="galeria-miniatura-wrapper">
                 <img
                   [src]="src"
-                  [alt]="publicacion.titulo + ' - foto ' + (i + 1)"
+                  [alt]="publicacion.titulo + ' - foto ' + (i + 2)"
                   class="galeria-miniatura-img"
                   loading="lazy"
                   decoding="async"

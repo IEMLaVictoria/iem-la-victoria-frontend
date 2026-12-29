@@ -191,7 +191,7 @@
   color: #94a3b8;
 }
 
-/* Contenedor amplio, blanco y centrado para la imagen / carrusel */
+/* Contenedor amplio, blanco y centrado para la carátula única */
 .articulo-media {
   padding: 28px 32px 10px;
   background-color: #ffffff;
@@ -199,9 +199,8 @@
 
 .imagen-contenedor-marco {
   width: 100%;
-  max-width: 900px;
-  min-height: 360px;
-  max-height: 76vh;
+  max-width: 860px;
+  max-height: 540px;
   margin: 0 auto;
   border-radius: 18px;
   overflow: hidden;
@@ -213,23 +212,14 @@
   justify-content: center;
 }
 
-.imagen-contenedor-marco .carousel,
-.imagen-contenedor-marco .carousel-inner,
-.imagen-contenedor-marco .carousel-item {
-  width: 100%;
-  height: 100%;
-  background-color: #ffffff;
-}
-
 .imagen-zoom-trigger {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 100%;
-  min-height: 360px;
-  padding: 12px;
+  max-height: 540px;
+  padding: 14px;
   border: 0;
   background-color: #ffffff;
   cursor: zoom-in;
@@ -242,7 +232,7 @@
 
 .imagen-destacada-optima {
   width: 100%;
-  max-height: 72vh;
+  max-height: 508px;
   height: auto;
   object-fit: contain;
   display: block;
@@ -257,11 +247,11 @@
 
 .badge-zoom-hint {
   position: absolute;
-  right: 14px;
-  bottom: 14px;
+  right: 16px;
+  bottom: 16px;
   padding: 6px 13px;
   border-radius: 999px;
-  background: rgba(11, 42, 89, 0.86);
+  background: rgba(11, 42, 89, 0.88);
   border: 1px solid rgba(134, 239, 172, 0.35);
   color: #ffffff;
   font-size: 0.78rem;
@@ -271,22 +261,12 @@
 }
 
 .imagen-pie {
-  max-width: 900px;
+  max-width: 860px;
   margin: 10px auto 0;
   padding: 0 4px;
   font-size: 0.82rem;
   color: #64748b;
   text-align: center;
-}
-
-.carousel-control-prev-icon,
-.carousel-control-next-icon {
-  background-color: rgba(11, 42, 89, 0.72);
-  background-repeat: no-repeat;
-  background-position: center;
-  background-size: 52% 52%;
-  border-radius: 999px;
-  padding: 18px;
 }
 
 /* Cuerpo del texto */
@@ -342,7 +322,7 @@
    GALERÍA FOTOGRÁFICA INFERIOR
    ========================================================= */
 .galeria-seccion {
-  max-width: 900px;
+  max-width: 860px;
   margin: 40px auto 0;
   padding-top: 28px;
   border-top: 1px solid #e2e8f0;
@@ -612,6 +592,7 @@
   align-items: center;
   justify-content: center;
   padding: 4px 56px;
+  touch-action: pan-x pan-y pinch-zoom;
 }
 
 .lightbox-img {
@@ -671,7 +652,11 @@
 
   .imagen-contenedor-marco,
   .imagen-zoom-trigger {
-    min-height: 280px;
+    max-height: 360px;
+  }
+
+  .imagen-destacada-optima {
+    max-height: 332px;
   }
 
   .galeria-miniatura-wrapper {

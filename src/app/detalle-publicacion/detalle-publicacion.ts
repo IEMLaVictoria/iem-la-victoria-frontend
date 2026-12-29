@@ -236,23 +236,38 @@ export class DetallePublicacion implements OnInit, OnDestroy {
   }
 
   private normalizarPublicacion(pub: PublicacionDetalle): PublicacionDetalle {
-    const imagenesProcesadas: ImagenPublicacion[] = Array.isArray(pub.imagenes)
-      ? pub.imagenes
-          .map((item) => {
-            if (typeof item === 'string') {
-              return { imagen: this.obtenerUrlAbsoluta(item) };
-            }
-            return {
-              ...item,
-              imagen: this.obtenerUrlAbsoluta(item?.imagen ?? '')
-            };
-          })
-          .filter((img) => img.imagen.length > 0)
-      : [];
+    const rawList = Array.isArray(pub.imagenes) ? [...pub.imagenes] : [];
 
-    const portada = pub.imagen
-      ? this.obtenerUrlAbsoluta(pub.imagen)
-      : (imagenesProcesadas[0]?.imagen ?? '');
+    rawList.sort((a, b) => {
+      const ordenA = typeof a === 'object' && a !== null && typeof a.orden === 'number' ? a.orden : Number.MAX_SAFE_INTEGER;
+      const ordenB = typeof b === 'object' && b !== null && typeof b.orden === 'number' ? b.orden : Number.MAX_SAFE_INTEGER;
+      return ordenA - ordenB;
+    });
+
+    const vistas = new Set<string>();
+    const imagenesProcesadas: ImagenPublicacion[] = [];
+
+    for (const item of rawList) {
+      const src = typeof item === 'string'
+        ? this.obtenerUrlAbsoluta(item)
+        : this.obtenerUrlAbsoluta(item?.imagen ?? '');
+      if (!src || vistas.has(src)) {
+        continue;
+      }
+      vistas.add(src);
+      imagenesProcesadas.push(
+        typeof item === 'string'
+          ? { imagen: src }
+          : { ...item, imagen: src }
+      );
+    }
+
+    const portadaCandidata = pub.imagen ? this.obtenerUrlAbsoluta(pub.imagen) : '';
+    if (portadaCandidata && !vistas.has(portadaCandidata)) {
+      imagenesProcesadas.unshift({ imagen: portadaCandidata, orden: 0 });
+    }
+
+    const portada = portadaCandidata || (imagenesProcesadas[0]?.imagen ?? '');
 
     return {
       ...pub,
@@ -266,21 +281,35 @@ export class DetallePublicacion implements OnInit, OnDestroy {
       return [];
     }
 
+    const vistas = new Set<string>();
+    const resultado: string[] = [];
+
+    const agregar = (valor?: string) => {
+      if (!valor) {
+        return;
+      }
+      const abs = this.obtenerUrlAbsoluta(valor);
+      if (abs && !vistas.has(abs)) {
+        vistas.add(abs);
+        resultado.push(abs);
+      }
+    };
+
+    if (typeof this.publicacion.imagen === 'string') {
+      agregar(this.publicacion.imagen);
+    }
+
     const rawImgs = Array.isArray(this.publicacion.imagenes) ? this.publicacion.imagenes : [];
-    const urls = rawImgs
-      .map((item) => (typeof item === 'string' ? item : item?.imagen))
-      .map((src) => (typeof src === 'string' ? this.obtenerUrlAbsoluta(src) : ''))
-      .filter((src) => src.length > 0);
-
-    if (urls.length > 0) {
-      return urls;
+    for (const item of rawImgs) {
+      agregar(typeof item === 'string' ? item : item?.imagen);
     }
 
-    if (typeof this.publicacion.imagen === 'string' && this.publicacion.imagen.trim().length > 0) {
-      return [this.obtenerUrlAbsoluta(this.publicacion.imagen)];
-    }
+    return resultado;
+  }
 
-    return [];
+  get imagenesGaleria(): string[] {
+    const urls = this.imagenesNormalizadas;
+    return urls.length > 1 ? urls.slice(1) : [];
   }
 
   get mostrarContenidoExtendido(): boolean {
@@ -310,11 +339,7 @@ export class DetallePublicacion implements OnInit, OnDestroy {
   }
 
   obtenerImagenesGaleria(): ImagenPublicacion[] {
-    const urls = this.imagenesNormalizadas;
-    if (urls.length > 1) {
-      return urls.slice(1).map((imagen) => ({ imagen }));
-    }
-    return [];
+    return this.imagenesGaleria.map((imagen) => ({ imagen }));
   }
 
   onImagenError(): void {
