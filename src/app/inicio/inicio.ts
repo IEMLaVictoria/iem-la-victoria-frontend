@@ -562,9 +562,9 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       );
       embedUrl = `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(normalizada)}&show_text=false&width=720`;
     } else if (plataforma === 'instagram') {
-      const match = limpia.match(/instagram\.com\/(?:reel|p|tv)\/([A-Za-z0-9_-]+)/i);
-      if (match?.[1]) {
-        embedUrl = `https://www.instagram.com/reel/${match[1]}/embed`;
+      const match = limpia.match(/instagram\.com\/(reel|p|tv)\/([A-Za-z0-9_-]+)/i);
+      if (match?.[1] && match?.[2]) {
+        embedUrl = `https://www.instagram.com/${match[1].toLowerCase()}/${match[2]}/embed`;
       }
     }
 
