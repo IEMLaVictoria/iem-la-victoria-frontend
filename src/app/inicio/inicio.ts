@@ -312,7 +312,6 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       return bloques.map((b) => b.trim()).filter(Boolean);
     }
 
-    // Si viene en un solo bloque largo, divide en oraciones/frases cortas para mejorar lectura
     const lineas = normalizado
       .split('\n')
       .map((l) => l.trim())
@@ -336,16 +335,17 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       return null;
     }
 
-    const miniatura = (video.miniaturaUrl || '').trim();
-    if (miniatura) {
-      return this.obtenerUrlAbsoluta(miniatura);
-    }
-
+    // Prioriza siempre el ID del enlace actual para evitar carátulas viejas en caché/BD
     const ytId =
       this.extraerIdYoutube(video.urlCanonica || '') ||
       this.extraerIdYoutube(video.urlOriginal || '');
 
-    return ytId ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg` : null;
+    if (ytId) {
+      return `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
+    }
+
+    const miniatura = (video.miniaturaUrl || '').trim();
+    return miniatura ? this.obtenerUrlAbsoluta(miniatura) : null;
   }
 
   private cargarVideosDesdeServidor(): void {
@@ -467,16 +467,19 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       ''
     ).toString().trim();
 
-    let miniaturaUrl = miniaturaRaw
-      ? this.obtenerUrlAbsoluta(miniaturaRaw)
-      : this.obtenerPosterGuardado(id, urlOriginal);
-
-    if (plataforma === 'youtube' && !miniaturaUrl) {
+    let miniaturaUrl = '';
+    if (plataforma === 'youtube') {
       const ytId =
         this.extraerIdYoutube(urlCanonica) || this.extraerIdYoutube(urlOriginal);
-      if (ytId) {
-        miniaturaUrl = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
-      }
+      miniaturaUrl = ytId
+        ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`
+        : miniaturaRaw
+          ? this.obtenerUrlAbsoluta(miniaturaRaw)
+          : '';
+    } else {
+      miniaturaUrl = miniaturaRaw
+        ? this.obtenerUrlAbsoluta(miniaturaRaw)
+        : this.obtenerPosterGuardado(id, urlOriginal);
     }
 
     const cuentaHandle = (
