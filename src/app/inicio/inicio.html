@@ -566,7 +566,11 @@
       [attr.aria-label]="actual.titulo"
       (click)="cerrarModal()"
     >
-      <div class="video-modal-card" (click)="$event.stopPropagation()">
+      <div
+        class="video-modal-card"
+        [attr.data-plataforma]="actual.plataforma"
+        (click)="$event.stopPropagation()"
+      >
         <button
           type="button"
           class="video-modal-cerrar"
@@ -609,14 +613,19 @@
             <div class="video-modal-cuenta">
               <img
                 src="assets/Escudo/Escudovictoria.ico"
-                alt="I.E.M. La Victoria"
+                alt="Institución Educativa Municipal La Victoria"
                 class="video-modal-avatar"
                 decoding="async"
                 (error)="onImgFallback($event, 'assets/Img/PRIMERA.jpg')"
               >
-              <span class="video-modal-handle">
-                {{ actual.cuentaHandle || '@iemlavictoria' }}
-              </span>
+              <div class="video-modal-cuenta-textos">
+                <strong class="video-modal-institucion">
+                  {{ obtenerNombreCanalModal(actual) }}
+                </strong>
+                <span class="video-modal-handle">
+                  {{ actual.cuentaHandle || '@iemlavictoria' }}
+                </span>
+              </div>
             </div>
             <span class="video-red-badge video-red-badge--inline" [attr.data-red]="actual.plataforma">
               {{ etiquetaRed(actual.plataforma) }}
@@ -625,13 +634,21 @@
 
           <h3 class="video-modal-titulo">{{ actual.titulo }}</h3>
           <p class="video-modal-fecha" *ngIf="actual.fecha">{{ actual.fecha }}</p>
-          <p class="video-modal-descripcion" *ngIf="actual.descripcion">{{ actual.descripcion }}</p>
+
+          <div class="video-modal-descripcion" *ngIf="obtenerParrafosDescripcion(actual).length > 0">
+            <p
+              class="video-modal-parrafo"
+              *ngFor="let parrafo of obtenerParrafosDescripcion(actual)"
+            >
+              {{ parrafo }}
+            </p>
+          </div>
 
           <div class="video-modal-acciones">
             <div class="video-modal-cta-row">
               <a
                 class="btn-seguir-red"
-                [href]="obtenerUrlPaginaRed(actual.plataforma)"
+                [href]="obtenerUrlSeguirVideo(actual)"
                 target="_blank"
                 rel="noopener noreferrer"
               >

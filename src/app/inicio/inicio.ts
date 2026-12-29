@@ -40,6 +40,7 @@ export interface VideoRedSocial {
   miniaturaUrl?: string;
   embedUrlSegura?: SafeResourceUrl | null;
   cuentaHandle?: string;
+  canalNombre?: string;
 }
 
 @Component({
@@ -59,6 +60,10 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
 
   private readonly FACEBOOK_OFICIAL_URL =
     'https://www.facebook.com/institucioneducativamunicipallavictoria';
+  private readonly YOUTUBE_OFICIAL_URL =
+    'https://www.youtube.com/@I.E.MLaVictoria';
+  private readonly NOMBRE_INSTITUCION_COMPLETO =
+    'Institución Educativa Municipal La Victoria';
 
   private readonly CACHE_CARRUSEL_KEY = 'iem_carrusel_cache_v1';
   private readonly CACHE_PUBS_KEY = 'iem_publicaciones_cache_v1';
@@ -240,13 +245,15 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       {
         id: 'yt-1',
         titulo: 'Presentación institucional I.E.M. La Victoria',
-        descripcion: 'Recorrido por nuestra comunidad educativa y proyectos escolares.',
+        descripcion:
+          'Recorrido por nuestra comunidad educativa y proyectos escolares.\n\nConoce las actividades académicas, culturales y tecnológicas de la institución.',
         fecha: 'YouTube',
         plataforma: 'youtube',
-        urlOriginal: 'https://www.youtube.com/',
-        paginaUrl: 'https://www.youtube.com/@iemlavictoria',
+        urlOriginal: this.YOUTUBE_OFICIAL_URL,
+        paginaUrl: this.YOUTUBE_OFICIAL_URL,
         miniaturaUrl: '',
-        cuentaHandle: '@iemlavictoria'
+        cuentaHandle: '@iemlavictoria',
+        canalNombre: this.NOMBRE_INSTITUCION_COMPLETO
       },
       {
         id: 'ig-1',
@@ -257,7 +264,8 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         urlOriginal: 'https://www.instagram.com/',
         paginaUrl: 'https://www.instagram.com/iemlavictoria/',
         miniaturaUrl: '',
-        cuentaHandle: '@iemlavictoria'
+        cuentaHandle: '@iemlavictoria',
+        canalNombre: this.NOMBRE_INSTITUCION_COMPLETO
       },
       {
         id: 'tt-1',
@@ -268,7 +276,8 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         urlOriginal: 'https://www.tiktok.com/',
         paginaUrl: 'https://www.tiktok.com/@iemlavictoria',
         miniaturaUrl: '',
-        cuentaHandle: '@iemlavictoria'
+        cuentaHandle: '@iemlavictoria',
+        canalNombre: this.NOMBRE_INSTITUCION_COMPLETO
       },
       {
         id: 'fb-1',
@@ -279,9 +288,47 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
         urlOriginal: 'https://www.facebook.com/',
         paginaUrl: this.FACEBOOK_OFICIAL_URL,
         miniaturaUrl: '',
-        cuentaHandle: '@iemlavictoria'
+        cuentaHandle: '@iemlavictoria',
+        canalNombre: this.NOMBRE_INSTITUCION_COMPLETO
       }
     ];
+  }
+
+  obtenerNombreCanalModal(video: VideoRedSocial): string {
+    const personalizado = (video?.canalNombre || '').toString().trim();
+    if (personalizado && personalizado.toLowerCase() !== '@iemlavictoria') {
+      return personalizado;
+    }
+    return this.NOMBRE_INSTITUCION_COMPLETO;
+  }
+
+  obtenerParrafosDescripcion(video: VideoRedSocial): string[] {
+    const raw = (video?.descripcion || '').toString().trim();
+    if (!raw) return [];
+
+    const normalizado = raw.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n');
+    const bloques = normalizado.split(/\n\s*\n/);
+    if (bloques.length > 1) {
+      return bloques.map((b) => b.trim()).filter(Boolean);
+    }
+
+    // Si viene en un solo bloque largo, divide en oraciones/frases cortas para mejorar lectura
+    const lineas = normalizado
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
+    return lineas;
+  }
+
+  obtenerUrlSeguirVideo(video: VideoRedSocial): string {
+    const plataforma = (video?.plataforma || '').toString().toLowerCase().trim();
+    if (plataforma === 'youtube') {
+      return this.YOUTUBE_OFICIAL_URL;
+    }
+    if (video?.paginaUrl && /^https?:\/\//i.test(video.paginaUrl.trim())) {
+      return video.paginaUrl.trim();
+    }
+    return this.obtenerUrlPaginaRed(plataforma);
   }
 
   obtenerCaratulaVideo(video: VideoRedSocial): string | null {
@@ -400,14 +447,18 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       ''
     ).toString().trim();
 
-    const paginaUrl = (
+    const plataforma = this.detectarPlataforma(raw?.plataforma, urlOriginal);
+
+    const paginaUrlRaw = (
       raw?.paginaUrl ||
       raw?.pagina_url ||
       raw?.perfil_url ||
       ''
     ).toString().trim();
 
-    const plataforma = this.detectarPlataforma(raw?.plataforma, urlOriginal);
+    const paginaUrl =
+      plataforma === 'youtube' ? this.YOUTUBE_OFICIAL_URL : paginaUrlRaw || undefined;
+
     const miniaturaRaw = (
       raw?.miniaturaUrl ||
       raw?.miniatura_url ||
@@ -435,6 +486,13 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       '@iemlavictoria'
     ).toString().trim();
 
+    const canalNombre = (
+      raw?.canalNombre ||
+      raw?.canal_nombre ||
+      raw?.canal ||
+      this.NOMBRE_INSTITUCION_COMPLETO
+    ).toString().trim();
+
     const urlParaEmbed = urlCanonica || urlOriginal;
 
     return {
@@ -445,10 +503,11 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       plataforma,
       urlOriginal,
       urlCanonica: urlCanonica || undefined,
-      paginaUrl: paginaUrl || undefined,
+      paginaUrl,
       miniaturaUrl,
       embedUrlSegura: this.construirEmbedSeguro(plataforma, urlParaEmbed),
-      cuentaHandle
+      cuentaHandle,
+      canalNombre
     };
   }
 
@@ -536,7 +595,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       case 'tiktok':
         return 'https://www.tiktok.com/@iemlavictoria';
       case 'youtube':
-        return 'https://www.youtube.com/@iemlavictoria';
+        return this.YOUTUBE_OFICIAL_URL;
       default:
         return this.FACEBOOK_OFICIAL_URL;
     }
@@ -565,6 +624,8 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       ...video,
       urlOriginal: urlLimpia,
       plataforma,
+      paginaUrl: plataforma === 'youtube' ? this.YOUTUBE_OFICIAL_URL : video.paginaUrl,
+      canalNombre: this.obtenerNombreCanalModal(video),
       miniaturaUrl,
       embedUrlSegura
     });
