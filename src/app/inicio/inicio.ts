@@ -342,20 +342,25 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   }
 
   obtenerCaratulaVideo(video: VideoRedSocial): string | null {
-    if (!video || video.plataforma !== 'youtube') {
-      return null;
-    }
+    if (!video) return null;
 
-    const ytId =
-      this.extraerIdYoutube(video.urlCanonica || '') ||
-      this.extraerIdYoutube(video.urlOriginal || '');
-
-    if (ytId) {
-      return `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
-    }
-
+    // Prioriza siempre la portada subida/guardada en el panel o caché
     const miniatura = (video.miniaturaUrl || '').trim();
-    return miniatura ? this.obtenerUrlAbsoluta(miniatura) : null;
+    if (miniatura) {
+      return this.obtenerUrlAbsoluta(miniatura);
+    }
+
+    // Respaldo automático solo para YouTube si no hay portada personalizada
+    if (video.plataforma === 'youtube') {
+      const ytId =
+        this.extraerIdYoutube(video.urlCanonica || '') ||
+        this.extraerIdYoutube(video.urlOriginal || '');
+      if (ytId) {
+        return `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
+      }
+    }
+
+    return null;
   }
 
   private cargarVideosDesdeServidor(): void {
@@ -474,22 +479,21 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
       raw?.miniatura_url ||
       raw?.miniatura ||
       raw?.imagen ||
+      raw?.portada ||
+      raw?.portada_url ||
       ''
     ).toString().trim();
 
-    let miniaturaUrl = '';
-    if (plataforma === 'youtube') {
+    let miniaturaUrl = miniaturaRaw
+      ? this.obtenerUrlAbsoluta(miniaturaRaw)
+      : this.obtenerPosterGuardado(id, urlOriginal);
+
+    if (!miniaturaUrl && plataforma === 'youtube') {
       const ytId =
         this.extraerIdYoutube(urlCanonica) || this.extraerIdYoutube(urlOriginal);
-      miniaturaUrl = ytId
-        ? `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`
-        : miniaturaRaw
-          ? this.obtenerUrlAbsoluta(miniaturaRaw)
-          : '';
-    } else {
-      miniaturaUrl = miniaturaRaw
-        ? this.obtenerUrlAbsoluta(miniaturaRaw)
-        : this.obtenerPosterGuardado(id, urlOriginal);
+      if (ytId) {
+        miniaturaUrl = `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
+      }
     }
 
     const cuentaHandle = (
@@ -636,9 +640,10 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     const plataforma = this.detectarPlataforma(video.plataforma, urlLimpia);
     const embedUrlSegura = this.construirEmbedSeguro(plataforma, urlParaEmbed);
     const miniaturaUrl =
+      (video.miniaturaUrl || '').trim() ||
+      this.obtenerPosterGuardado(video.id, urlLimpia) ||
       this.obtenerCaratulaVideo({ ...video, plataforma, urlOriginal: urlLimpia }) ||
-      video.miniaturaUrl ||
-      this.obtenerPosterGuardado(video.id, urlLimpia);
+      '';
 
     this.embedConError.set(false);
     if (miniaturaUrl) {
