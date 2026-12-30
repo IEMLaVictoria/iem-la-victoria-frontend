@@ -126,12 +126,14 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   private readonly onInstalacionesActualizadas = (event: Event) => {
     const customEvent = event as CustomEvent<any[]>;
     const detalle = customEvent?.detail;
-    if (Array.isArray(detalle) && detalle.length > 0) {
-      this.guardarCache(this.CACHE_INSTALACIONES_KEY, detalle);
-      this.aplicarInstalaciones(detalle);
-    } else {
-      this.cargarInstalacionesDesdeServidor();
-    }
+    this.ngZone.run(() => {
+      if (Array.isArray(detalle) && detalle.length > 0) {
+        this.guardarCache(this.CACHE_INSTALACIONES_KEY, detalle);
+        this.aplicarInstalaciones(detalle);
+      } else {
+        this.cargarInstalacionesDesdeServidor();
+      }
+    });
   };
 
   private readonly onDocumentosEnlacesActualizados = () => {
@@ -159,7 +161,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     ) {
       this.onVideosActualizados();
     } else if (event.key === this.CACHE_INSTALACIONES_KEY) {
-      this.cargarInstalacionesDesdeServidor();
+      this.ngZone.run(() => this.cargarInstalacionesDesdeServidor());
     }
   };
 
@@ -223,6 +225,7 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
     this.navSub?.unsubscribe();
     if (this.scrollRetryTimer) {
       clearTimeout(this.scrollRetryTimer);
+      this.scrollRetryTimer = undefined;
     }
     if (this.listenersRegistrados) {
       if (typeof window !== 'undefined') {
@@ -344,13 +347,11 @@ export class Inicio implements OnInit, AfterViewInit, OnDestroy {
   obtenerCaratulaVideo(video: VideoRedSocial): string | null {
     if (!video) return null;
 
-    // Prioriza siempre la portada subida/guardada en el panel o caché
     const miniatura = (video.miniaturaUrl || '').trim();
     if (miniatura) {
       return this.obtenerUrlAbsoluta(miniatura);
     }
 
-    // Respaldo automático solo para YouTube si no hay portada personalizada
     if (video.plataforma === 'youtube') {
       const ytId =
         this.extraerIdYoutube(video.urlCanonica || '') ||

@@ -1116,17 +1116,20 @@
         </div>
       </div>
 
-      <div class="mb-3">
+      <div class="mb-3 campo-descripcion-video">
         <label for="vidInicioDesc" class="admin-label">Descripción breve (opcional):</label>
-        <input
+        <textarea
           id="vidInicioDesc"
-          type="text"
-          class="form-control"
+          rows="5"
+          class="form-control textarea-descripcion"
           [(ngModel)]="formVideoInicio.descripcion"
           (ngModelChange)="marcarCambiosPendientes()"
           name="vidInicioDesc"
-          placeholder="Ej. Reels, crónicas y transmisiones de la comunidad victoriana"
-        >
+          placeholder="Escribe la descripción...&#10;Usa Enter para bajar de línea o doble Enter para crear un párrafo.&#10;También puedes pegar emojis (🎉, 📢, 💙)."
+        ></textarea>
+        <small class="ayuda-descripcion">
+          Presiona <strong>Enter</strong> para bajar de línea o dos veces para separar párrafos. Los emojis se conservan tal como los escribas.
+        </small>
       </div>
 
       <div class="form-check form-switch mb-4">
@@ -1181,6 +1184,7 @@
             <td>
               <strong class="table-title">{{ vid.titulo }}</strong>
               <div class="small text-muted text-truncate" style="max-width: 420px;" [title]="vid.url">{{ vid.url }}</div>
+              <div class="table-desc text-muted mt-1" *ngIf="vid.descripcion">{{ vid.descripcion }}</div>
             </td>
             <td><span class="badge bg-primary text-uppercase">{{ vid.plataforma }}</span></td>
             <td>
